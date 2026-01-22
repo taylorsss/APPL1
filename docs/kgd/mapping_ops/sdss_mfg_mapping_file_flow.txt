@@ -1,0 +1,32 @@
+kgd:mapping_ops:sdss_mfg_mapping_file_flow
+目录
+SDSS MFG Mapping File Flow Main Process
+Error Code(Keyword)
+Issue Detail Description
+SDSS MFG MAPPING File Flow Process
+Remark
+SDSS MFG Mapping File Flow Main Process
+SDSS MAPPING Process Flow Diagram
+编辑
+Error Code(Keyword)
+编辑
+Issue Detail Description
+编辑
+SDSS MFG MAPPING File Flow Process
+按照下图箭头指示进行mapping文件流转的理解
+源文件去路径
+\\cvpfilip05\deptdata-ito\SDSS_IT_APP_support\SDSS MFG MAPPING FLOW
+编辑
+Remark
+KGD Mapping Download Folder: \\10.71.5.165\KgdMapDownload
+KGD Mapping Upload Folder: \\10.71.5.165\KgdmapUpload
+KGD Mapping Backup Folder: \\cvpsvmip05a-890_d03\SIP_Automation_Data\Test_Data\Data_Backup
+CP Mapping Backup Folder:
+\\cvpfilip03\SDSS_Prod_Data\WaferMapMgmt\Post_CP_Backup
+CP10 Mapping Backup Folder: \\csj-mp-kgdbk01\KGD_Local\KGD_IT_Test\CP10_MapUploadBackUp
+CP20 Mapping Backup Folder: \\csj-mp-kgdbk01\KGD_Local\KGD_IT_Test\CP20_MapUploadBackUp
+Global CSV Folder: \\ulssvmip05_200_d01.wdc.com\FLASH_MFG_TEST_LOGS \KGDWCD
+编辑
+kgd/mapping_ops/sdss_mfg_mapping_file_flow.txt
+· 最后更改: 2024/12/11 05:04 由
+7338491

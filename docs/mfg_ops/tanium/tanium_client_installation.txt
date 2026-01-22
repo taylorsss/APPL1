@@ -1,0 +1,75 @@
+mfg_ops:tanium:tanium_client_installation
+目录
+Tanium Client Installation
+Error Code(Keyword)
+Issue Detail Description
+System/application Owner
+Install via PDQ Deploy for Windows 10
+Install via psexec for Windows XP/7/10
+Install via RDP for Windows XP/7/10
+Install via Dameware for Windows XP/7/10
+Tanium Client Installation
+SSP-MFG-A0011-CSJ-MFG-Patching for CSJ MFG VLANs Windows 10 or later, Windows XP/7 no need.
+编辑
+Error Code(Keyword)
+编辑
+Issue Detail Description
+编辑
+System/application Owner
+Jon Lu, Meng Liu, Neil Zhang
+编辑
+Install via PDQ Deploy for Windows 10
+Right click
+Tanium-CSJ-MFG
+then click
+Deploy Once
+Enter client IP or computer/host name (if several clients pls import local txt file client list)
+Click
+Deploy Now
+Show deployment status wait it feedback a result
+If
+Successful
+means Tanium Client installed without issue and you can continue
+Custom Attribute Values
+Else, pls troubleshoot base on error message (for example: User name or password issue pls switch/add new credential with correct one)
+编辑
+Install via psexec for Windows XP/7/10
+Refer
+ManageEngine DCP Agent Installation
+edit the command line
+编辑
+Install via RDP for Windows XP/7/10
+Access
+\\10.71.68.91\E$\MFG_Operation\Cyber-Tools\Global\Tanium\SSP-MFG-A0011-CSJ-MFG-Patching
+then remote the client,
+Ctrl
++
+C
+copy
+TaniumClient_WD__MFG-A0011-CSJ-MFG-Patching_7.2.314.3476.exe
+and
+Ctrl
++
+V
+paste the file to remote client local disk
+Open the folder right click and
+Run as Administrator
+or double click
+Several seconds later double check the status via
+Control Panel\Add or Remove Programs
+编辑
+Install via Dameware for Windows XP/7/10
+The latest version Dameware no longer support Windows XP
+Remote the client drag the folder
+\\10.71.68.91\E$\MFG_Operation\Cyber-Tools\Global\Tanium\SSP-MFG-A0011-CSJ-MFG-Patching
+to DameWare window (pic. just FYI)
+Click DameWare tool bar
+Open the Remote Upload Folder
+Refer
+step 2
+of
+install via RDP by installation file
+编辑
+mfg_ops/tanium/tanium_client_installation.txt
+· 最后更改: 2024/02/16 09:25 由
+22705

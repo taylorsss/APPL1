@@ -1,0 +1,29 @@
+case_without_app_solutions:mfg_records:dws_machine_cannot_auto_move_out
+目录
+KGD区域DWS017 DWS018机器无法自动转账，需要人工手动转账
+Issue Detail Description
+解决方案
+DWS013结批后系统无法自动Trackout
+KGD区域DWS017 DWS018机器无法自动转账，需要人工手动转账
+编辑
+Issue Detail Description
+无法自动转账，手动转账是正常的
+编辑
+解决方案
+原因：PE要求IT（ Raven Zhou ）打开DEWS017/018的自动化测试，Raven Zhou打开了测试环境(csj-mq-ees01)的secs E3,导致了机器不能自动转账。
+处理：把测试环境下的secs E3关闭。
+遇到相同问题，先检查下测试环境的secs E3有没有关闭
+编辑
+DWS013结批后系统无法自动Trackout
+背景：KGD站DWS013结批后系统无法自动track out，用户手动track out，发现共16片实物，但是系统只生成了5片数据，数据不全，正常情况系统数据应该与实物一致。机器每次track in时RMS会从CIM获取Wafer List，并且获取到wafer list后，这些Wafer会变成“未结束”的状态。
+因为DWS013在2:35时track in/track out后，在3:00又track in/track out，第二次track in期间RMS获取到的wafer list为“未结束”状态,表示wafer id未测试结束，所以无法自动track out。
+解决方案
+再遇到这个情况时，用户可以在网页(
+http://csj-eq-rmsweb01/AutomationHelper/Dashboard/Index
+;新网址：
+http://csj-mq-eapweb01/EAPAdmin
+)的KGD Pack/Unpack Wafer Info这个页面中，将对应的Wafer的Wafer_End栏位修改为“YES”后，机器会自动做track out。并且Raven Zhou会优化track in 后RMS获取wafer list状态的逻辑
+编辑
+case_without_app_solutions/mfg_records/dws_machine_cannot_auto_move_out.txt
+· 最后更改: 2024/10/25 07:52 由
+15084

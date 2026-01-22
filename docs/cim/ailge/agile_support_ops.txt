@@ -1,0 +1,22 @@
+cim:ailge:agile_support_ops
+目录
+Agile Support Ops
+Agile Support team Info
+Agile Support Ops
+Agile Support Ops
+编辑
+Agile Support team Info
+ID：3000100189 ; Name:严丽 ； 电话：13912701623 ； 邮箱:
+li.yan@sdsscn.com
+ID：3000100193 ; Name:李泽 ； 电话：15586533527 ； 邮箱:
+Ze.Li@sdsscn.com
+编辑
+Agile Support Ops
+Agile会在9月15日进行切换上线，同时Agile相关问题的支持将由本地IT团队进行支持
+在工作日，如果你收到用户反馈的Agile系统的问题，可以转呈用户需求并联系Agile Support team进行处理
+在非工作时间，如果Agile系统相关的故障影响到工厂生产，请直接联系Agile Support team进行处理
+在非工作时间，如果用户反馈Agile系统相关的故障，经过确认后，不影响工厂生产，可以等到工作日联系Agile Support team进行处理
+编辑
+cim/ailge/agile_support_ops.txt
+· 最后更改: 2025/09/12 07:05 由
+15084

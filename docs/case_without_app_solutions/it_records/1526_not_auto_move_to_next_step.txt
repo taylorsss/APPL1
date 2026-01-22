@@ -1,0 +1,26 @@
+case_without_app_solutions:it_records:1526_not_auto_move_to_next_step
+目录
+1526 not auto move to next step
+Issue Detail Description
+解决步骤
+该问题的owner
+1526 not auto move to next step
+Lot在1526站无法自动转到下一站
+编辑
+Issue Detail Description
+lot在Darwin程序的log中显示已经成功从1526站move out了,log在cvpkgdip23,D:\KGD_App\FileProcessSvc_20220110\logs
+，
+但是在MES中没有从1526站 move out的转账记录
+。
+RC：这些lot在MES系统中没有配置对应的“product” ，“move out from spec” ，导致lot无法在MES系统中从1526站自动转账。
+编辑
+解决步骤
+Jack Zhu在MES系统中的 SSplan Matrx中配置了“product” ，“move out from spec”后，lot成功从MES中自动转账。
+此配置APP team没有权限，需要联系Jack Zhu检查修改
+编辑
+该问题的owner
+Owner: Jack Zhu
+编辑
+case_without_app_solutions/it_records/1526_not_auto_move_to_next_step.txt
+· 最后更改: 2024/04/23 08:22 由
+33619

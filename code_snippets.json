@@ -1,0 +1,1028 @@
+{
+  "categories": [
+    "Linux",
+    "Windows",
+    "SQL",
+    "Python",
+    "PowerShell",
+    "其他"
+  ],
+  "snippets": [
+    {
+      "title": "查询最近1526,1640,1670,1577站别的转账记录",
+      "category": "SQL",
+      "code": "select distinct m.wafer_lot,m.mes_lot,m.step_code,m.set_time from m_postkgdmapsum m where m.set_time> sysdate - 0.5 order by m.set_time desc",
+      "description": "查询最近半天内的KGD映射汇总记录，按时间倒序",
+      "tags": [
+        "KGD",
+        "M_POSTKGDMAPSUM",
+        "查询",
+        "时间范围"
+      ],
+      "language": "sql",
+      "id": "1766638480.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "删除postkgdmapsum汇总记录",
+      "category": "SQL",
+      "code": "delete m_postkgdmapsum a where a.mes_lot='XXX' and a.step_code='XXX';",
+      "description": "删除指定MES Lot和Step Code的KGD映射汇总记录",
+      "tags": [
+        "KGD",
+        "m_postkgdmapsum",
+        "删除"
+      ],
+      "language": "sql",
+      "id": "1766638489.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "更新postkgdmapsum汇总MES Lot",
+      "category": "SQL",
+      "code": "update m_postkgdmapsum set mes_lot='M2435MB025' where mes_lot='R2436MBA2A' and step_code='1526';",
+      "description": "更新KGD映射汇总记录的MES Lot",
+      "tags": [
+        "KGD",
+        "m_postkgdmapsum",
+        "更新",
+        "mes_lot"
+      ],
+      "language": "sql",
+      "id": "1766638491.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "更新postkgdmapsum汇总Latest标志",
+      "category": "SQL",
+      "code": "update m_postkgdmapsum set latest = '1' where mes_lot='M2435MB025' and step_code='1526';",
+      "description": "更新KGD映射汇总记录的latest标志",
+      "tags": [
+        "KGD",
+        "m_postkgdmapsum",
+        "更新",
+        "latest"
+      ],
+      "language": "sql",
+      "id": "1766638490.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询KGD等待上传记录",
+      "category": "SQL",
+      "code": "select * from k_kgdwaitupload t where t.mes_lot='M2440M6AEB'",
+      "description": "根据MES Lot查询KGD等待上传记录",
+      "tags": [
+        "KGD",
+        "k_kgdwaitupload",
+        "查询"
+      ],
+      "language": "sql",
+      "id": "1766638481.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询KGD等待列表（锁定）",
+      "category": "SQL",
+      "code": "select * from k_Kgdwaitlist k where k.wafer_lot='EP0597106' for update",
+      "description": "查询并锁定KGD等待列表记录（用于更新操作）",
+      "tags": [
+        "KGD",
+        "k_Kgdwaitlist",
+        "查询",
+        "锁定",
+        "for update"
+      ],
+      "language": "sql",
+      "id": "1766638483.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询未下载的KGD等待列表",
+      "category": "SQL",
+      "code": "select * from k_Kgdwaitlist k where k.DOWNLOADED='0'",
+      "description": "查询所有未下载的KGD等待列表记录",
+      "tags": [
+        "KGD",
+        "k_Kgdwaitlist",
+        "查询",
+        "DOWNLOADED"
+      ],
+      "language": "sql",
+      "id": "1766638484.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询KGD跳过文件汇总（k_kgdskipfilesum）",
+      "category": "SQL",
+      "code": "-- 方式1：使用wafer_id字段，IN列表查询\nselect * from k_kgdskipfilesum where wafer_id in ('EP0425852-08A1','DP1817291-10B6')\n\n-- 方式2：使用wafer_lot字段，模糊匹配(like)\nselect * from k_kgdskipfilesum where wafer_lot like 'WPOA030020%'",
+      "description": "根据wafer_id或wafer_lot字段查询KGD跳过文件汇总",
+      "tags": [
+        "KGD",
+        "k_kgdskipfilesum",
+        "查询"
+      ],
+      "language": "sql",
+      "id": "1766638485.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "删除KGD等待上传记录",
+      "category": "SQL",
+      "code": "delete k_kgdwaitupload s where s.mes_lot='E2436MD547' and s.step_code='XXX';",
+      "description": "删除指定MES Lot和Step Code的KGD等待上传记录",
+      "tags": [
+        "KGD",
+        "k_kgdwaitupload",
+        "删除"
+      ],
+      "language": "sql",
+      "id": "1766638487.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "删除KGD下载记录",
+      "category": "SQL",
+      "code": "delete m_postkgddownload2 c where c.mes_lot='M2435MB025' and c.step_code='1577' and c.prod='1';",
+      "description": "删除指定条件的KGD下载记录",
+      "tags": [
+        "KGD",
+        "m_postkgddownload2",
+        "删除"
+      ],
+      "language": "sql",
+      "id": "1766638488.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询KGD映射汇总（Latest=1）",
+      "category": "SQL",
+      "code": "select * from m_postkgdmapsum where wafer_lot like 'WPOA030020%' and latest = '1'",
+      "description": "查询指定Wafer Lot的最新KGD映射汇总记录",
+      "tags": [
+        "KGD",
+        "m_postkgdmapsum",
+        "查询",
+        "latest"
+      ],
+      "language": "sql",
+      "id": "1766638494.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询KGD下载记录",
+      "category": "SQL",
+      "code": "select * from m_postkgddownload2 c where c.mes_lot='M2436MDD24' and c.step_code='1577' and c.prod='1';",
+      "description": "根据MES Lot、Step Code和Prod查询KGD下载记录",
+      "tags": [
+        "KGD",
+        "m_postkgddownload2",
+        "查询"
+      ],
+      "language": "sql",
+      "id": "1766638495.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询KGD下载记录（按Wafer Lot）",
+      "category": "SQL",
+      "code": "select * from m_postkgddownload2 c where c.mes_lot='WPO8293315' and c.step_code='1577'",
+      "description": "根据Wafer Lot和Step Code查询KGD下载记录",
+      "tags": [
+        "KGD",
+        "m_postkgddownload2",
+        "查询"
+      ],
+      "language": "sql",
+      "id": "1766638496.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询Wafer Lot Split记录",
+      "category": "SQL",
+      "code": "select * from c_waferlotsplit where mes_lot='M2439M5392'",
+      "description": "根据MES Lot查询Wafer Lot拆分记录",
+      "tags": [
+        "Wafer",
+        "c_waferlotsplit",
+        "查询"
+      ],
+      "language": "sql",
+      "id": "1766638498.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询Wafer Lot Split记录（带Flag）",
+      "category": "SQL",
+      "code": "select * from c_waferlotsplit where mes_lot='M2441M7278' and flag = 1",
+      "description": "根据MES Lot和Flag查询Wafer Lot拆分记录",
+      "tags": [
+        "Wafer",
+        "c_waferlotsplit",
+        "查询",
+        "flag"
+      ],
+      "language": "sql",
+      "id": "1766638499.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询Wafer Split Input记录",
+      "category": "SQL",
+      "code": "select * from WAFERSPLITINPUTBYMESLOT where MESLOT = 'M2440M6AEB'",
+      "description": "根据MES Lot查询Wafer Split Input记录",
+      "tags": [
+        "Wafer",
+        "WAFERSPLITINPUTBYMESLOT",
+        "查询"
+      ],
+      "language": "sql",
+      "id": "1766638500.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "删除Wafer Split Input记录",
+      "category": "SQL",
+      "code": "delete from WAFERSPLITINPUTBYMESLOT where MESLOT = 'M2440M6AEB'",
+      "description": "根据MES Lot删除Wafer Split Input记录",
+      "tags": [
+        "Wafer",
+        "WAFERSPLITINPUTBYMESLOT",
+        "删除"
+      ],
+      "language": "sql",
+      "id": "1766638501.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询CP Lot Split记录（按Wafer Lot）",
+      "category": "SQL",
+      "code": "select * from c_cplotsplit where ori_waferlot = 'EJ694100'",
+      "description": "根据原始Wafer Lot查询CP Lot拆分记录",
+      "tags": [
+        "CP",
+        "c_cplotsplit",
+        "查询"
+      ],
+      "language": "sql",
+      "id": "1766638502.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询CP Lot Split记录（按Wafer ID）",
+      "category": "SQL",
+      "code": "select * from c_cplotsplit c where c.wafer_id like'WPOA030020%'",
+      "description": "根据Wafer ID模糊查询CP Lot拆分记录",
+      "tags": [
+        "CP",
+        "c_cplotsplit",
+        "查询",
+        "模糊匹配"
+      ],
+      "language": "sql",
+      "id": "1766638503.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询CP Lot Split记录（锁定）",
+      "category": "SQL",
+      "code": "select * from c_cplotsplit c where c.wafer_id in ('CP1531891-13G5','CP1531891-01F4','CP1529345-20B7') for update",
+      "description": "查询并锁定CP Lot拆分记录（用于更新操作）",
+      "tags": [
+        "CP",
+        "c_cplotsplit",
+        "查询",
+        "锁定",
+        "for update"
+      ],
+      "language": "sql",
+      "id": "1766638504.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询CP Lot Split（按New Wafer Lot）",
+      "category": "SQL",
+      "code": "SELECT * FROM C_CPLOTSPLIT where new_waferlot='WSO5210144' AND latest=1",
+      "description": "查询指定New Wafer Lot的最新CP Lot拆分记录",
+      "tags": [
+        "CP",
+        "C_CPLOTSPLIT",
+        "查询",
+        "latest"
+      ],
+      "language": "sql",
+      "id": "1766638505.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "更新CP Lot Split Latest标志",
+      "category": "SQL",
+      "code": "update c_cplotsplit set latest = '-99' where wafer_id like 'DP1825667%' and latest = '-98'",
+      "description": "更新CP Lot Split记录的latest标志",
+      "tags": [
+        "CP",
+        "c_cplotsplit",
+        "更新",
+        "latest"
+      ],
+      "language": "sql",
+      "id": "1766638506.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询CP Lot Sum记录（锁定）",
+      "category": "SQL",
+      "code": "select * from c_cplotsum where mes_lot='M2441M7278' for update",
+      "description": "查询并锁定CP Lot汇总记录（用于更新操作）",
+      "tags": [
+        "CP",
+        "c_cplotsum",
+        "查询",
+        "锁定",
+        "for update"
+      ],
+      "language": "sql",
+      "id": "1766638507.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询转换历史（按Wafer Lot）",
+      "category": "SQL",
+      "code": "select * from m_converthistory where wafer_lot like 'M2437M07EF.PA%'  and SWMMAREA = 'AOI'",
+      "description": "根据Wafer Lot和SWMM区域查询转换历史",
+      "tags": [
+        "转换",
+        "m_converthistory",
+        "查询",
+        "SWMMAREA"
+      ],
+      "language": "sql",
+      "id": "1766638508.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询转换历史（按Wafer ID列表）",
+      "category": "SQL",
+      "code": "select * from m_converthistory where wafer_id in ( 'KP0153581-03C2','KP0153672-16B1','KP0153581-14E0','KP0153522-07C1') and SWMMAREA in ( 'AOI','KGD')",
+      "description": "根据Wafer ID列表和SWMM区域列表查询转换历史",
+      "tags": [
+        "转换",
+        "m_converthistory",
+        "查询",
+        "SWMMAREA"
+      ],
+      "language": "sql",
+      "id": "1766638509.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询转换历史（按Wafer ID模糊）",
+      "category": "SQL",
+      "code": "select * from m_converthistory where wafer_id like 'EP0595677-01B0%'",
+      "description": "根据Wafer ID模糊查询转换历史",
+      "tags": [
+        "转换",
+        "m_converthistory",
+        "查询",
+        "模糊匹配"
+      ],
+      "language": "sql",
+      "id": "1766638510.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询转换历史（精确Wafer ID）",
+      "category": "SQL",
+      "code": "select * from m_converthistory where wafer_id = 'EE0043861-05B64'",
+      "description": "根据Wafer ID精确查询转换历史",
+      "tags": [
+        "转换",
+        "m_converthistory",
+        "查询"
+      ],
+      "language": "sql",
+      "id": "1766638511.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询转换历史（按Wafer Lot模糊）",
+      "category": "SQL",
+      "code": "select * from m_converthistory where wafer_lot like 'EP0649406%'",
+      "description": "根据Wafer Lot模糊查询转换历史",
+      "tags": [
+        "转换",
+        "m_converthistory",
+        "查询",
+        "模糊匹配"
+      ],
+      "language": "sql",
+      "id": "1766638512.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询CP20映射状态",
+      "category": "SQL",
+      "code": "select * from CP20MAPPINGSTATUS where NEWWAFERLOT='WSO5210144' order by createtime desc",
+      "description": "根据New Wafer Lot查询CP20映射状态，按创建时间倒序",
+      "tags": [
+        "CP20",
+        "CP20MAPPINGSTATUS",
+        "查询"
+      ],
+      "language": "sql",
+      "id": "1766638513.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "插入CP20映射状态",
+      "category": "SQL",
+      "code": "INSERT INTO CP20MAPPINGSTATUS VALUES(SYS_GUID(),\n'WSO5210144',\n'FF1009',\n1,\nSYSDATE,\nSYSDATE,\n'',\n'CP',\n'WSO5190036,WSO5130101,WSO5130101,WSO5130101,WSO5130101,WSO5130101,WSO5130101,WSO5130101',\n'EP0556226-06G4,EP0559698-10D7,EP0558735-18C6,EP0556812-22G2,EP0554821-05D0,EP0554171-17E4,EP0557526-24B7,EP0554181-25H2',\n'R2421M8E64,R2421M8E69,R2421M8E69,R2421M8E69,R2421M8E69,R2421M8E69,R2421M8E69,R2421M8E69',\n'1,8,2,3,6,7,5,4',\n'N001-0250B2-2C,N001-0250B2-2C,N001-0250B2-2C,N001-0250B2-2C,N001-0250B2-2C,N001-0250B2-2C,N001-0250B2-2C,N001-0250B2-2C')",
+      "description": "插入新的CP20映射状态记录",
+      "tags": [
+        "CP20",
+        "CP20MAPPINGSTATUS",
+        "插入"
+      ],
+      "language": "sql",
+      "id": "1766638514.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询Wafer映射处理记录（最新）",
+      "category": "SQL",
+      "code": "select * from wafer_mapping_processing order by updated_date desc",
+      "description": "查询所有Wafer映射处理记录，按更新时间倒序",
+      "tags": [
+        "Wafer",
+        "wafer_mapping_processing",
+        "查询"
+      ],
+      "language": "sql",
+      "id": "1766638515.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询Wafer映射处理记录（按Lot）",
+      "category": "SQL",
+      "code": "select * from wafer_mapping_processing where wafer_lot = 'M2440M63A1P8'",
+      "description": "根据Wafer Lot查询Wafer映射处理记录",
+      "tags": [
+        "Wafer",
+        "wafer_mapping_processing",
+        "查询"
+      ],
+      "language": "sql",
+      "id": "1766638516.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "删除Wafer映射处理记录",
+      "category": "SQL",
+      "code": "delete from wafer_mapping_processing where state = 'NEW' and Manual_record = '1'",
+      "description": "删除状态为NEW且为手工记录的Wafer映射处理记录",
+      "tags": [
+        "Wafer",
+        "wafer_mapping_processing",
+        "删除"
+      ],
+      "language": "sql",
+      "id": "1766638517.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询SBL主表记录",
+      "category": "SQL",
+      "code": "Select * from sbl_main w  where  w.wafer_lot like 'WPOA030020%' and w.step_code='1630' AND STATUS=1",
+      "description": "根据Wafer Lot和Step Code查询SBL主表记录",
+      "tags": [
+        "SBL",
+        "sbl_main",
+        "查询"
+      ],
+      "language": "sql",
+      "id": "1766638518.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "更新SBL主表Step Code",
+      "category": "SQL",
+      "code": "update sbl_main w set step_code='1630' where  w.wafer_lot like 'WPO8293329%' AND STATUS=1",
+      "description": "更新SBL主表的Step Code",
+      "tags": [
+        "SBL",
+        "sbl_main",
+        "更新"
+      ],
+      "language": "sql",
+      "id": "1766638519.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询SBL主表记录（精确Lot）",
+      "category": "SQL",
+      "code": "Select * from sbl_main w  where  w.wafer_lot='WPO8023158' and w.step_code='1526' AND STATUS=1",
+      "description": "根据Wafer Lot和Step Code精确查询SBL主表记录",
+      "tags": [
+        "SBL",
+        "sbl_main",
+        "查询"
+      ],
+      "language": "sql",
+      "id": "1766638520.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询SBL主表记录（按Lot和Step）",
+      "category": "SQL",
+      "code": "select * from sbl_main where wafer_lot = 'WPOA030020' and step_code = '1660'",
+      "description": "根据Wafer Lot和Step Code查询SBL主表记录",
+      "tags": [
+        "SBL",
+        "sbl_main",
+        "查询"
+      ],
+      "language": "sql",
+      "id": "1766638521.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询处理单元（按Lot Num）",
+      "category": "SQL",
+      "code": "select *from rf_handlingunit where lotnum='M2435M94AE'",
+      "description": "根据Lot Num查询处理单元记录",
+      "tags": [
+        "HU",
+        "rf_handlingunit",
+        "查询"
+      ],
+      "language": "sql",
+      "id": "1766638522.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询处理单元（按HUNO）",
+      "category": "SQL",
+      "code": "select * from rf_handlingunit where HUNO = '500000502732559'",
+      "description": "根据HUNO查询处理单元记录",
+      "tags": [
+        "HU",
+        "rf_handlingunit",
+        "查询"
+      ],
+      "language": "sql",
+      "id": "1766638523.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询HU详情",
+      "category": "SQL",
+      "code": "select * from hu_detail where huno in ('00000500000047301083')",
+      "description": "根据HUNO列表查询HU详情",
+      "tags": [
+        "HU",
+        "hu_detail",
+        "查询"
+      ],
+      "language": "sql",
+      "id": "1766638524.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "更新HU详情状态",
+      "category": "SQL",
+      "code": "update hu_detail set status = '1' where inner_no ='04e67d42-b2a2-465c-beb4-e7aa7465c3e9' and huno='00000500000046657283'",
+      "description": "更新HU详情的状态",
+      "tags": [
+        "HU",
+        "hu_detail",
+        "更新"
+      ],
+      "language": "sql",
+      "id": "1766638525.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "删除HU详情",
+      "category": "SQL",
+      "code": "delete hu_detail where huno in ('00000500000041490299','00000500000041493999')",
+      "description": "根据HUNO列表删除HU详情",
+      "tags": [
+        "HU",
+        "hu_detail",
+        "删除"
+      ],
+      "language": "sql",
+      "id": "1766638526.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "删除COP HU信息",
+      "category": "SQL",
+      "code": "delete cop_huinfo where huno in ('00000500000041490299','00000500000041493999')",
+      "description": "根据HUNO列表删除COP HU信息",
+      "tags": [
+        "HU",
+        "cop_huinfo",
+        "删除"
+      ],
+      "language": "sql",
+      "id": "1766638527.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "删除QI DN批次",
+      "category": "SQL",
+      "code": "delete qi_dnbatches where huid in ('00000500000041490299','00000500000041493999')",
+      "description": "根据HU ID列表删除QI DN批次",
+      "tags": [
+        "HU",
+        "qi_dnbatches",
+        "删除"
+      ],
+      "language": "sql",
+      "id": "1766638528.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "删除RF Uint列表（EIC数据库）",
+      "category": "SQL",
+      "code": "delete  rf_uintlist where huno in ( select huno from rf_handlingunit where workorder='000009446938' and lotnum in ('M1744TF0A9','M1744TF0A9.01'))",
+      "description": "EIC数据库：根据Workorder和Lotnum删除RF Uint列表",
+      "tags": [
+        "HU",
+        "rf_uintlist",
+        "删除",
+        "EIC"
+      ],
+      "language": "sql",
+      "id": "1766638529.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "删除RF处理单元（EIC数据库）",
+      "category": "SQL",
+      "code": "delete rf_handlingunit where workorder='000009446938' and lotnum in ('M1744TF0A9','M1744TF0A9.01')",
+      "description": "EIC数据库：根据Workorder和Lotnum删除RF处理单元",
+      "tags": [
+        "HU",
+        "rf_handlingunit",
+        "删除",
+        "EIC"
+      ],
+      "language": "sql",
+      "id": "1766638530.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "删除RF Uint列表（批量）",
+      "category": "SQL",
+      "code": "delete rf_uintlist where huno in ('500000091616052','500000091616152','500000091637452')",
+      "description": "根据HUNO列表批量删除RF Uint列表（需要补充完整列表）",
+      "tags": [
+        "HU",
+        "rf_uintlist",
+        "删除"
+      ],
+      "language": "sql",
+      "id": "1766638531.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询COP HU信息",
+      "category": "SQL",
+      "code": "select * from cop_huinfo where huno in ('00000500000047301083')",
+      "description": "根据HUNO列表查询COP HU信息",
+      "tags": [
+        "HU",
+        "cop_huinfo",
+        "查询"
+      ],
+      "language": "sql",
+      "id": "1766638532.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询QI DN批次",
+      "category": "SQL",
+      "code": "select * from qi_dnbatches where huid in ('00000500000041490299','00000500000041493999')",
+      "description": "根据HU ID列表查询QI DN批次",
+      "tags": [
+        "HU",
+        "qi_dnbatches",
+        "查询"
+      ],
+      "language": "sql",
+      "id": "1766638533.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询Wafer Split记录",
+      "category": "SQL",
+      "code": "select * from w_wafersplit where splitid = '340180'",
+      "description": "根据Split ID查询Wafer Split记录",
+      "tags": [
+        "Split",
+        "w_wafersplit",
+        "查询"
+      ],
+      "language": "sql",
+      "id": "1766638534.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "更新Wafer Split Latest标志",
+      "category": "SQL",
+      "code": "update w_wafersplit set latest = '0' where splitid = '340180'",
+      "description": "更新Wafer Split记录的latest标志",
+      "tags": [
+        "Split",
+        "w_wafersplit",
+        "更新",
+        "latest"
+      ],
+      "language": "sql",
+      "id": "1766638535.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询Wafer Split List（锁定）",
+      "category": "SQL",
+      "code": "select * from w_wafersplitlist where splitid = '340180' for update",
+      "description": "查询并锁定Wafer Split List记录（用于更新操作）",
+      "tags": [
+        "Split",
+        "w_wafersplitlist",
+        "查询",
+        "锁定",
+        "for update"
+      ],
+      "language": "sql",
+      "id": "1766638536.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询Die W Cassette Bin数量",
+      "category": "SQL",
+      "code": "select * from diew_cassette_binqty  where newvendor_lot='M2425M36FAP3'",
+      "description": "根据New Vendor Lot查询Die W Cassette Bin数量",
+      "tags": [
+        "DieW",
+        "diew_cassette_binqty",
+        "查询"
+      ],
+      "language": "sql",
+      "id": "1766638537.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询Die W发送和文件标志",
+      "category": "SQL",
+      "code": "select send_sap_flag,file_flag from diew_cassette_binqty where newvendor_lot='M2425M36FAP3'",
+      "description": "查询Die W Cassette Bin的SAP发送标志和文件标志",
+      "tags": [
+        "DieW",
+        "diew_cassette_binqty",
+        "查询"
+      ],
+      "language": "sql",
+      "id": "1766638538.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "更新Die W SAP发送标志",
+      "category": "SQL",
+      "code": "update diew_cassette_binqty a set a.send_sap_flag = '2' where a.newvendor_lot = 'M2249MB4A7P8'",
+      "description": "更新Die W Cassette Bin的SAP发送标志",
+      "tags": [
+        "DieW",
+        "diew_cassette_binqty",
+        "更新"
+      ],
+      "language": "sql",
+      "id": "1766638539.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询Post Lot状态",
+      "category": "SQL",
+      "code": "select * from m_postlotstatus where lotid = 'WPP5070215'",
+      "description": "根据Lot ID查询Post Lot状态（WrongWFQTY相关）",
+      "tags": [
+        "Post",
+        "m_postlotstatus",
+        "查询"
+      ],
+      "language": "sql",
+      "id": "1766638540.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询转换日志",
+      "category": "SQL",
+      "code": "select * from convert_Log",
+      "description": "查询所有转换日志记录",
+      "tags": [
+        "转换",
+        "convert_Log",
+        "查询"
+      ],
+      "language": "sql",
+      "id": "1766638541.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询MES缺陷标签历史",
+      "category": "SQL",
+      "code": "select * from mes_defectlabelhistory where lotnum = 'M2426M6BCB'",
+      "description": "根据Lot Num查询MES缺陷标签历史",
+      "tags": [
+        "MES",
+        "mes_defectlabelhistory",
+        "查询"
+      ],
+      "language": "sql",
+      "id": "1766638542.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询Oracle连接字符串",
+      "category": "SQL",
+      "code": "select * from ConnOracleString",
+      "description": "查询Oracle连接字符串配置",
+      "tags": [
+        "配置",
+        "ConnOracleString",
+        "查询"
+      ],
+      "language": "sql",
+      "id": "1766638543.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询容器关联关系",
+      "category": "SQL",
+      "code": "SELECT CON.CONTAINERNAME, SUB.CONTAINERNAME\n  FROM CONTAINER CON\nINNER JOIN A_LOTMEMORYSUBSTRATE LMS\n    ON CON.CONTAINERID = LMS.CONTAINERID\nINNER JOIN CONTAINER SUB\n    ON LMS.SUBSTRATELOTID = SUB.CONTAINERID\nWHERE CON.CONTAINERNAME = 'M2435M90A0.06'\n    OR SUB.CONTAINERNAME = 'M2435M90A0.06';",
+      "description": "查询容器与基板容器的关联关系",
+      "tags": [
+        "容器",
+        "CONTAINER",
+        "关联查询"
+      ],
+      "language": "sql",
+      "id": "1766638544.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "查询KGD跳过文件汇总（精确Wafer ID）",
+      "category": "SQL",
+      "code": "SELECT * FROM K_KGDSKIPFILESUM where wafer_id = 'DP1851773-01A7'",
+      "description": "根据Wafer ID精确查询KGD跳过文件汇总",
+      "tags": [
+        "KGD",
+        "K_KGDSKIPFILESUM",
+        "查询"
+      ],
+      "language": "sql",
+      "id": "1766638545.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    },
+    {
+      "title": "计算列总和",
+      "category": "SQL",
+      "code": "SELECT SUM(column1 + column2) AS total_sum FROM table_name",
+      "description": "计算表中两列之和的总和（示例模板）",
+      "tags": [
+        "计算",
+        "SUM",
+        "聚合函数"
+      ],
+      "language": "sql",
+      "id": "1766638546.9955115",
+      "created_at": "2025-12-25 12:54:40",
+      "created_by": "system",
+      "usage_count": 0
+    }
+  ]
+}

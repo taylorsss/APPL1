@@ -1,0 +1,30 @@
+asd:asd_job:emi_lights_out_ops
+目录
+EMI Lights Out Ops
+System/application Owner
+案例1
+案例2
+﻿
+EMI Lights Out Ops
+编辑
+System/application Owner
+EMI Lights out  owner: Zhe Zhang
+编辑
+案例1
+ARS07没有任务，让用户去 RTDAdmin 网页里面，查看一下EMI Combine 的任务列表，如果有任务没有完成，那么新任务将不会产生。
+处理方式就是 让产线确认物料已经被拿走，然后点掉close job，后续应该就OK了(
+此操作由用户自己完成
+)
+编辑
+案例2
+EMI反馈产线在-ARS自动合批系统 开关ars自动合批的功能时，系统没有响应
+报警邮件：csj-mp-apf07.ad.shared:AMA Alert: Compile Failure/Automation/Main/EMICombine/Interface/CIM/CallCIMCombineLotLost connection: recv: Timed out after 10 seconds, when accessing file:
+http://csj-mq-rtdweb01.ad.shared/EMICombineMerge/EmiService.asmx
+处理步骤
+和产线沟通先手动处理(把原来自动合批功能关闭，产线进行手动合批操作)，
+自动合批功能本周五（10月17号）前正在对ARS合批功能正在优化和测试
+如果再次发现联系L2 Zhe Zhang处理。
+编辑
+asd/asd_job/emi_lights_out_ops.txt
+· 最后更改: 2025/08/21 10:26 由
+33619

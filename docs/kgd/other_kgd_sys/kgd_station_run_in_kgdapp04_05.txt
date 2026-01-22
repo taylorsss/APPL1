@@ -1,0 +1,40 @@
+kgd:other_kgd_sys:kgd_station_run_in_kgdapp04_05
+目录
+KGD Station Run in CSJ-MP-KGDAPP04/05
+Error Code
+Request Description
+重启KGD_Station程序
+检测KGD_Station 程序
+KGD Station Run in CSJ-MP-KGDAPP04/05
+本文为KGD相关服务器重启后，如何恢复程序运行，紧急情况请联系L2 yisha chen
+编辑
+Error Code
+SDSS Alert ! KGD_Station_CSJ-MP-KGDAPP05 delayed 311 minutes from last run time : 1/9/2025 5:08:37 AM
+编辑
+Request Description
+编辑
+重启KGD_Station程序
+用户名：ad\svc-csj-sip-sat
+密码：
+程序路径：C:\Users\cim.service\Desktop\Start Up
+建议直接在Task Manager中结束进程，然后再打开，因为之前试过直接关掉程序打开似乎还是在报警
+以管理员运行程序：
+有AutoRun的，必须勾选
+编辑
+检测KGD_Station 程序
+程序长时间因没有数据而报警
+首先确认KGD产线是否有异常，如果没有异常，做以下测试
+测试工具在
+\\cvpfilip05\deptdata-ito\SDSS_IT_APP_support\Software_Share
+打开 SocketTool 调试工具——选择 “TCP Cliert” ，点击 “创建”
+配置 举例：KGD_Station_CSJ-MP-KGDAPP04，配置后点击确认
+选取Read Data时，包含PASSWORD字段，若字段的值为空，可以复制，不为空，不可复制
+输入发送数据（从程序log中找到read data,将<>中的所有数据复制，见截图中的两种情况，第二个带***不可选取）
+复制数据到此处
+点击连接（按键上会显示“已连接”）
+点击发送，数据接收窗口会回传 Y=…值，表示成功
+成功表示KGD_Station程序没有问题，回传信息成功WatchDog的时间也会被刷新
+编辑
+kgd/other_kgd_sys/kgd_station_run_in_kgdapp04_05.txt
+· 最后更改: 2025/02/05 03:24 由
+33619

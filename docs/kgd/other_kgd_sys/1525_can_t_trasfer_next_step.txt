@@ -1,0 +1,37 @@
+kgd:other_kgd_sys:1525_can_t_trasfer_next_step
+目录
+1525 can't trasfer next step
+Error Code
+Issue Detail Description
+Operation Workflow
+MES lot M2412M5779测完在1525站无法自动Move Out
+MES lot 在1525站手动Move Out
+1525 can't trasfer next step
+编辑
+Error Code
+1525不能转账
+MES lot帐长时间卡在1525站
+编辑
+Issue Detail Description
+lot在1525站已经测试完毕，但是还未track out下一站
+编辑
+Operation Workflow
+1.请PE检查wafer的数量和MES lot数量是否一致。
+2.请PE手动或者产线手动转账至1526。
+3.等待系统自动完成。
+编辑
+MES lot M2412M5779测完在1525站无法自动Move Out
+背景：用户发现有些lot在1525站无法自动move out（历史问题）
+原因：当前程序在1525站自动转账会校验测试lot的QTY数量与EIC数据库表sbl_main中的QTY数量，如果lot工单的数量与数据库的数量不能匹配，那么无法自动转账。产线将lot拆片分多次测试，导致测试lot的QTY与数据库中的QTY不能匹配。
+处理： 产线用户手动move out
+改进： 产线用户与PE(Huiping Wang)确认并提出新的逻辑修改
+编辑
+MES lot 在1525站手动Move Out
+在WIP下找到WIP Main
+输入lot num
+在Binning中的Bin Qty中输入QTY，例19508，点击submit
+默认track out，点击submit
+编辑
+kgd/other_kgd_sys/1525_can_t_trasfer_next_step.txt
+· 最后更改: 2025/04/23 04:41 由
+33619

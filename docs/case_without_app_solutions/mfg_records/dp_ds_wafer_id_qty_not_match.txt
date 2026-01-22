@@ -1,0 +1,33 @@
+case_without_app_solutions:mfg_records:dp_ds_wafer_id_qty_not_match
+目录
+DS在收skeleton wafer的时候发现一个lot的账，在DS收料系统和cell map系统中不符，实物实际应该是17片
+Issue Detail Description
+解决方案
+DS在收skeleton wafer的时候发现一个lot的账，在DS收料系统和cell map系统中不符，实物实际应该是17片
+编辑
+Issue Detail Description
+DP中的DS站点收料系统(
+http://csj-mp-cpweb01/CIMS/UI/CIM_Automation
+http://csj-mp-cpweb01/CimCpAutomation/Account/Login
+)中Q2420M7B19.P8显示wafer数据为36片，如图一
+另外Feng Gao查到存在13片格式错误的wafer id，没有在系统显示，因此DS收料系统中wafer id总数为36+13=49片。strip Map系统(
+http://cvpmapip01/QueryTool/
+)中显示wafer ID为49片，如图2
+。
+用户确认正确的实物数量应该是17片wafer ID。经strip Map供应商和DS收货系统owner确认，两个系统的数据源都是来自MES。检查发现这个lot在MES系统中人为配置了49个wafer id，如图三,
+,
+编辑
+解决方案
+DS收料系统(
+http://csj-mp-cpweb01/CIMS/UI/CIM_Automation
+http://csj-mp-cpweb01/CimCpAutomation/Account/Login
+)和Cell Map系统(
+http://cvpmapip01/QueryTool/
+)中的wafer信息都是来自MES系统。
+登录MES检查lot配置的wafer ID信息是否正确
+选择AD HOC—》Lot Modification—》Lot Modify Wafers
+检查配置的wafer ID是否正确（包括格式是否存在空格）
+编辑
+case_without_app_solutions/mfg_records/dp_ds_wafer_id_qty_not_match.txt
+· 最后更改: 2025/01/09 04:14 由
+33619

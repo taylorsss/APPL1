@@ -1,0 +1,43 @@
+{
+  "7326144": {
+    "role": "admin",
+    "permissions": [
+      "basic_access",
+      "user_manage",
+      "system_view"
+    ]
+  },
+  "3000100030": {
+    "role": "user",
+    "permissions": [
+      "basic_access"
+    ]
+  },
+  "test": {
+    "role": "user",
+    "permissions": [
+      "basic_access",
+      "system_view"
+    ]
+  },
+  "test_user": {
+    "role": "user",
+    "permissions": [
+      "basic_access",
+      "system_view"
+    ]
+  },
+  "7338491": {
+    "role": "user",
+    "permissions": [
+      "basic_access"
+    ]
+  },
+  "7340953": {
+    "role": "user",
+    "permissions": [
+      "basic_access",
+      "system_view"
+    ]
+  }
+}

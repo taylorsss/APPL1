@@ -1,0 +1,61 @@
+mfg_ops:check_mk:check_mk_monitor_ops
+目录
+Check MK Monitor Ops
+UI Links
+CheckMK Description
+打开报表App_Team_Overall_Dashboard
+如何搜索机台
+如何查看机台的网络状态
+如何查看交换机的网络状态
+如何查看机台的CPU状态
+如何查看机台的Memory状态
+Check MK Monitor Ops
+编辑
+UI Links
+UI Links:
+http://csj-mp-mfgcmk01.wdc.com/CSJ_MFG/check_mk/login.py
+数字列表项目Owner:Jon Lu/Neil Zhang
+官网：
+checkmk
+编辑
+CheckMK Description
+Checkmk是一款先进易用的基础设施和应用监控工具，可以对网络、服务器、云、容器和应用程序等提供监控
+编辑
+打开报表App_Team_Overall_Dashboard
+使用域账户登录CheckMK
+点击左侧边栏Monitor > App_Team_Overall_Dashboard
+App_Team_Overall_Dashboard报表重点是Host Statistics Overall和All host Groups Statistics
+Host Statistics Overall是所有设备的简略数据，我们可以看到一共有2877台设备，2664台设备是在线的，213台设备是离线的
+All host Groups Statistics已经按照机台所属区域进行了分组，例如MFG-FOP-DA，同样根据UP/Dw状态粗略的查看机台在线情况
+我们点击group：MFG-FOP-DA，可以看到这个组下面的所有机台信息,包含IP地址，设备连接的机房，Vlan，设备的错做系统等信息
+编辑
+如何搜索机台
+根据用户提供机台host/IP address/机台所在区域，打开对应的报表，如果不确定，也可以点开Host Statistics Overal > Total
+在打开的报表中，点击Filter > Add filter > hostname/Host address(IPv4)
+这里建议使用IP地址进行搜索，这样比较准确
+输入ip地址或者hostname,点击Apply filters(有模糊查找功能，例如4cv211，进行搜索时可以看到所有包含这个字段的机台都被查找出来了)
+点击hostname进入机台详细页，这里会有很多机台的信息，CPU utilization/Memory and pagefile等，感兴趣的可以自己看下
+编辑
+如何查看机台的网络状态
+搜索到的机台页面中，点击Icons下面的蓝色图标
+这里我们可以看到设备过去4小时,25小时，甚至更长时间的网络状态，是怎么样的
+这样就可以判断设备是否有time out等网络异常
+编辑
+如何查看交换机的网络状态
+搜索到的机台页面中，点击MFG-Switch
+检查是否有红色down
+如果确认是交换机down，快速联系网络Jeric Wang,如果不是则具体问题具体分析
+编辑
+如何查看机台的CPU状态
+搜索到的机台页面中，点击需要查询机台的host name
+在机台详细页中点击CPU utilization或者Icons的图标
+这里我们可以看到设备过去4小时,8小时，25小时，甚至更长时间的CPU利用率状态
+编辑
+如何查看机台的Memory状态
+搜索到的机台页面中，点击需要查询机台的host name
+在机台详细页中点击Memory and pagefile或者对应Icons
+这里我们可以看到设备过去4小时,8小时，25小时，甚至更长时间的Memory利用率状态
+编辑
+mfg_ops/check_mk/check_mk_monitor_ops.txt
+· 最后更改: 2023/09/22 04:42 由
+15084

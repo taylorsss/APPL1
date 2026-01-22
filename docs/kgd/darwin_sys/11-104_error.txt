@@ -1,0 +1,71 @@
+kgd:darwin_sys:11-104_error
+目录
+11-104
+Error code
+Issue Detail Description
+处理步骤
+Issue Detail Description
+System/application Owner
+步骤1 检查SDSS的CSV文件是否堆积
+步骤2 检查SDSS的Syncovery 软件是否正常运行
+步骤3 如果SDSS CSV文件上传正常，需联系AST team检查
+CSV 重传(了解即可)
+0 Yield CSV 命名(了解即可)
+11-104
+编辑
+Error code
+11-104 PE上传CSV文件后还Darwin系统还是报错11-104，单个lot或少量lot
+编辑
+Issue Detail Description
+编辑
+处理步骤
+尝试在Darwin UI retry，如果不能complete则执行下一步
+联系PE处理（PE如果无法处理再执行下面的步骤，一般只要PE处理即可）
+去
+\\cvpfilip05\KGD_CSV_BAK
+查找文件 或者PE提供CSV文件
+使用FTP上传到
+ftp://10.71.129.111/KGD_Csv_Reupload/
+等待5分钟后去retry cherry pick in Darwin UI
+等待完成回复邮件
+与PE确认CSV的文件数据
+与AST team确认报错原因
+编辑
+Issue Detail Description
+大批量的lot报警11-104
+编辑
+System/application Owner
+PE:Lena Zhang
+Local IT: pengcheng Li/yisha chen/Alan Hua
+编辑
+步骤1 检查SDSS的CSV文件是否堆积
+Check以下目录是否有csv文件堆积»ftp KGDDataUpload目录和ftp KGD_Csv_Reupload目录
+如果有文件堆积，登录CVPKGDIP24 检查CPU利用率是否长时间超过85%
+如果过高，结束syncovery的进程
+关闭3个syncovery service，在打开
+如CPU%问题后来又重现，直接stop 3个syncovery service，保持停止状态，并通知L2
+编辑
+步骤2 检查SDSS的Syncovery 软件是否正常运行
+登录服务器
+csj-mp-datasvc4.ad.shared
+新server csj-mp-datsvc01(User:Ad\svc-datatransfer PW:2$qGMM@n3F52d^f)
+点开Syncovery » Scheduler, 这里可以检查下Last Run/Status,初步判断下task是否正在运行
+如果同步异常，可以在Syncovery » profile Overview,选中图中的task，重新运行
+观察task是否正常同步文件
+上述步骤没有成功，请联系Yisha Chen
+编辑
+步骤3 如果SDSS CSV文件上传正常，需联系AST team检查
+找AST team 检查Darwin和处理（如找不到AST Team人员）（IMC call）
+Call IMC 找日本人 Maeda-San（IMC call）去检查CSV文件传输问题
+编辑
+CSV 重传(了解即可)
+机台上传的格式: KGD_CharData_EP0457350-14_20220125195902_SKG1_P.csv  应上传到ftp KGDDataUpload目录
+手动重命名的文件: KGD_CharData_WAM1300267-13_EP0458897-01_20220201140028_csv_P.csv  应上传到ftp KGD_Csv_Reupload目录
+编辑
+0 Yield CSV 命名(了解即可)
+csv文件很小， 只有一行header信息， 没有测试数据
+文件名中的sv/csv需要替换为SKG1 SHI1 SBI1 CP1 CP2 CP3其中之一,正确的值在Darwin里找
+编辑
+kgd/darwin_sys/11-104_error.txt
+· 最后更改: 2025/10/09 07:14 由
+33619

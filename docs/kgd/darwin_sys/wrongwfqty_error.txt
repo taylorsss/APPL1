@@ -1,0 +1,48 @@
+kgd:darwin_sys:wrongwfqty_error
+目录
+Darwin WrongWfQty
+Error code
+Issue Detail Description
+查找步骤
+Darwin WrongWfQty
+编辑
+Error code
+Transact M2146M0887/WPLB080337/1526 failed: WrongWfQty, Wrong Post KGD MapSum records 4
+编辑
+Issue Detail Description
+编辑
+查找步骤
+检查Drawin返回文件的csv文件里内容是否正确或者QTY数量与产线工单是否匹配，如果qty数量不匹配(CSV文件中的QTY数量和lot工单的数量匹配，工单数量问用户)，则联系AST team处理，图中标记的是mapping文件错误的部分。
+检查以1525或者1533为结尾的文件，确保文件内容中的Mapname的值不带有SS。
+错误文件如下：
+正确文件如下：
+需要删除数据库中表信息，使用网页
+http://csj-mp-cimgate.wdc.com/CIMS/UI/NeXtCIMS/KGD/TsbStatus
+，
+http://csj-mq-cim01/CimAutomationWebPortal
+新：http:
+csj-mp-cpweb01/CIMS/UI/CIM_Automation
+  - 具体操作可以看
+http://csj-op-applib01:8800/doku.php?id=kgd:darwin_sys:darwin_reschedulel_lot_cannot_moveout
+- 让PE改正用FTP上传到KGDMapUpload文件夹中，等待系统处理。
+
+
+—-
+
+
+==== 遇到大批量报错WrongWFqty，单个情况下让PE先检查问题 ====
+
+
+  - 先在DarwinUI查看是否数据是否完整
+- 如果不完整到该网页确认下CP的信息是否正确
+- 同时在Darwin UI该地方检查数据是否完整，如果不完整联系Darwin AST team删除之前的数据
+- 在EIC数据库查询信息，确认数据是否完整，如果不完整联系Junchen更新select * from CP20MAPPINGSTATUS where NEWWAFERLOT in ('WAOA220027')
+- （下面的操作必须等junchen把CP信息匹配完成,Darwin也删除之前的记录后才能操作）如果数据完整就把status的值改成0，CP信息会重新上传
+- 在下面链接把对应站点上传Darwin的记录删除
+- 如果所有数据都正确，数据库表的status也从0变成了5，但是长时间没有上传给Darwin，尝试传一下cvpkgdiP23的json文件（建议等30分钟以上）
+
+—-
+编辑
+kgd/darwin_sys/wrongwfqty_error.txt
+· 最后更改: 2025/01/09 03:14 由
+33619

@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Socket调试工具 - OPs</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='all.min.css') }}">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: var(--primary-color);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1050;
+        }
+
+        .sidebar {
+            background: white;
+            position: fixed;
+            top: 56px;
+            bottom: 0;
+            left: 0;
+            width: 220px;
+            padding-top: 1rem;
+            overflow-y: auto;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+            z-index: 1040;
+        }
+
+        .main-content {
+            margin-left: 220px;
+            margin-top: 56px;
+            padding: 30px;
+            min-height: calc(100vh - 56px);
+        }
+
+        .sidebar .nav-link {
+            color: #495057;
+            padding: 12px 20px;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar .nav-link:hover {
+            background-color: #f8f9fa;
+            border-left-color: #dee2e6;
+        }
+
+        .sidebar .nav-link.active {
+            background-color: #e9f7fe;
+            border-left-color: var(--secondary-color);
+            color: var(--secondary-color);
+            font-weight: 500;
+        }
+
+        .sidebar .nav-link i {
+            width: 20px;
+            margin-right: 10px;
+            text-align: center;
+        }
+
+        .sidebar .collapse .nav-link {
+            padding: 8px 20px 8px 40px;
+            font-size: 0.9rem;
+        }
+
+        .sidebar .collapse .nav-link i {
+            width: 16px;
+            margin-right: 8px;
+        }
+
+        .tool-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .tool-header {
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .tool-header h2 {
+            color: var(--primary-color);
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #495057;
+        }
+
+        .read-data-container {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .read-data-item {
+            margin-bottom: 10px;
+            padding: 8px;
+            background: white;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        .read-data-item .field-label {
+            font-weight: 600;
+            color: #495057;
+            margin-right: 8px;
+        }
+
+        .read-data-item .field-value {
+            color: #212529;
+        }
+
+        .field-value.copyable {
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 3px;
+            transition: background-color 0.2s;
+        }
+
+        .field-value.copyable:hover {
+            background-color: #e7f3ff;
+        }
+
+        .field-value.not-copyable {
+            color: #6c757d;
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+
+        .response-container {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 20px;
+            min-height: 100px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        .response-success {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .response-error {
+            color: #dc3545;
+            font-weight: 600;
+        }
+
+        .btn-group-connected {
+            margin-bottom: 20px;
+        }
+
+        .connection-status {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .status-connected {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-disconnected {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/dashboard">
+                <i class="fas fa-plug me-2"></i> Socket调试工具
+            </a>
+            <div class="navbar-nav ms-auto">
+                <div class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" data-bs-toggle="dropdown">
+                        <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-2" style="width:32px;height:32px;">
+                            <i class="fas fa-user text-dark"></i>
+                        </div>
+                        {{ user.display_name }}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/dashboard"><i class="fas fa-home me-2"></i>返回仪表板</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/logout"><i class="fas fa-sign-out-alt me-2"></i>退出登录</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 侧边栏 -->
+    {% include '_sidebar_unified.html' %}
+
+    <!-- 主内容 -->
+    <div class="main-content">
+        <div class="container-fluid">
+            <div class="tool-container">
+                <div class="tool-header">
+                    <h2><i class="fas fa-plug me-2"></i>Socket调试工具</h2>
+                    <p class="text-muted mb-0">TCP客户端连接和通信调试工具</p>
+                </div>
+
+                <!-- 连接类型选择 -->
+                <div class="form-group">
+                    <label>连接类型</label>
+                    <select class="form-select" id="connectionType">
+                        <option value="tcp-client" selected>TCP Client</option>
+                    </select>
+                </div>
+
+                <!-- 服务器预设选择 -->
+                <div class="form-group">
+                    <label>快速选择服务器</label>
+                    <select class="form-select" id="serverPreset">
+                        <option value="">-- 选择预设服务器 --</option>
+                        <option value="server1">CSJ-MP-KGDAPP04 (10.71.65.145:12599)</option>
+                        <option value="server2">CSJ-MP-KGDAPP05 (10.71.65.146:12599)</option>
+                    </select>
+                </div>
+
+                <div class="btn-group-connected">
+                    <button class="btn btn-primary" id="createConnectionBtn">
+                        <i class="fas fa-plus me-2"></i>创建
+                    </button>
+                    <button class="btn btn-danger" id="disconnectBtn" style="display: none;">
+                        <i class="fas fa-times-circle me-2"></i>断开连接
+                    </button>
+                    <span class="connection-status status-disconnected" id="connectionStatus">未连接</span>
+                </div>
+
+                <!-- 连接配置表单 -->
+                <div id="connectionConfig" style="display: none;">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">连接配置</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="serverName">服务器名称</label>
+                                        <input type="text" class="form-control" id="serverName" placeholder="例如: KGD_Station_CSJ-MP-KGDAPP04">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="serverHost">服务器地址</label>
+                                        <input type="text" class="form-control" id="serverHost" placeholder="IP或域名">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label for="serverPort">端口</label>
+                                        <input type="number" class="form-control" id="serverPort" placeholder="端口号" value="8080">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <button class="btn btn-success" id="confirmConnectionBtn">
+                                    <i class="fas fa-check me-2"></i>确认
+                                </button>
+                                <button class="btn btn-secondary" id="cancelConnectionBtn">
+                                    <i class="fas fa-times me-2"></i>取消
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Read Data显示区域 -->
+                <div id="readDataSection" style="display: none;">
+                    <div class="card mb-4">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">Read Data</h5>
+                            <button class="btn btn-sm btn-outline-primary" id="refreshReadDataBtn">
+                                <i class="fas fa-sync me-1"></i>刷新
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="read-data-container" id="readDataContainer">
+                                <p class="text-muted text-center">暂无数据</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 发送数据区域 -->
+                <div id="sendDataSection" style="display: none;">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="mb-0">发送数据</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label for="sendDataInput">输入发送数据（从程序log中找到read data，将&lt;&gt;中的所有数据复制）</label>
+                                <textarea class="form-control" id="sendDataInput" rows="5" placeholder="粘贴从log中复制的数据，或直接输入要发送的数据...">K= LOTEND:[DEH017028|Q2602MACD9];MACHID:[IWT374];PROBERID:[AWP197];PROBERCARD:[]</textarea>
+                                <small class="form-text text-muted">提示：可以粘贴log数据，系统会自动提取&lt;&gt;中的内容。如果数据包含***，则不可发送。</small>
+                            </div>
+                            <div class="form-group">
+                                <button class="btn btn-sm btn-outline-info" id="extractDataBtn">
+                                    <i class="fas fa-code me-1"></i>从Log提取数据
+                                </button>
+                                <small class="text-muted ms-2">从粘贴的log中自动提取&lt;&gt;中的数据</small>
+                            </div>
+                            <div class="form-group">
+                                <button class="btn btn-primary" id="sendDataBtn">
+                                    <i class="fas fa-paper-plane me-2"></i>发送
+                                </button>
+                                <button class="btn btn-secondary" id="clearSendDataBtn">
+                                    <i class="fas fa-eraser me-2"></i>清空
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 数据接收窗口 -->
+                <div id="receiveDataSection" style="display: none;">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">数据接收窗口</h5>
+                            <button class="btn btn-sm btn-outline-secondary" id="clearResponseBtn">
+                                <i class="fas fa-trash me-1"></i>清空
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="response-container" id="responseContainer">
+                                <p class="text-muted text-center">等待接收数据...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/bootstrap.bundle.min.js"></script>
+    <script>
+        let connectionId = null;
+        let isConnected = false;
+
+        // 服务器预设配置
+        const serverPresets = {
+            'server1': {
+                name: 'KGD_Station_CSJ-MP-KGDAPP04',
+                host: '10.71.65.145',
+                port: 12599
+            },
+            'server2': {
+                name: 'KGD_Station_CSJ-MP-KGDAPP05',
+                host: '10.71.65.146',
+                port: 12599
+            }
+        };
+
+        // 服务器预设选择
+        document.getElementById('serverPreset').addEventListener('change', function() {
+            const presetValue = this.value;
+            if (presetValue && serverPresets[presetValue]) {
+                const preset = serverPresets[presetValue];
+                document.getElementById('serverName').value = preset.name;
+                document.getElementById('serverHost').value = preset.host;
+                document.getElementById('serverPort').value = preset.port;
+            }
+        });
+
+        // 创建连接
+        document.getElementById('createConnectionBtn').addEventListener('click', function() {
+            document.getElementById('connectionConfig').style.display = 'block';
+            document.getElementById('createConnectionBtn').disabled = true;
+        });
+
+        // 确认连接
+        document.getElementById('confirmConnectionBtn').addEventListener('click', async function() {
+            const serverName = document.getElementById('serverName').value.trim();
+            const serverHost = document.getElementById('serverHost').value.trim();
+            const serverPort = parseInt(document.getElementById('serverPort').value);
+
+            if (!serverName || !serverHost || !serverPort) {
+                alert('请填写完整的连接配置信息');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/socket-tool/create', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        server_name: serverName,
+                        host: serverHost,
+                        port: serverPort,
+                        connection_type: document.getElementById('connectionType').value
+                    })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    connectionId = result.connection_id;
+                    isConnected = true;
+                    updateConnectionStatus(true);
+                    document.getElementById('connectionConfig').style.display = 'none';
+                    document.getElementById('readDataSection').style.display = 'block';
+                    document.getElementById('sendDataSection').style.display = 'block';
+                    document.getElementById('receiveDataSection').style.display = 'block';
+                    document.getElementById('createConnectionBtn').disabled = false;
+                    await loadReadData();
+                } else {
+                    alert('创建连接失败: ' + (result.error || '未知错误'));
+                }
+            } catch (error) {
+                console.error('创建连接错误:', error);
+                alert('创建连接失败，请检查网络连接');
+            }
+        });
+
+        // 取消连接
+        document.getElementById('cancelConnectionBtn').addEventListener('click', function() {
+            document.getElementById('connectionConfig').style.display = 'none';
+            document.getElementById('createConnectionBtn').disabled = false;
+        });
+
+        // 更新连接状态
+        function updateConnectionStatus(connected) {
+            const statusEl = document.getElementById('connectionStatus');
+            const disconnectBtn = document.getElementById('disconnectBtn');
+            const createBtn = document.getElementById('createConnectionBtn');
+            
+            if (connected) {
+                statusEl.textContent = '已连接';
+                statusEl.className = 'connection-status status-connected';
+                disconnectBtn.style.display = 'inline-block';
+                createBtn.disabled = true;
+            } else {
+                statusEl.textContent = '未连接';
+                statusEl.className = 'connection-status status-disconnected';
+                disconnectBtn.style.display = 'none';
+                createBtn.disabled = false;
+                connectionId = null;
+                isConnected = false;
+            }
+        }
+
+        // 断开连接
+        document.getElementById('disconnectBtn').addEventListener('click', async function() {
+            if (!connectionId) {
+                updateConnectionStatus(false);
+                return;
+            }
+
+            if (!confirm('确定要断开连接吗？')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/socket-tool/disconnect/${connectionId}`, {
+                    method: 'POST'
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    updateConnectionStatus(false);
+                    // 隐藏相关区域
+                    document.getElementById('readDataSection').style.display = 'none';
+                    document.getElementById('sendDataSection').style.display = 'none';
+                    document.getElementById('receiveDataSection').style.display = 'none';
+                    document.getElementById('connectionConfig').style.display = 'none';
+                    // 清空数据
+                    document.getElementById('readDataContainer').innerHTML = '<p class="text-muted text-center">暂无数据</p>';
+                    document.getElementById('responseContainer').innerHTML = '<p class="text-muted text-center">等待接收数据...</p>';
+                    
+                    // 显示提示
+                    const toast = document.createElement('div');
+                    toast.className = 'alert alert-info alert-dismissible fade show position-fixed';
+                    toast.style.top = '20px';
+                    toast.style.right = '20px';
+                    toast.style.zIndex = '9999';
+                    toast.innerHTML = '<i class="fas fa-info-circle me-2"></i>连接已断开<button type="button" class="btn-close" data-bs-dismiss="alert"></button>';
+                    document.body.appendChild(toast);
+                    setTimeout(() => toast.remove(), 2000);
+                } else {
+                    alert('断开连接失败: ' + (result.error || '未知错误'));
+                }
+            } catch (error) {
+                console.error('断开连接错误:', error);
+                // 即使API调用失败，也更新前端状态
+                updateConnectionStatus(false);
+                document.getElementById('readDataSection').style.display = 'none';
+                document.getElementById('sendDataSection').style.display = 'none';
+                document.getElementById('receiveDataSection').style.display = 'none';
+            }
+        });
+
+        // 加载Read Data
+        async function loadReadData() {
+            if (!connectionId) return;
+
+            try {
+                const response = await fetch(`/api/socket-tool/read-data/${connectionId}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayReadData(result.data);
+                } else {
+                    console.error('加载Read Data失败:', result.error);
+                }
+            } catch (error) {
+                console.error('加载Read Data错误:', error);
+            }
+        }
+
+        // 显示Read Data
+        function displayReadData(data) {
+            const container = document.getElementById('readDataContainer');
+            container.innerHTML = '';
+
+            if (!data || Object.keys(data).length === 0) {
+                container.innerHTML = '<p class="text-muted text-center">暂无数据</p>';
+                return;
+            }
+
+            for (const [key, value] of Object.entries(data)) {
+                const item = document.createElement('div');
+                item.className = 'read-data-item';
+                
+                const label = document.createElement('span');
+                label.className = 'field-label';
+                label.textContent = key + ':';
+                
+                const valueSpan = document.createElement('span');
+                valueSpan.className = 'field-value';
+                valueSpan.textContent = value || '';
+                
+                // PASSWORD字段特殊处理
+                if (key.toUpperCase() === 'PASSWORD') {
+                    if (!value || value.trim() === '') {
+                        valueSpan.classList.add('copyable');
+                        valueSpan.title = '点击复制';
+                        valueSpan.addEventListener('click', function() {
+                            copyToClipboard(value || '');
+                        });
+                    } else {
+                        valueSpan.classList.add('not-copyable');
+                        valueSpan.textContent = '***（不可复制）';
+                        valueSpan.title = '密码不为空，不可复制';
+                    }
+                } else {
+                    valueSpan.classList.add('copyable');
+                    valueSpan.title = '点击复制';
+                    valueSpan.addEventListener('click', function() {
+                        copyToClipboard(value || '');
+                    });
+                }
+                
+                item.appendChild(label);
+                item.appendChild(valueSpan);
+                container.appendChild(item);
+            }
+        }
+
+        // 复制到剪贴板
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(function() {
+                // 显示提示
+                const toast = document.createElement('div');
+                toast.className = 'alert alert-success alert-dismissible fade show position-fixed';
+                toast.style.top = '20px';
+                toast.style.right = '20px';
+                toast.style.zIndex = '9999';
+                toast.innerHTML = '<i class="fas fa-check me-2"></i>已复制到剪贴板<button type="button" class="btn-close" data-bs-dismiss="alert"></button>';
+                document.body.appendChild(toast);
+                setTimeout(() => toast.remove(), 2000);
+            }).catch(function(err) {
+                console.error('复制失败:', err);
+                alert('复制失败');
+            });
+        }
+
+        // 刷新Read Data
+        document.getElementById('refreshReadDataBtn').addEventListener('click', loadReadData);
+
+        // 发送数据
+        document.getElementById('sendDataBtn').addEventListener('click', async function() {
+            if (!connectionId) {
+                alert('请先创建连接');
+                return;
+            }
+
+            const sendData = document.getElementById('sendDataInput').value.trim();
+            if (!sendData) {
+                alert('请输入要发送的数据');
+                return;
+            }
+
+            // 检查是否包含***，如果包含则不允许发送
+            if (sendData.includes('***')) {
+                alert('数据包含***，不可发送');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/socket-tool/send', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        connection_id: connectionId,
+                        data: sendData
+                    })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    displayResponse(result.response, true);
+                    if (result.response && result.response.startsWith('Y=')) {
+                        // 成功响应
+                        setTimeout(() => {
+                            alert('发送成功！回传信息成功，WatchDog时间已刷新。');
+                        }, 100);
+                    }
+                } else {
+                    displayResponse('错误: ' + (result.error || '未知错误'), false);
+                }
+            } catch (error) {
+                console.error('发送数据错误:', error);
+                displayResponse('发送失败: ' + error.message, false);
+            }
+        });
+
+        // 清空发送数据
+        document.getElementById('clearSendDataBtn').addEventListener('click', function() {
+            document.getElementById('sendDataInput').value = '';
+        });
+
+        // 从Log提取数据
+        document.getElementById('extractDataBtn').addEventListener('click', function() {
+            const input = document.getElementById('sendDataInput').value.trim();
+            if (!input) {
+                alert('请先粘贴log数据');
+                return;
+            }
+
+            // 提取<>中的数据
+            // 匹配 <...> 格式，但要排除包含***的情况
+            const regex = /<([^<>]+)>/g;
+            const matches = [];
+            let match;
+            
+            while ((match = regex.exec(input)) !== null) {
+                const content = match[1];
+                // 如果内容不包含***，则提取
+                if (!content.includes('***')) {
+                    matches.push('<' + content + '>');
+                }
+            }
+
+            if (matches.length === 0) {
+                alert('未找到可提取的数据（可能数据包含***或格式不正确）');
+                return;
+            }
+
+            // 如果有多个匹配，组合它们；如果只有一个，直接使用
+            const extractedData = matches.join('');
+            document.getElementById('sendDataInput').value = extractedData;
+            
+            // 显示提示
+            const toast = document.createElement('div');
+            toast.className = 'alert alert-info alert-dismissible fade show position-fixed';
+            toast.style.top = '20px';
+            toast.style.right = '20px';
+            toast.style.zIndex = '9999';
+            toast.innerHTML = `<i class="fas fa-info-circle me-2"></i>已提取 ${matches.length} 个数据块<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        });
+
+        // 显示响应
+        function displayResponse(response, isSuccess) {
+            const container = document.getElementById('responseContainer');
+            const responseDiv = document.createElement('div');
+            responseDiv.className = isSuccess ? 'response-success' : 'response-error';
+            const timestamp = new Date().toLocaleString();
+            responseDiv.textContent = `[${timestamp}] ${response}`;
+            container.appendChild(responseDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // 清空响应
+        document.getElementById('clearResponseBtn').addEventListener('click', function() {
+            document.getElementById('responseContainer').innerHTML = '<p class="text-muted text-center">等待接收数据...</p>';
+        });
+    </script>
+</body>
+</html>
+

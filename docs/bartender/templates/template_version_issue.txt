@@ -1,0 +1,21 @@
+bartender:templates:template_version_issue
+目录
+Template Version issue
+Error Code
+Error Description
+模板无法打开
+Template Version issue
+编辑
+Error Code
+高版本的模板无法向下兼容，比如2022的模板，2016和10.1的bartender是无法使用
+编辑
+Error Description
+编辑
+模板无法打开
+将模板copy到csj-op-btdcus01/02上
+打开模板，Administer>Bartender Document Setup
+将Document Version改成compatible with 10.1 and higher,保存即可
+编辑
+bartender/templates/template_version_issue.txt
+· 最后更改: 2024/01/12 03:33 由
+15084

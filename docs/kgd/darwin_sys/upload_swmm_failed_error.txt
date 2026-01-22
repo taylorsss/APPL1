@@ -1,0 +1,25 @@
+kgd:darwin_sys:upload_swmm_failed_error
+目录
+Upload SWMM  Failed, Subscription timed out occured
+Error Code(Keyword)
+Issue Detail Description
+Operation Workflow
+Upload SWMM  Failed, Subscription timed out occured
+编辑
+Error Code(Keyword)
+Upload SWMM WPNB050151 Failed, Subscription timed out occured
+Transact M2344M62EC/WPNB050151/1526 failed: ServiceError, Upload SWMM WPNB050151 Failed, Subscription timed out occured
+编辑
+Issue Detail Description
+编辑
+Operation Workflow
+csj-mp-kgdapp01服务器程序log
+log路径1：E:\KGD_APP\KGDService\FileProcessSvc\logs
+log路径2：
+\\cvpkgdip24\d$\CIM_APP\CherryPickService_20211108\logs
+发现有截图类似报警
+联系Pengcheng li检查
+编辑
+kgd/darwin_sys/upload_swmm_failed_error.txt
+· 最后更改: 2025/09/22 09:34 由
+33619

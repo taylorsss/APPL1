@@ -1,0 +1,144 @@
+kgd:mapping_ops:mapping_download_operation
+目录
+Wafer Map Download Operation
+NPM team Mapping support
+Sandisk user upload mapping to CIM
+Mapping Download 步骤1
+Mapping Download 步骤2
+Mapping Download 步骤3
+Mapping Download 步骤4
+手动查找mapping文件
+Download 的mapping QTY错误（弃用）
+手动查找Old Convert Mapping文件（弃用）
+Wafer Map Download Operation
+注意：根据James和Nathan的确认，我们将不再以Mapping附件的形式发送给用户。如果确实有特殊需要的情况，必须在得到Nathan的确认后才能提供。
+如果是CM量产的wafer联系Jinling Wan，如果是CM KGD的ENG wafer联系Min Xu，如果是BinZZ的wafer（例：M2515M560DP9）联系Anna Cui，当shift同事遇到CM（包括Sandisk）要求Mapping的request，工作时间联系Ye Wu, Meng Liu处理，非工作时间，和用户确认JV出货的Wafer owner，再由owner提供
+Sandisk需要IT上传Mapping附件到CIM的需求，可提供网页让用户自行上传。
+CIM无Mapping，产线（包括仓库、NPM等JV用户）需要IT上传Mapping到CIM的需求，继续support，规则不变。
+由于Mike Qian需要确保客户收到Mapping的完整性和准确性，Mike Qian通过网页自助手动下载Mapping并确认后发自行发送给客户。 目前网页工具存在缺陷，某些wafer Mapping文件需要人为查找，有问题可联系Ye Wu
+编辑
+NPM team Mapping support
+NPM Team会尽快提交需求给IT用于开发新系统代替当前从Darwin手动下载Mapping并手动上传到CIM系统的操作。 — Vivian Fang指定负责人Vivian Wu
+在新系统开发完成之前且SanDisk TSA仍可用的情况下，SDSS IT会继续进行现有的支持。— Nathan Xiao
+编辑
+Sandisk user upload mapping to CIM
+Pengcheng Li提供了网页给Sandisk用户手动上传Mapping文件到CIM，网址：
+http://csj-mp-satweb01/Mapping/UploadAssamblyMapping.aspx
+如果是Sandisk用户，需使用JV网络，登录JV账号（AD\3000xxxxxx）后才能使用
+ENG选择Engineering，量产的选择Production
+该网页无法再次手动上传CIM中有Mapping的情况，需要Sandisk和JV相关的owner确认是否可以覆盖，以及覆盖的原因（一定要有JV owner的邮件确认），后我们协助他们上传
+网页也可以查看上传记录
+按住ctrl可以批量上传
+最后点击上传按钮即可
+编辑
+Mapping Download 步骤1
+访问UI
+http://csj-mp-kgdweb01/SIPKGDWebApplication/WaferMapManualScan.aspx
+点击manually Wafer Mapping
+输入wafer lot选择对应的shipment target,点击add
+如果无法解决请尝试步骤2
+编辑
+Mapping Download 步骤2
+访问UI
+http://csj-mp-kgdweb01/SIPKGDWebApplication/WaferMapManualScan.aspx
+点击Manual Wafer Status Check
+输入wafer lot点击check Wafer Availability
+在下面的结果中点击download
+如果无法解决请尝试步骤3
+编辑
+Mapping Download 步骤3
+当网页无法找到mapping 文件时：可以尝试在Darwin中获取，参考步骤4
+查看网页发现DN无法获取Mapping，有报警时：联系Yonghong Deng处理
+编辑
+Mapping Download 步骤4
+此方法只适用于mapping走过Darwin系统
+访问UI
+https://darwin-ui-mfg.edge.wdc.com/StatusTracker
+输入mapping number，记得去掉ss
+点击wafer map，mapping会被下载到本地
+如果无法解决请尝试“手动查找mapping
+编辑
+手动查找mapping文件
+上述3个方法都无法下载到mapping文件请按照下面的方法查找mapping文件
+CherryPick的mapping
+一般是指原始mapping文件多为CP, DP, EP, CE, DE, EE, FE, FP开头
+去数据库查询下lot的时间：<select * from K_KGDWAITLIST where wafer_lot='WPK1040116'>
+或者通过网页查询，记下时间，然后到下面的路径中去搜索
+路径：
+\\cvpfilip03\SDSS_Prod_Data\WaferMapMgmt\Post_CP_Backup
+;
+如果对应路径搜不到，可以到网页手动保存xml文件打包
+做过KGD的mapping
+一般结尾带有SS的mapping文件
+先判断是Darwin还是TSBLOTSUM;
+访问UI:
+http://cvpkgdip21/SIPKGDWebApplication/darwin_partnumber_configuration.aspx
+,打开网页输入Part Number点击Search,有数据就是Darwin的mapping
+判断语句：<SELECT * FROM M_POSTKGDDOWNLOAD2 WHERE WAFER_LOT IN ('[WAFERLOT ID WITHOUT SS]')>;有数据就是Darwin的mapping
+Darwin的mapping通过步骤3下载
+TSBLOTSUM 通过以下语句来判断大概时间，然后去下面路径找
+路径：
+\\sacfilip01\gis_wafer\WaferArchive\AssemblyWaferMaps
+;
+判断语句：
+SELECT
+*
+FROM
+M_POSTKGDMAPSUM
+WHERE
+WAFER_ID
+IN
+(
+SELECT
+WAFER_ID
+FROM
+C_CPLOTSPLIT
+WHERE
+NEW_WAFERLOT
+=
+'[WAFER LOT WITHOUT SS]'
+)
+AND
+LATEST
+=
+1
+"
+PDAP mapping Download
+一般是指M或者P开头的mapping文件
+通过数据库语句查询时间<Select * from diew_cassette_binqty where newvendor_lot=''>
+根据时间到路径：
+\\cvpfilip03\SDSS_Prod_Data\WaferMapMgmt\DA_NewMapForSWMMFile
+查找
+如果没有找到文件，去UI：
+http://csj-mp-cimgate.wdc.com/CIMS/UI/NeXtCIMS/IT/CIM/CIM_QueryFileFlagByWaferLot
+,将mapping的fileflag改为空，然后在尝试在路径下面查找(如果新生成的mapping文件为空，去检查原mapping的convert文件是否存在，存在择取出来更改wafer mapping文件夹名字)
+手动在数据库操作方法：update diew_cassette_binqty a set a.send_sap_flag = '2' where a.newvendor_lot = 'M2249MB4A7P8'，  select * from diew_cassette_binqty  where newvendor_lot='M2046M4878P9'
+这个字段必须为2 代表已经入库 file_flag 才会变0，然后生成文件，如果为3要和产线确认是否入库， 入库手动改成2     联系人 ： lili.yu。如果是2 没有，是jiff的程序删除了，把file_flag改为空会重新生成文件
+如果是SDSM 的mapping可以尝试在路径：
+\\sdmwfsip01\Prod_Archive\SIP_WaferMap
+查找
+如果没有找到联系sdsm app team(PDL-SDSM-IT-App-Support
+DL-SDSM-IT-App-Support@wdc.com
+)帮助查找
+如果上述手动查找mapping文件的路径无法找到mapping，可在
+编辑
+Download 的mapping QTY错误（弃用）
+- 检查下载的lot的file path 
+  - 查询语句:<SELECT * FROM WAFER_MAPPING_PROCESSING WHERE WAFER_LOT IN ('[WAFER LOT IDS]')>
+  - 检查mapping路径是否来自POST CP/GisOverlay/PDAP
+  - 查询语句:<SELECT * FROM WAFER_MAPPING_SETTINGS>
+  - 然后根据手动查找mapping的方式进行mapping文件查找
+编辑
+手动查找Old Convert Mapping文件（弃用）
+- 打开
+- 填写配置信息
+- Server: s3.csj01.wdc.com
+  - Key: AK0CZAP2DIAAHMPF9ZM7
+  - Secret key: xB1DvWWE1av7mECPutWF6wl6D3mhcX86XUNxjBBY
+  - Path: sdss-testdata-transfer-prod
+  - 成功连接以后点开Wafer_Map,可以看到ConvertWaferMap_Backup文件夹打开即可看到2021年之前的convert备份文件
+- 查询方式
+编辑
+kgd/mapping_ops/mapping_download_operation.txt
+· 最后更改: 2025/10/23 04:32 由
+33619

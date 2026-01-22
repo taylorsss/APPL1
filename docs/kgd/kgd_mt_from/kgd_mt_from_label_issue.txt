@@ -1,0 +1,45 @@
+kgd:kgd_mt_from:kgd_mt_from_label_issue
+目录
+KGD MT Form label Ops
+error code
+排除bartender/printer故障
+检查SAP/ps team提供的文本是否正常
+检查KGDMTFormFileToDB程序
+KGD MT Form label Ops
+编辑
+error code
+please key in Batch
+error：can not get info by batch
+编辑
+排除bartender/printer故障
+排除bartender system故障
+登录csj-op-mesbtd23，打开路径
+\\cvpfilip03\labelprint\datafiles\KGD_MTFORM_Inner_Label\
+copy Archive文件中的一个文本，改为.txt
+如果标签打出，说明bartender系统正常
+找到对应打印机的IP地址，检查打印机状态是否正常
+编辑
+检查SAP/ps team提供的文本是否正常
+检查SAP文件是否生成，路径：
+\\cvpfilip05\labelprint\datafiles\C002_WAFER\KGD_INNER
+如果文件不能生成，请联系相关team检查SAP文本为什么不能生成(SAP/GIS/FTP传输等)
+PS team会运行
+\\cvpfilip05\labelprint\datafiles\C002_WAFER\MT form
+下面的CoCoa_MTForm-update.xlsm里的label2MTForm对文本进行处理(PS team 是owner，不是Cocoa Cao,表格中的VBA的owner是sumer xiao)
+检查生成的文件，路径1：
+\\cvpfilip05\labelprint\datafiles\C002_WAFER\MT form\
+路径2：
+\\cvpfilip05\labelprint\datafiles\C002_WAFER\MT form\KGD_MTFORM_FILEBACKUP\
+如果文件不能生成，请让PS的人自行检查，或者寻求他们其他同事的帮助
+编辑
+检查KGDMTFormFileToDB程序
+Helena 的程序是读取
+\\cvpfilip05\labelprint\datafiles\C002_WAFER\MT form\KGD_MTFORM_FILEBACKUP\
+里面的数据文件，然后将数据插入EIC的表：SAPONEBYONESHIPLABEL中
+如果文件正常生成，而长时间没有被处理，请使用账户ad\svc-csj-sip-sat登录csj-mp-satapp01，重启程序
+程序log路径：D:\CIM_Apps\KGDMTFormFileToDB\MoveFileProgram\ErrorLog
+如果还有问题，请联系Helena
+编辑
+kgd/kgd_mt_from/kgd_mt_from_label_issue.txt
+· 最后更改: 2025/04/02 04:39 由
+15084

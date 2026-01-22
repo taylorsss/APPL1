@@ -1,0 +1,49 @@
+mes:sap:wo_rfc_call
+目录
+SAP/GIS和MES文件传输步骤、WO RFC Call
+SAP 月结
+开关sip_sapintegration2xml和SIP_MESSAPLOCTRANSFER
+MES/SAP Integration -XML Adapter Service异常处理方式
+MES重传IDOC/RFC Call（Owner Jack Zhu）
+SAP/GIS和MES文件传输步骤、WO RFC Call
+SAP 月结、WO
+RFC
+Call、Idoc files
+编辑
+SAP 月结
+编辑
+开关sip_sapintegration2xml和SIP_MESSAPLOCTRANSFER
+当我们收到SAP月结邮件后，请在邮件说的时间节点将csj-mp-intsip02上面的
+sip_sapintegration2,
+sip_sapintegration2xml和SIP_MESSAPLOCTRANSFER开关下，开关没有顺序
+sip_sapintegration2不要关
+编辑
+MES/SAP Integration -XML Adapter Service异常处理方式
+SIP_XMLAdapter 为Windows Service 程序,位于csj-mp-intsip01服务器,用于解析SAP传至MES的工单(xml)文件
+该程序解析位于服务器\\CSJ-MP-INTSIP01.ad.shared\InBound_Folder\SDSS(D:\WDApps\InBound_Folder\SDSS)内所有文件,解析完成备份至D:\WDApps\SIP-Integration\BackUp\InboundXML.
+当InBound_Folder\SDSS有大量文件长时间未处理此时该程序可能存在异常,通常通过重启Service方式
+如重启无法解决可能程序本身出现异常，如之前空文件异常导致无法解析后续文件，此时操作办法是将时间最早的文件手动转移至D:\WDApps\InBound_Folder\Wrong SDSS bk 后解析正常运行
+另外有可能来自SAP/GIS/SFTP的异常检查如下:
+a.检查D:\InBound_Folder\SDSS是否有未处理文件，MES正常应该不存在大于5分钟的未处理文件，如MES异常按以上1/2/3所提方式处理
+b.检查\\CSJ-OP-ISILON-B-407-SMB01\MES-ACT-Prod是否有未处理文件, MES正常应该不存在大于10分钟未处理文件，如MES异常检查csj-mp-intsip01服务器Task Scheduler中SDSS SIP Order Release(SDSS-JV)任务是否正常运行，该任务会把GIS放在\\CSJ-OP-ISILON-B-407-SMB01\MES-ACT-Prod 文件转移至D:\WDApps\InBound_Folder\SDSS
+c.如果a b都不存在MES异常则寻找EDI/SAP team寻求问题解决
+编辑
+MES重传IDOC/RFC Call（Owner Jack Zhu）
+请不要直接重传RFC call到SAP，碰到重传的需求，请先找SAP team检查是否需要重传
+请不要直接重传IDOC/
+RFC
+Call到SAP，碰到重传的需求，请先找SAP team检查是否需要重传以及重传的LOT或者数量(数量能在工单记录中唯一指向某一个LOT)
+线上让重传RFC CALL的时候先找SAP team确认MES是否有传过文件到SAP
+SAP确定需要重传文件时,需有SAP/业务方明确的重传邮件通知如图 ,并明确指出工单需要重传的LOT或者数量
+先用工号登录网页
+http://csj-mp-sipextlb.wdc.com/MesView/WorkOrders/Inventory
+，否则没有相关权限
+根据用户提供的工单找到对应的lot(
+http://csj-mp-sipextlb.wdc.com/MesView/WorkOrders/Inventory
+),重传权限由wei.tang2@sdsscn.com  提供
+找到对应的LOT的行记录点击对应行Action列的按钮完成重传
+如果此方法不能生效，联系Jack Zhu处理
+编辑
+mes/sap/wo_rfc_call.txt
+· 最后更改: 2025/06/13 10:32 由
+33619

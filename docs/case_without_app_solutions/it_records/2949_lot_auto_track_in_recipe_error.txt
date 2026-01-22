@@ -1,0 +1,20 @@
+case_without_app_solutions:it_records:2949_lot_auto_track_in_recipe_error
+目录
+DP区域 lot M2345M7C68.P9,2949站物料上料报警recipe异常
+Issue Detail Description
+解决流程
+DP区域 lot M2345M7C68.P9,2949站物料上料报警recipe异常
+程序owner:Randy Yuan
+编辑
+Issue Detail Description
+lot 无法正常track in，报警如下
+Instace[0] Error: Failed To Resolve XPATH :/OutputData/EQP_RECIPE_ID/string[1], xpath parameter contains an invalid XPath Expression, [Data = <OutputData>
+编辑
+解决流程
+Backgroud：PE在MES中修改单个lot的recipe 信息。(recipe原先抓取逻辑是根据母lot获取，但是2949站是没有母lot的recipe，因此2949站的Sub lot的recipe不会被RMS程序所获取)
+处理：PE提出修改2949站获取Recipe的逻辑，IT Randy Yuan根据PE提出的建议修改RMS 2949站逻辑，当RMS抓不到Mother Lot的Recipe时，会去抓 Sub Lot的Recipe 。
+如果出现问题先找PE修改Recipe。
+编辑
+case_without_app_solutions/it_records/2949_lot_auto_track_in_recipe_error.txt
+· 最后更改: 2023/11/22 06:53 由
+33619

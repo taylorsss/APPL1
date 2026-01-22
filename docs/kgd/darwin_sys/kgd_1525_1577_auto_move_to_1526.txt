@@ -1,0 +1,52 @@
+kgd:darwin_sys:kgd_1525_1577_auto_move_to_1526
+目录
+1525/1577 cannot move out
+Issue Detail Description
+解决步骤
+该问题的owner
+1577站点无法自动转账（旧）
+1577站点无法自动转账（新）
+1577上传mapping
+1525/1577 cannot move out
+KGD 1525站点出现lot缺少数据，比如总数24片，测完只有23片 ，数据不全的情况下系统会把lot从1525站点自动转到1526站点
+1577无法转账
+编辑
+Issue Detail Description
+Background：目前KGD1525站点机器测完之后tango数据不全系统自动转账到1526站点的情况是一直存在的。
+RC：1525站点转账之前没有对比tango和MES数据是否一致的逻辑，需要优化逻辑。
+编辑
+解决步骤
+目前出现问题按照OCAP由PE手动传数据到tango。
+improvement:系统将增加1525站点自动转账到1526站点前对tango数据的校验，确保Tango的数据与MES 数据一致。Deadline: 9月中旬
+编辑
+该问题的owner
+Owner: Junchen Liu
+编辑
+1577站点无法自动转账（旧）
+从路径中找到对应lot的文件\\csj-mp-kgdbk01\KGD_Local\KGD_IT_Test\AOI_Local_Folder\Post_AoiBackup
+把文件放到指定路径，等待程序处理即可\\csj-mp-kgdbk01\KGD_Local\KGD_IT_Test\AOI_Local_Folder\Post_darwim_aoi
+程序log在
+E:\CIM_Platform_II\PlatformHost\AppLogs\BaseKgdProcessAoiManagement\ErrorLog\Tansact
+编辑
+1577站点无法自动转账（新）
+检查路径，\\csj-mp-kgdbk01\KGD_Local\KGD_IT_Test\AOI_Local_Folder
+Data out（从机器传输的文件）
+AOI_PendingtoDarwin ，AOI _Backup路径查看是否上传成功（上传到darwin的记录）（如果没有记录查看对应服务器的程序UploadAoiMapping的程序log）
+Post_darwim_aoi，Post_AoiBackup（darwin down load的记录）
+1577重新上传的操作如下：
+上传Darwin最新的记录到SWMM， 让PE（haisen team）删除Darwin的记录，
+删除数据库
+select * from m_postlotstatus where lotid  in ('WPP7150185')  and cpstage = 'AOI'
+select * from CP20MAPPINGSTATUS where NEWWAFERLOT in ('WPP7150185') and cpsystem = 'AOI'，Status状态改为0
+把m_postkgdmapsum 数据库 Latest 上一站的的值还原为1 ， 1577的记录删掉，然后丢PE 提供的文件到\\csj-mp-kgdbk01\KGD_Local\KGD_IT_Test\AOI_Local_Folder\DataOut，等待打包上传。
+CSJ-MP-CPAPP01，查看对应的程序log，是否有异常，如果有异常，去查看error log，查看报错信息，将报错信息发送给用户
+日志路径如下：E:\CIM_Platform_II\PlatformHost\AppLogs\BaseKgdProcessAoiManagement\ErrorLog
+打包未成功查看日志Initailpachagefile
+上传Darwin未成功查看日志UploadToDarwin
+转账失败查看Tansact
+编辑
+1577上传mapping
+将用户提供的mapping上传至\\csj-mp-kgdbk01\KGD_Local\KGD_IT_Test\AOI_Local_Folder\DataOut
+编辑
+kgd/darwin_sys/kgd_1525_1577_auto_move_to_1526.txt
+· 最后更改: 2025/12/09 06:55 (外部编辑)

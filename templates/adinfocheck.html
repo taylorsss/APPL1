@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AD 用户查询</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='bootstrap.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='all.min.css') }}">
+<style>
+    :root {
+        --primary-color: #2c3e50;
+        --secondary-color: #3498db;
+    }
+
+    body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f5f6fa;
+        color: #333;
+        overflow-x: hidden;
+    }
+
+    .navbar {
+        background: var(--primary-color);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        position: fixed;
+        top: 0;
+        width: 100%;
+        z-index: 1050;
+    }
+
+    .sidebar {
+        background: white;
+        position: fixed;
+        top: 56px;
+        bottom: 0;
+        left: 0;
+        width: 220px;
+        padding-top: 1rem;
+        overflow-y: auto;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+        z-index: 1040;
+    }
+
+    .main-content {
+        margin-left: 220px;
+        margin-top: 56px;
+        padding: 30px;
+        min-height: calc(100vh - 56px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .sidebar .nav-link {
+        color: #495057;
+        padding: 12px 20px;
+        border-left: 3px solid transparent;
+    }
+
+    .sidebar .nav-link:hover {
+        background-color: #f8f9fa;
+        border-left-color: #dee2e6;
+    }
+
+    .sidebar .nav-link.active {
+        background-color: #e9f7fe;
+        border-left-color: var(--secondary-color);
+        color: var(--secondary-color);
+        font-weight: 500;
+    }
+
+    .sidebar .nav-link i {
+        width: 20px;
+        margin-right: 10px;
+        text-align: center;
+    }
+
+    .sidebar .collapse .nav-link {
+        padding: 8px 20px 8px 40px;
+        font-size: 0.9rem;
+    }
+
+    .sidebar .collapse .nav-link i {
+        width: 16px;
+        margin-right: 8px;
+    }
+
+    h2 {
+        color: #2f3640;
+        margin-bottom: 20px;
+    }
+
+    input {
+        padding: 8px 12px;
+        font-size: 16px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        margin-right: 10px;
+        width: 200px;
+        transition: border 0.3s;
+    }
+
+    input:focus {
+        border-color: #4cd137;
+        outline: none;
+    }
+
+    button {
+        padding: 8px 16px;
+        font-size: 16px;
+        background-color: #4cd137;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+
+    button:hover {
+        background-color: #44bd32;
+    }
+
+    table {
+        width: 100%;
+        max-width: 600px;
+        margin-top: 20px;
+        border-collapse: collapse;
+        background-color: white;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    th, td {
+        border: 1px solid #ddd;
+        padding: 10px;
+        text-align: left;
+    }
+
+    th {
+        background-color: #4cd137;
+        color: white;
+    }
+
+    tr:nth-child(even) {
+        background-color: #f2f2f2;
+    }
+
+    tr:hover {
+        background-color: #dff9fb;
+    }
+
+    /* 加载动画样式 */
+    .loading-container {
+        display: none;
+        text-align: center;
+        padding: 30px;
+        margin-top: 20px;
+    }
+
+    .loading-container.active {
+        display: block;
+    }
+
+    .spinner {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #4cd137;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 15px;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+        color: #666;
+        font-size: 14px;
+        margin-top: 10px;
+    }
+
+    .progress-dots {
+        display: inline-block;
+        width: 20px;
+        text-align: left;
+    }
+
+    .progress-dots::after {
+        content: '...';
+        animation: dots 1.5s steps(4, end) infinite;
+    }
+
+    @keyframes dots {
+        0%, 20% { content: '.'; }
+        40% { content: '..'; }
+        60% { content: '...'; }
+        80%, 100% { content: ''; }
+    }
+
+    .status-message {
+        margin-top: 15px;
+        padding: 10px;
+        background-color: #fff3cd;
+        border: 1px solid #ffc107;
+        border-radius: 4px;
+        color: #856404;
+        font-size: 13px;
+        text-align: center;
+    }
+
+    button:disabled {
+        background-color: #ccc;
+        cursor: not-allowed;
+    }
+
+    .error-message {
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+        color: #721c24;
+        padding: 12px;
+        border-radius: 4px;
+        margin-top: 15px;
+    }
+</style>
+</head>
+<body>
+
+<!-- 顶部导航栏 -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/dashboard">
+            <i class="fas fa-user me-2"></i> AD 用户查询
+        </a>
+        <div class="navbar-nav ms-auto">
+            <div class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" data-bs-toggle="dropdown">
+                    <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-2" style="width:32px;height:32px;">
+                        <i class="fas fa-user text-dark"></i>
+                    </div>
+                    {% if user %}{{ user.display_name }}{% else %}用户{% endif %}
+                    {% if user and user.role == 'admin' %}
+                        <span class="badge bg-danger ms-2">管理员</span>
+                    {% else %}
+                        <span class="badge bg-secondary ms-2">普通用户</span>
+                    {% endif %}
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="/dashboard"><i class="fas fa-home me-2"></i>返回仪表板</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="/logout"><i class="fas fa-sign-out-alt me-2"></i>退出登录</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- 侧边栏 -->
+{% include '_sidebar_unified.html' %}
+
+<!-- 主内容 -->
+<div class="main-content">
+<div class="page-header">
+    <h2 class="page-title">AD 用户信息查询</h2>
+</div>
+
+<div style="width: 100%; max-width: 600px; margin-bottom: 15px;">
+    <input id="empID" placeholder="请输入员工编号" onkeypress="handleKeyPress(event)">
+    <button id="queryBtn" onclick="query()">查询</button>
+</div>
+
+<!-- 加载动画容器 -->
+<div id="loadingContainer" class="loading-container">
+    <div class="spinner"></div>
+    <div class="loading-text">
+        <span id="loadingStatus">正在查询AD信息</span><span class="progress-dots">...</span>
+    </div>
+    <div class="status-message">
+        <strong>提示：</strong>首次查询可能需要5~10秒，请耐心等待
+    </div>
+</div>
+
+<!-- 错误消息容器 -->
+<div id="errorContainer" style="display: none;"></div>
+
+<table id="resultTable">
+<tr><th>字段</th><th>值</th></tr>
+</table>
+
+<script>
+let queryTimeout = null;
+let statusUpdateInterval = null;
+
+function handleKeyPress(event) {
+    if (event.key === 'Enter') {
+        query();
+    }
+}
+
+function updateLoadingStatus(message) {
+    const statusEl = document.getElementById('loadingStatus');
+    if (statusEl) {
+        statusEl.textContent = message;
+    }
+}
+
+function showLoading() {
+    const loadingContainer = document.getElementById('loadingContainer');
+    const queryBtn = document.getElementById('queryBtn');
+    const errorContainer = document.getElementById('errorContainer');
+    const table = document.getElementById('resultTable');
+    
+    loadingContainer.classList.add('active');
+    queryBtn.disabled = true;
+    errorContainer.style.display = 'none';
+    table.innerHTML = "<tr><th>字段</th><th>值</th></tr>";
+    
+    // 更新状态消息
+    let statusIndex = 0;
+    const statusMessages = [
+        '正在连接AD服务器',
+        '正在查询用户信息',
+        '正在获取详细信息',
+        '正在处理数据'
+    ];
+    
+    statusUpdateInterval = setInterval(() => {
+        statusIndex = (statusIndex + 1) % statusMessages.length;
+        updateLoadingStatus(statusMessages[statusIndex]);
+    }, 1500);
+    
+    // 设置超时提示
+    queryTimeout = setTimeout(() => {
+        updateLoadingStatus('查询时间较长，请稍候');
+    }, 8000);
+}
+
+function hideLoading() {
+    const loadingContainer = document.getElementById('loadingContainer');
+    const queryBtn = document.getElementById('queryBtn');
+    
+    loadingContainer.classList.remove('active');
+    queryBtn.disabled = false;
+    
+    if (queryTimeout) {
+        clearTimeout(queryTimeout);
+        queryTimeout = null;
+    }
+    
+    if (statusUpdateInterval) {
+        clearInterval(statusUpdateInterval);
+        statusUpdateInterval = null;
+    }
+}
+
+function showError(message) {
+    const errorContainer = document.getElementById('errorContainer');
+    errorContainer.innerHTML = `<div class="error-message">${message}</div>`;
+    errorContainer.style.display = 'block';
+}
+
+async function query() {
+    const emp = document.getElementById('empID').value.trim();
+    if(!emp) {
+        alert("请输入员工编号");
+        return;
+    }
+
+    showLoading();
+    
+    try {
+        const startTime = Date.now();
+        const res = await fetch(`/get_user?employee=${encodeURIComponent(emp)}`);
+        const data = await res.json();
+        const duration = ((Date.now() - startTime) / 1000).toFixed(1);
+
+        hideLoading();
+
+        const table = document.getElementById('resultTable');
+        table.innerHTML = "<tr><th>字段</th><th>值</th></tr>";
+
+        if(data.error){
+            showError(`查询失败：${data.error}`);
+            table.innerHTML += `<tr><td colspan="2" style="color: red;">${data.error}</td></tr>`;
+            return;
+        }
+
+        // 显示查询结果
+        for (let key in data){
+            const value = data[key] || 'N/A';
+            table.innerHTML += `<tr><td><strong>${key}</strong></td><td>${value}</td></tr>`;
+        }
+        
+        // 显示查询耗时
+        table.innerHTML += `<tr style="background-color: #e8f5e9;"><td colspan="2" style="text-align: center; color: #2e7d32;"><small>查询耗时: ${duration}秒</small></td></tr>`;
+        
+    } catch (error) {
+        hideLoading();
+        const errorMsg = `网络错误：${error.message}`;
+        showError(errorMsg);
+        console.error('Query error:', error);
+    }
+}
+</script>
+</div>
+</div>
+<script src="/static/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统日志 - 公司系统</title>
+     <link href="/static/bootstrap.min.css" rel="stylesheet" >
+    <link rel="stylesheet" href="/static/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: var(--primary-color);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar {
+            background: white;
+            min-height: calc(100vh - 56px);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .admin-badge {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .log-info {
+            border-left: 4px solid #3498db;
+        }
+
+        .log-warning {
+            border-left: 4px solid #f39c12;
+        }
+
+        .log-error {
+            border-left: 4px solid #e74c3c;
+        }
+
+        .log-success {
+            border-left: 4px solid #2ecc71;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/dashboard">
+                <i class="fas fa-tachometer-alt me-2"></i>
+                公司系统
+            </a>
+
+            <div class="navbar-nav ms-auto">
+                <div class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown">
+                        <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
+                            <i class="fas fa-user text-dark"></i>
+                        </div>
+                        {{ user.display_name }}
+                        <span class="admin-badge ms-2">管理员</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/dashboard"><i class="fas fa-home me-2"></i>返回仪表板</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/logout"><i class="fas fa-sign-out-alt me-2"></i>退出登录</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- 侧边栏 -->
+            <div class="col-lg-2 col-md-3 sidebar p-0">
+                <div class="d-flex flex-column flex-shrink-0 p-3">
+                    <ul class="nav nav-pills flex-column mb-auto">
+                        <li class="nav-item">
+                            <a href="/dashboard" class="nav-link">
+                                <i class="fas fa-home"></i>
+                                仪表板
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="/admin/users" class="nav-link">
+                                <i class="fas fa-users-cog"></i>
+                                用户管理
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="/admin/logs" class="nav-link active">
+                                <i class="fas fa-clipboard-list"></i>
+                                系统日志
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 主内容区 -->
+            <div class="col-lg-10 col-md-9 main-content">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2><i class="fas fa-clipboard-list me-2"></i>系统日志</h2>
+                    <div>
+                        <button class="btn btn-outline-secondary me-2" id="exportLogsBtn">
+                            <i class="fas fa-download me-1"></i>导出日志
+                        </button>
+                        <button class="btn btn-outline-danger" id="clearLogsBtn" disabled title="暂不支持在线清空，请手工清理日志文件">
+                            <i class="fas fa-trash me-1"></i>清空日志
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 统计信息卡片 -->
+                <div class="row mb-4" id="statsCards" style="display:none;">
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h5 class="card-title text-primary" id="statTotal">0</h5>
+                                <p class="card-text text-muted mb-0">总日志数</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h5 class="card-title text-success" id="statInfo">0</h5>
+                                <p class="card-text text-muted mb-0">信息</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h5 class="card-title text-warning" id="statWarning">0</h5>
+                                <p class="card-text text-muted mb-0">警告</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-center">
+                            <div class="card-body">
+                                <h5 class="card-title text-danger" id="statError">0</h5>
+                                <p class="card-text text-muted mb-0">错误</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 日志筛选 -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-2">
+                                <label class="form-label">日志级别</label>
+                                <select class="form-select" id="logLevelFilter">
+                                    <option value="all">全部级别</option>
+                                    <option value="info">信息</option>
+                                    <option value="warning">警告</option>
+                                    <option value="error">错误</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">操作类型</label>
+                                <select class="form-select" id="actionTypeFilter">
+                                    <option value="all">全部操作</option>
+                                    <option value="登录">登录</option>
+                                    <option value="添加">添加</option>
+                                    <option value="更新">更新</option>
+                                    <option value="删除">删除</option>
+                                    <option value="导入">导入</option>
+                                    <option value="导出">导出</option>
+                                    <option value="权限">权限</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">用户</label>
+                                <input type="text" class="form-control" id="userFilter" placeholder="筛选用户">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">关键词</label>
+                                <input type="text" class="form-control" id="keywordFilter" placeholder="搜索内容">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">日志日期</label>
+                                <input type="date" class="form-control" id="logDate">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">每页条数</label>
+                                <select class="form-select" id="perPageSelect">
+                                    <option value="20">20条</option>
+                                    <option value="50" selected>50条</option>
+                                    <option value="100">100条</option>
+                                    <option value="200">200条</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <button class="btn btn-primary" id="applyFilters">
+                                <i class="fas fa-filter me-1"></i>应用筛选
+                            </button>
+                            <button class="btn btn-outline-secondary" id="resetFilters">
+                                <i class="fas fa-redo me-1"></i>重置
+                            </button>
+                            <button class="btn btn-outline-info" id="refreshBtn">
+                                <i class="fas fa-sync-alt me-1"></i>刷新
+                            </button>
+                            <label class="ms-3">
+                                <input type="checkbox" id="autoRefresh"> 自动刷新 (30秒)
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 日志列表 -->
+                <div class="card">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">系统操作日志</h5>
+                        <span class="text-muted">
+                            显示 <strong id="logCount">0</strong> / 共 <strong id="logTotal">0</strong> 条记录
+                            <span id="pageInfo" class="ms-2"></span>
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group list-group-flush" id="logList"></div>
+                        <div class="text-center text-muted mt-3" id="emptyState" style="display:none;">
+                            <i class="fas fa-inbox fa-3x mb-3"></i>
+                            <p>暂无日志记录</p>
+                        </div>
+                        <!-- 分页 -->
+                        <nav aria-label="日志分页" class="mt-3" id="paginationNav" style="display:none;">
+                            <ul class="pagination justify-content-center" id="pagination"></ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/bootstrap.bundle.min.js"></script>
+    <script>
+        const logList = document.getElementById('logList');
+        const logCount = document.getElementById('logCount');
+        const logTotal = document.getElementById('logTotal');
+        const pageInfo = document.getElementById('pageInfo');
+        const emptyState = document.getElementById('emptyState');
+        const paginationNav = document.getElementById('paginationNav');
+        const pagination = document.getElementById('pagination');
+        const statsCards = document.getElementById('statsCards');
+        
+        const levelInput = document.getElementById('logLevelFilter');
+        const actionTypeInput = document.getElementById('actionTypeFilter');
+        const userInput = document.getElementById('userFilter');
+        const keywordInput = document.getElementById('keywordFilter');
+        const dateInput = document.getElementById('logDate');
+        const perPageSelect = document.getElementById('perPageSelect');
+        const exportBtn = document.getElementById('exportLogsBtn');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const autoRefreshCheck = document.getElementById('autoRefresh');
+
+        let currentPage = 1;
+        let totalPages = 1;
+        let autoRefreshTimer = null;
+
+        const levelClassMap = {
+            info: 'log-info',
+            warning: 'log-warning',
+            error: 'log-error',
+            success: 'log-success'
+        };
+
+        const actionIconMap = {
+            '登录': 'fa-sign-in-alt',
+            '添加': 'fa-plus',
+            '更新': 'fa-edit',
+            '删除': 'fa-trash',
+            '导入': 'fa-file-import',
+            '导出': 'fa-file-export',
+            '权限': 'fa-user-shield',
+            '其他': 'fa-circle'
+        };
+
+        function highlightText(text, keyword) {
+            if (!keyword) return text;
+            const regex = new RegExp(`(${keyword})`, 'gi');
+            return text.replace(regex, '<mark>$1</mark>');
+        }
+
+        function renderLogs(data) {
+            const logs = data.logs || [];
+            logList.innerHTML = '';
+            
+            if (logs.length === 0) {
+                emptyState.style.display = 'block';
+                logCount.textContent = '0';
+                logTotal.textContent = '0';
+                paginationNav.style.display = 'none';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            logCount.textContent = logs.length;
+            logTotal.textContent = data.total || 0;
+            currentPage = data.page || 1;
+            totalPages = data.pages || 1;
+            
+            // 显示分页信息
+            if (totalPages > 1) {
+                pageInfo.textContent = `(第 ${currentPage} / ${totalPages} 页)`;
+                paginationNav.style.display = 'block';
+                renderPagination();
+            } else {
+                pageInfo.textContent = '';
+                paginationNav.style.display = 'none';
+            }
+
+            // 显示统计信息
+            if (data.stats) {
+                statsCards.style.display = 'flex';
+                document.getElementById('statTotal').textContent = data.stats.total || 0;
+                document.getElementById('statInfo').textContent = data.stats.by_level?.info || 0;
+                document.getElementById('statWarning').textContent = data.stats.by_level?.warning || 0;
+                document.getElementById('statError').textContent = data.stats.by_level?.error || 0;
+            }
+
+            const keyword = keywordInput.value.trim().toLowerCase();
+            
+            logs.forEach(item => {
+                const div = document.createElement('div');
+                const cls = levelClassMap[item.level] || 'log-info';
+                const actionType = item.action_type || '其他';
+                const icon = actionIconMap[actionType] || 'fa-circle';
+                
+                div.className = `list-group-item ${cls}`;
+                div.innerHTML = `
+                    <div class="d-flex w-100 justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <div class="d-flex align-items-center mb-1">
+                                <i class="fas ${icon} me-2 text-muted"></i>
+                                <h6 class="mb-0 me-2">${item.level.toUpperCase()}</h6>
+                                <span class="badge bg-secondary">${actionType}</span>
+                            </div>
+                            <p class="mb-1">${highlightText(item.message || '', keyword)}</p>
+                            <small class="text-muted">
+                                <i class="fas fa-user me-1"></i>${item.user || '匿名'}
+                                <span class="ms-2"><i class="fas fa-clock me-1"></i>${item.time}</span>
+                            </small>
+                        </div>
+                    </div>
+                `;
+                logList.appendChild(div);
+            });
+        }
+
+        function renderPagination() {
+            pagination.innerHTML = '';
+            
+            // 上一页
+            const prevLi = document.createElement('li');
+            prevLi.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
+            prevLi.innerHTML = `<a class="page-link" href="#" data-page="${currentPage - 1}">上一页</a>`;
+            if (currentPage > 1) {
+                prevLi.querySelector('a').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    currentPage--;
+                    loadLogs();
+                });
+            }
+            pagination.appendChild(prevLi);
+            
+            // 页码
+            const startPage = Math.max(1, currentPage - 2);
+            const endPage = Math.min(totalPages, currentPage + 2);
+            
+            if (startPage > 1) {
+                const firstLi = document.createElement('li');
+                firstLi.className = 'page-item';
+                firstLi.innerHTML = `<a class="page-link" href="#" data-page="1">1</a>`;
+                firstLi.querySelector('a').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    currentPage = 1;
+                    loadLogs();
+                });
+                pagination.appendChild(firstLi);
+                if (startPage > 2) {
+                    const ellipsis = document.createElement('li');
+                    ellipsis.className = 'page-item disabled';
+                    ellipsis.innerHTML = '<span class="page-link">...</span>';
+                    pagination.appendChild(ellipsis);
+                }
+            }
+            
+            for (let i = startPage; i <= endPage; i++) {
+                const li = document.createElement('li');
+                li.className = `page-item ${i === currentPage ? 'active' : ''}`;
+                li.innerHTML = `<a class="page-link" href="#" data-page="${i}">${i}</a>`;
+                li.querySelector('a').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    currentPage = i;
+                    loadLogs();
+                });
+                pagination.appendChild(li);
+            }
+            
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    const ellipsis = document.createElement('li');
+                    ellipsis.className = 'page-item disabled';
+                    ellipsis.innerHTML = '<span class="page-link">...</span>';
+                    pagination.appendChild(ellipsis);
+                }
+                const lastLi = document.createElement('li');
+                lastLi.className = 'page-item';
+                lastLi.innerHTML = `<a class="page-link" href="#" data-page="${totalPages}">${totalPages}</a>`;
+                lastLi.querySelector('a').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    currentPage = totalPages;
+                    loadLogs();
+                });
+                pagination.appendChild(lastLi);
+            }
+            
+            // 下一页
+            const nextLi = document.createElement('li');
+            nextLi.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
+            nextLi.innerHTML = `<a class="page-link" href="#" data-page="${currentPage + 1}">下一页</a>`;
+            if (currentPage < totalPages) {
+                nextLi.querySelector('a').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    currentPage++;
+                    loadLogs();
+                });
+            }
+            pagination.appendChild(nextLi);
+        }
+
+        async function loadLogs() {
+            const params = new URLSearchParams();
+            if (levelInput.value && levelInput.value !== 'all') params.append('level', levelInput.value);
+            if (actionTypeInput.value && actionTypeInput.value !== 'all') params.append('action_type', actionTypeInput.value);
+            if (userInput.value.trim()) params.append('user', userInput.value.trim());
+            if (keywordInput.value.trim()) params.append('q', keywordInput.value.trim());
+            if (dateInput.value) params.append('date', dateInput.value);
+            params.append('page', currentPage);
+            params.append('per_page', perPageSelect.value);
+            params.append('limit', 1000);
+            
+            try {
+                const res = await fetch(`/api/admin/logs?${params.toString()}`);
+                const data = await res.json();
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+                renderLogs(data);
+            } catch (e) {
+                console.error(e);
+                alert('加载日志失败: ' + e.message);
+            }
+        }
+
+        function setupAutoRefresh() {
+            if (autoRefreshCheck.checked) {
+                autoRefreshTimer = setInterval(() => {
+                    loadLogs();
+                }, 30000); // 30秒
+            } else {
+                if (autoRefreshTimer) {
+                    clearInterval(autoRefreshTimer);
+                    autoRefreshTimer = null;
+                }
+            }
+        }
+
+        // 事件监听
+        document.getElementById('applyFilters').addEventListener('click', () => {
+            currentPage = 1;
+            loadLogs();
+        });
+        
+        document.getElementById('resetFilters').addEventListener('click', () => {
+            levelInput.value = 'all';
+            actionTypeInput.value = 'all';
+            userInput.value = '';
+            keywordInput.value = '';
+            dateInput.value = '';
+            perPageSelect.value = '50';
+            currentPage = 1;
+            loadLogs();
+        });
+
+        refreshBtn.addEventListener('click', () => {
+            loadLogs();
+        });
+
+        autoRefreshCheck.addEventListener('change', setupAutoRefresh);
+
+        exportBtn.addEventListener('click', () => {
+            const params = new URLSearchParams();
+            if (dateInput.value) params.append('date', dateInput.value);
+            window.open(`/api/admin/logs/export?${params.toString()}`, '_blank');
+        });
+
+        // 回车搜索
+        [keywordInput, userInput].forEach(input => {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    currentPage = 1;
+                    loadLogs();
+                }
+            });
+        });
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            // 设置默认日期为今天
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.value = today;
+            loadLogs();
+        });
+    </script>
+            </div>
+        </div>
+    </div>
+<script src="/static/bootstrap.bundle.min.js"></script>
+</body>
+</html>

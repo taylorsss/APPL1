@@ -1,0 +1,13 @@
+kgd:kgd_mt_from:kgdbooking
+KDGBooking missing data
+编辑
+error code
+KDGBooking missing column data
+处理方式
+先检查csj-mp-cim02 KGDBooking程序有没有打开
+如果没有打开，把该程序打开即可。
+程序owner：helena liu、Pengcheng Li
+编辑
+kgd/kgd_mt_from/kgdbooking.txt
+· 最后更改: 2024/07/23 08:09 由
+33619

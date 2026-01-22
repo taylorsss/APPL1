@@ -1,0 +1,26 @@
+kgd:darwin_sys:nowaferrecords_error_and_split_info_error
+目录
+NoWaferRecords and Split Info Error
+Error Code(Keyword)
+Issue Detail Description
+解决方法
+如果文件完整，不缺少xml文件，请按照如下方法检查
+NoWaferRecords and Split Info Error
+编辑
+Error Code(Keyword)
+NoWaferRecords and Split Info Error
+编辑
+Issue Detail Description
+如果查到如下报错信息
+编辑
+解决方法
+检查cim skip file query页面，对比用户提供的片数是否在系统里
+如果不在系统了，就去页面把mapping下载下来，上传对应的片数到KGD_skip_file即可
+如果下载不到请向PE要mapping文件，找到对应的mapping片数上传到KGD_skip_file
+编辑
+如果文件完整，不缺少xml文件，请按照如下方法检查
+跟PE确认下是不是重测的时候换了新的Mes lot, 让PE去重新输入一下新的拆批信息
+编辑
+kgd/darwin_sys/nowaferrecords_error_and_split_info_error.txt
+· 最后更改: 2024/12/02 06:40 由
+15084

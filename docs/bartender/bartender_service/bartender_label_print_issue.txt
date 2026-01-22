@@ -1,0 +1,86 @@
+bartender:bartender_service:bartender_label_print_issue
+目录
+Bartender label print issue
+Error Code
+Error Description
+步骤1 收集信息
+步骤2 检查打印机状态
+步骤3 检查template存储路径
+步骤4 检查bartender service
+步骤5 检查数据源
+步骤6 如何根据printer log找打对应bartender task
+步骤7 如何根据用户提供的标签照片找打对应bartender task
+步骤8 SAP通过GIS传递文本故障
+Bartender label print issue
+编辑
+Error Code
+编辑
+Error Description
+多区域多用户反馈打印机标签慢，或者不出标签
+单一区域反馈某一个标签无法打印
+编辑
+步骤1 收集信息
+询问用户哪个区域，哪台打印机，让用户提供txt文本路径
+询问用户用的什么页面或者系统打印标签，是否有异常报警
+编辑
+步骤2 检查打印机状态
+询问用户打印机编号
+在控制面版中找到对应打印机
+打印测试页或者ping 打印机IP，检查打印机是否在线
+如果打印机离线，让用户重启或者找Printer owner维护打印机状态
+编辑
+步骤3 检查template存储路径
+检查template 存储路径是否可以正常访问
+\\cvpfilip05.wdc.com\SDSS_BTD_Labeling
+如果无法访问，请提交snow
+邮件PDL-IT-Support-Storage
+PDL-IT-Support-Storage@wdc.com
+Hi Storage team, Please help to check the path, we can’t access now, it’s urgent.
+编辑
+步骤4 检查bartender service
+请参考
+Bartender 2022R7 service Hung
+编辑
+步骤5 检查数据源
+检查数据源文本是否生成(如果用户无法提供任何信息，非工作时间，且情况紧急，可以按照步骤6和7来反查对应task)
+打开最新的bartender task信息表
+\\cvpfilip05\deptdata-ito\SDSS_IT_APP_support\Bartender_system\Bartender_tasks
+根据用户提供的文本路径或者相关信息找到对应的txt File Full Path and Prefix
+打开txt path检查文本是否生成，如果未生成，请联系相关程序的owner检查
+编辑
+步骤6 如何根据printer log找打对应bartender task
+打印日志在每台bartender服务器的D盘D:\PrinterLogs
+如果用户无法提供标签信息，让他提供打印机编号
+在D:\PrinterLogs里面找打打印机，按时间排序找到.prn文件
+根据文件名在表格里面搜索对应得task
+截图模板，跟用户确认标签是否是他们提及得标签
+如果确定，找到txt文本路径，如图
+看下是否有txt文本堆积，如果有文本堆积，重启下对应task
+如果没有文本堆积，在Archive或者back中，找一个最新得文本改成txt，放入txt文件触发路径中
+看标签是否正常打印，如果标签打印正常。说明bartender正常，有可能是程序未生成文本，需要联系程序Owner检查
+编辑
+步骤7 如何根据用户提供的标签照片找打对应bartender task
+登录任何一台bartender服务器
+根据用户提供的信息，例如模板关键字或者区域
+在路径
+\\cvpfilip05.wdc.com\SDSS_BTD_Labeling\C002\Templates
+和
+\\cvpfilip05.wdc.com\SDSS_BTD_Labeling\R010\Templates
+进行搜索和对比
+然后根据模板名在task list中找打对应task进行检查
+编辑
+步骤8 SAP通过GIS传递文本故障
+一般影响RF shipping和pallet标签
+Shipping数据流是SAP > GIS > SDSS IT temp(
+\\cvpfilip05\labelprint\datafiles\IT_TEMP\R010_Shipping
+) > Jack zhu's Program converts > Bartender(
+\\cvpfilip05\labelprint\datafiles\R010_shipping_Printing
+)
+Pallet数据流是SAP > GIS > Bartender(
+\\cvpfilip05\labelprint\datafiles\IT_TEMP\R010_Pallet
+)
+哪个环节故障联系哪个环节的owner进行检查
+编辑
+bartender/bartender_service/bartender_label_print_issue.txt
+· 最后更改: 2024/05/17 05:32 由
+15084

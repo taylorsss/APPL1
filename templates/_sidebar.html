@@ -1,0 +1,49 @@
+<div class="col-lg-2 col-md-3 sidebar p-0 position-fixed h-100 bg-light">
+    <div class="d-flex flex-column flex-shrink-0 p-3">
+        <ul class="nav nav-pills flex-column mb-auto">
+            <li class="nav-item">
+                <a href="/dashboard" class="nav-link {% if request.path == '/dashboard' %}active{% endif %}">
+                    <i class="fas fa-home"></i> 首页仪表板
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#company-nav" class="nav-link">
+                    <i class="fas fa-compass"></i> 公司导航
+                </a>
+            </li>
+
+            {% if user.role == 'admin' %}
+            <li class="nav-item">
+                <a href="/admin/users" class="nav-link {% if '/admin/users' in request.path %}active{% endif %}">
+                    <i class="fas fa-users-cog"></i> 用户管理
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/admin/logs" class="nav-link {% if '/admin/logs' in request.path %}active{% endif %}">
+                    <i class="fas fa-clipboard-list"></i> 系统日志
+                </a>
+            </li>
+            {% endif %}
+            <li class="nav-item">
+                <a href="/db-monitor" class="nav-link {% if '/db-monitor' in request.path %}active{% endif %}">
+                    <i class="fas fa-database"></i> DB监控
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/serverlist" class="nav-link {% if '/serverlist' in request.path %}active{% endif %}">
+                    <i class="fas fa-chart-bar"></i> 服务器列表
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/phone-num" class="nav-link {% if '/phone-num' in request.path %}active{% endif %}">
+                    <i class="fas fa-phone-alt"></i> 电话联系人列表
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/help" class="nav-link {% if '/help' in request.path %}active{% endif %}">
+                    <i class="fas fa-question-circle"></i> 帮助支持
+                </a>
+            </li>
+        </ul>
+    </div>
+</div>

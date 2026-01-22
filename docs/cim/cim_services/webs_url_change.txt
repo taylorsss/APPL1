@@ -1,0 +1,285 @@
+cim:cim_services:webs_url_change
+目录
+Webs Url Change Due to Server Upgrade and LB
+Error Code
+Issue Detail Description
+System/application Owner
+步骤1 解决方法
+TOP UI remove to new address
+Webs Url Change Due to Server Upgrade and LB
+Webs Url Change Due to Server Upgrade and LB
+Sandisk 用户使用JV的SDSS Guest网络，使用JV账号登陆
+编辑
+Error Code
+编辑
+Issue Detail Description
+编辑
+System/application Owner
+Jamila Lu/Quanwei Yang
+编辑
+步骤1 解决方法
+If a user reports that the page in Orig Web Url is not accessible, please help tell them to use the corresponding New Web Url, thanks. owner：Jamila Lu
+Orig Web Url
+New Web Url
+http://cvpwsip01.ad.shared/SanDiskWeb/2DcodeInOut
+http://csj-mp-cimweb01lb.wdc.com/2DcodeInOut
+http://cvpwsip02.ad.shared/SanDiskWeb/2DcodeInOut
+http://cvpwsip03.ad.shared/SanDiskWeb/2DcodeInOut
+http://cvpwsip02.ad.shared/SanDiskWeb/APC
+http://csj-mp-cimweb01lb.wdc.com/APC
+http://cvpwsip03.ad.shared/SanDiskWeb/APC
+http://cvpwsip02.ad.shared/SanDiskWeb/cimwebpage_ForRF
+http://csj-mp-cimweb01lb.wdc.com/cimwebpage_ForRF
+http://cvpwsip01.ad.shared/SanDiskWeb/CQA_E_Record
+http://csj-mp-cimweb01lb.wdc.com/CQA_E_Record
+http://cvpwsip02.ad.shared/SanDiskWeb/CurrentWIP
+http://csj-mp-cimweb01lb.wdc.com/CurrentWIP
+http://cvpwsip02.ad.shared/SanDiskWeb/ITDocument
+http://csj-mp-cimweb01lb.wdc.com/ITDocument
+http://cvpwsip02.ad.shared/SanDiskWeb/LocationUpdate_DP
+http://csj-mp-cimweb01lb.wdc.com/LocationUpdate_DP
+http://cvpwsip02.ad.shared/SanDiskWeb/MaterialCheck
+http://csj-mp-cimweb01lb.wdc.com/MaterialCheck
+http://cvpwsip03.ad.shared/SanDiskWeb/MaterialCheck
+http://cvpwsip01.ad.shared/MaterialCheck
+http://cvpwsip02.ad.shared/SanDiskWeb/RFPCSchedule
+http://csj-mp-cimweb01lb.wdc.com/RFPCSchedule
+http://cvpwsip02.ad.shared/SanDiskWeb/SITP
+http://csj-mp-cimweb01lb.wdc.com/SITP
+http://cvpwsip03.ad.shared/SanDiskWeb/SITP
+http://cvpwsip02.ad.shared/SanDiskWeb/SpmsInventoryReport
+http://csj-mp-cimweb01lb.wdc.com/SpmsInventoryReport
+http://cvpwsip01.ad.shared/SanDiskWeb/SpmsInventoryReport
+http://cvpwsip03.ad.shared/SanDiskWeb/SpmsInventoryReport
+http://cvpcimip01/WaferVendorConfig/Login.aspx
+http://csj-mp-cimweb01lb.wdc.com/WaferVendorConfig/Login.aspx
+http://cvpwsip02/SandiskWeb/CarrierAssign/LogIn.aspx?url=./CarrierAssign.aspx
+http://csj-mp-rtdweblb.wdc.com/CarrierAssign/LogIn.aspx?url=./CarrierAssign.aspx
+http://cvpwsip02/SanDiskWebService/SanDiskSdssMes.asmx?op=GetLotlnfoByMesLot
+http://csj-mp-cimwebsvclb.wdc.com/SanDiskWebService/SanDiskSdssMes.asmx?op=GetLotInfoByMesLot
+or
+http://10.71.129.99/SanDiskWebService/SanDiskSdssMes.asmx?op=GetLotInfoByMesLot
+or
+http://10.71.64.74/SanDiskWebService/SanDiskSdssMes.asmx?op=GetLotInfoByMesLot
+编辑
+TOP UI remove to new address
+Orig Web Url
+New Web Url
+http://cvppdc.wdc.com/asd_2f_machine_config
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/asd_b2_machine.aspx
+http://cvppdc.wdc.com/mt_eqp_status
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/MT_Eqp_Status.aspx
+http://cvppdc.wdc.com/where_next_by_machines
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/where_next_by_machines.aspx
+http://cvppdc.wdc.com/test_dedicate_machines
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/TestDedicateMachines.aspx
+http://cvppdc.wdc.com/mt_smts_eqp_status
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/mt_smts_eqp_status.aspx
+http://cvppdc.wdc.com/asd_st_platform_dispatches
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/asd_st_platform_dispatches.aspx
+http://cvppdc.wdc.com/st_eqp_status
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/st_eqp_status.aspx
+http://cvppdc.wdc.com/asd_reports
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/asd_reports.aspx
+http://cvppdc.wdc.com/what_next_by_machines
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/what_next_by_machines.aspx
+http://cvppdc.wdc.com/machine_allocation_da.aspx
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/machine_allocation_da.aspx
+http://cvppdc.wdc.com/machine_allocation_wb.aspx
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/machine_allocation_wb.aspx
+http://cvppdc.wdc.com/lot_dispatch_lists
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/lot_dispatch_lists.aspx
+http://cvppdc.wdc.com/asd_softlink_mcs
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/ASD_Softlink_mcs.aspx
+http://cvppdc.wdc.com/lot_dispatch_reason_list
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/lot_dispatch_reason_list.aspx
+http://cvppdc.wdc.com/asd_softlink_mcs
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/asd_softlink_mcs.aspx
+http://cvppdc.wdc.com/test_dedicate_machines
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/test_dedicate_machines.aspx
+http://cvppdc.wdc.com/md_conversion_plans
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/md_conversion_plans
+http://cvppdc.wdc.com/dp_conversion_optimizations
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/dp_conversion_optimizations
+http://cvppdc.wdc.com/machine_allocation_plans
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/machine_allocation_plans
+http://cvppdc.wdc.com/substrate_pre_dedications
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/substrate_pre_dedications
+http://cvppdc.wdc.com/dds_status
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/dds_status
+http://cvppdc.wdc.com/dsw_machine_allocations
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/dsw_machine_allocations
+http://cvppdc.wdc.com/recipe_list_asds
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/recipe_list_asds
+上面的PDC TOP UI已经迁移到新的地址，请使用新的地址访问，有任何问题，请及时反馈。如果新的地址没有权限访问，请联系Quanwei Hu （
+quanwei.hu@wdc.com
+）添加权限
+Orig Web Url
+New Web Url
+http://cvppdc.wdc.com/dp_loading_schedule
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/dp_loading_schedule.aspx
+http://cvppdc.wdc.com/dp_window_time
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/dp_window_time.aspx
+http://cvppdc.wdc.com/dp_loading_plan
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/dp_loading_plan.aspx
+http://cvppdc.wdc.com/dp_conversion_optimizations
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/dp_conversion_optimizations.aspx
+http://cvppdc.wdc.com/ars_uis
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/substrate_preparation_tasklist.aspx
+http://cvppdc.wdc.com/md_conversion_plans
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/MD_conversion_plan.aspx
+http://cvppdc.wdc.com/substrate_preparation_eqp
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/SUBSTRATE_PREPARATION_EQP.aspx
+http://cvppdc.wdc.com/substrate_preparation
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/substrate_preparation.aspx
+http://cvppdc.wdc.com/machine_allocation_plans
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/machine_allocation_plans.aspx
+http://cvppdc.wdc.com/smt_ui_root_data
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/smt_ui_root_data.aspx
+http://cvppdc.wdc.com/md_eqpstatus
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/md_eqpstatus.aspx
+PDC UI move to new webpage，有任何问题联系quanwei yang，如果http:
+csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/，这个网页如果在非工作日和下班之后出现异常，可以联系quanwei hu。他的电话：16721521254
+
+—-
+
+==== DP UI remove to new address ====
+^Orig Web Url^New Web Url^
+|
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/dp_conversion_optimizations.aspx
+|
+http://csj-mp-rtdweblb.wdc.com/RTDAdmin/Assembly/DP/ConversionOptimizations
+|
+|
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/dds_status.aspx
+|
+http://csj-mp-rtdweblb.wdc.com/RTDAdmin/Assembly/DP/DDSStatus
+|
+|
+http://csj-mp-rtdweblb.wdc.com/SDSS-SIP-LightsOff-Application/recipe_list_asds.aspx
+|
+http://csj-mp-rtdweblb.wdc.com/RTDAdmin/Assembly/DP/RecipeList
+|                
+
+页面故障请联系Feng Gao
+
+
+—-
+
+==== CellMap UI ====
+
+页面故障联系junchen liu
+
+^Orig Web Url^New Web Url^
+|
+http://cvpmapip02/SME/
+|
+http://10.71.129.142/SME_V2/
+|
+|
+http://cvpmapip02/SME_V2/
+|
+http://10.71.129.142/SME_V2/
+|
+|
+http://10.71.129.142/SME/
+|
+http://10.71.129.142/SME_V2/
+|
+|
+http://10.71.129.142/SME_V2/
+|
+http://10.71.129.142/SME_V2/
+|
+|
+http://10.71.129.142/SME_UAT/v2.25.0/
+|
+http://csj-mq-vfcweb01/SME_UAT/v2.25.0/
+|
+|
+http://10.71.129.142/SME_UAT/v2.26.0/
+|
+http://csj-mq-vfcweb01/SME_UAT/v2.26.0/
+|
+|
+http://cvpmapip01/VFCSDServicesManagement/
+|
+http://10.71.129.142/VFCSDServiceManagement/
+|
+|
+http://cvpmapip01/WaferMapViewer/
+|
+http://10.71.129.142/WaferMapViewer/
+|
+|
+http://cvpmapip01:8099/
+|
+http://10.71.129.142/MultiBin/
+|
+|
+http://cvpmapip01/MultiBin/
+|
+http://10.71.129.142/MultiBin/
+|
+|
+http://cvpmapip01/QueryTool/
+|
+http://10.71.129.142/QueryTool/
+|
+|
+http://cvpmapip01/AutoUpdaterManagement/
+|
+http://10.71.129.142/AutoUpdaterManagement/
+|
+|
+http://cvpmapip02/DA%20Management/
+|
+http://10.71.129.142/DA%20Management/
+|
+|
+http://cvpmapip01:800/VFCAutoBalanceTool
+|
+http://10.71.129.142/VFCAutoBalanceTool
+|
+|
+http://cvpmapip01:800/VFCFixedLocationRejectTool
+|
+http://10.71.129.142/VFCFixedLocationRejectTool
+|
+|
+http://cvpmapip02/SDTManagement/
+|
+http://10.71.129.142/SDTManagement
+|
+|
+http://cvpmapip02/SMTReleaseFile/
+|
+http://10.71.129.142/SMTReleaseFile
+|
+|
+http://cvpmapip02/SupplierXMLReleaseFile/
+|
+http://10.71.129.142/SupplierXMLTool/v1.0/
+|
+|
+http://cvpmapip02/UAT/SupplierXMLTool/v1.0/
+|
+http://10.71.129.142/SupplierXMLTool/v1.0/
+|
+|
+http://10.71.129.142/QueryBondedQuantity/
+|
+http://10.71.129.142/QueryBondedQuantity/
+|
+|
+http://cvpmapip01:8099/PartProductAttributeMaintenance.aspx
+|
+http://10.71.129.142/VFCSDServicesManagement/PartMaintenance.aspx
+|
+
+
+—-
+编辑
+cim/cim_services/webs_url_change.txt
+· 最后更改: 2025/09/10 07:32 由
+33619

@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Darwin错误诊断工具 - OPs</title>
+    
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap.min.css') }}">
+    <!-- Font Awesome CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='all.min.css') }}">
+    
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: var(--primary-color);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1050;
+        }
+        
+        .sidebar {
+            background: white;
+            position: fixed;
+            top: 56px;
+            bottom: 0;
+            left: 0;
+            width: 220px;
+            padding-top: 1rem;
+            overflow-y: auto;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+            z-index: 1040;
+        }
+        
+        .main-content {
+            margin-left: 220px;
+            margin-top: 56px;
+            padding: 30px;
+            min-height: calc(100vh - 56px);
+        }
+        
+        .sidebar .nav-link {
+            color: #495057;
+            padding: 12px 20px;
+            border-left: 3px solid transparent;
+        }
+        
+        .sidebar .nav-link:hover {
+            background-color: #f8f9fa;
+            border-left-color: #dee2e6;
+        }
+        
+        .sidebar .nav-link.active {
+            background-color: #e9f7fe;
+            border-left-color: var(--secondary-color);
+            color: var(--secondary-color);
+            font-weight: 500;
+        }
+        
+        .sidebar .nav-link i {
+            width: 20px;
+            margin-right: 10px;
+            text-align: center;
+        }
+        
+        .sidebar .collapse .nav-link {
+            padding: 8px 20px 8px 40px;
+            font-size: 0.9rem;
+        }
+        
+        .sidebar .collapse .nav-link i {
+            width: 16px;
+            margin-right: 8px;
+        }
+        
+        .diagnostic-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .error-code-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            margin: 5px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .error-code-badge:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .error-code-badge.error-11-104 { background: #ffe6e6; color: #c0392b; }
+        .error-code-badge.error-11-106 { background: #fff3cd; color: #856404; }
+        .error-code-badge.error-20-139 { background: #e7f3ff; color: #004085; }
+        .error-code-badge.error-20-140 { background: #e7f3ff; color: #004085; }
+        .error-code-badge.error-20-151 { background: #e7f3ff; color: #004085; }
+        .error-code-badge.error-wrongwfqty { background: #f0f0f0; color: #333; }
+        .error-code-badge.error-waferlimit { background: #ffe6e6; color: #c0392b; }
+        .error-code-badge.error-nowaferrecords { background: #fff3cd; color: #856404; }
+                .error-code-badge.error-noncompletelot { background: #fff3cd; color: #856404; }
+                .error-code-badge.error-20-115 { background: #f0e6ff; color: #6a1b9a; }
+        
+        .step-card {
+            border-left: 4px solid var(--secondary-color);
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background: #f8f9fa;
+        }
+        
+        .step-number {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: var(--secondary-color);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .contact-info {
+            background: #e8f4f8;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-top: 1rem;
+        }
+        
+        .link-button {
+            display: inline-block;
+            padding: 8px 16px;
+            margin: 5px;
+            background: var(--secondary-color);
+            color: white;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        
+        .link-button:hover {
+            background: #2980b9;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .checklist-item {
+            padding: 0.5rem;
+            margin: 0.5rem 0;
+            border-left: 3px solid #ddd;
+            padding-left: 1rem;
+        }
+        
+        .checklist-item.checked {
+            background: #d4edda;
+            border-left-color: var(--success-color);
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-empty { background: #95a5a6; }
+        .status-inprogress { background: #3498db; }
+        .status-complete { background: #2ecc71; }
+        .status-error { background: #e74c3c; }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-dark">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="fas fa-stethoscope"></i> Darwin错误诊断工具
+            </span>
+            <div>
+                <span class="text-white me-3">{{ user.display_name }}</span>
+                <a href="/logout" class="btn btn-outline-light btn-sm">
+                    <i class="fas fa-sign-out-alt"></i> 退出
+                </a>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- 侧边栏 -->
+    {% include '_sidebar_unified.html' %}
+    
+    <!-- 主内容 -->
+    <div class="main-content">
+        <!-- 输入区域 -->
+        <div class="diagnostic-card">
+            <h3><i class="fas fa-search me-2"></i>诊断输入</h3>
+            <div class="row mt-3">
+                <div class="col-md-6">
+                    <label for="lotId" class="form-label">Lot ID（可选）</label>
+                    <input type="text" class="form-control" id="lotId" placeholder="例如: M2430MDA75">
+                </div>
+                <div class="col-md-6">
+                    <label for="errorCode" class="form-label">错误代码</label>
+                    <select class="form-select" id="errorCode">
+                        <option value="">请选择错误代码...</option>
+                        <option value="11-104">11-104</option>
+                        <option value="11-106">11-106</option>
+                        <option value="20-139">20-139</option>
+                        <option value="20-140">20-140</option>
+                        <option value="20-151">20-151</option>
+                        <option value="20-115">20-115</option>
+                        <option value="WrongWFQty">WrongWFQty</option>
+                        <option value="WaferLimit">WaferLimit</option>
+                        <option value="NoWaferRecords">NoWaferRecords</option>
+                        <option value="NonCompleteLot">NonCompleteLot</option>
+                        <option value="upload_swmm_failed">Upload SWMM Failed</option>
+                        <option value="darwin_reschedule">Darwin Reschedule Lot Cannot Move Out</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-md-12">
+                    <label for="issueDescription" class="form-label">问题描述（可选）</label>
+                    <textarea class="form-control" id="issueDescription" rows="3" placeholder="例如: lot在1526无法转账..."></textarea>
+                </div>
+            </div>
+            <div class="mt-3">
+                <button class="btn btn-primary" onclick="startDiagnosis()">
+                    <i class="fas fa-play me-2"></i>开始诊断
+                </button>
+                <button class="btn btn-outline-secondary" onclick="clearInputs()">
+                    <i class="fas fa-redo me-2"></i>清空
+                </button>
+            </div>
+        </div>
+        
+        <!-- 快速选择错误代码 -->
+        <div class="diagnostic-card">
+            <h5><i class="fas fa-bolt me-2"></i>快速选择错误代码</h5>
+            <div class="mt-3">
+                <span class="error-code-badge error-11-104" onclick="selectErrorCode('11-104')">11-104</span>
+                <span class="error-code-badge error-11-106" onclick="selectErrorCode('11-106')">11-106</span>
+                <span class="error-code-badge error-20-139" onclick="selectErrorCode('20-139')">20-139</span>
+                <span class="error-code-badge error-20-140" onclick="selectErrorCode('20-140')">20-140</span>
+                <span class="error-code-badge error-20-151" onclick="selectErrorCode('20-151')">20-151</span>
+                <span class="error-code-badge error-wrongwfqty" onclick="selectErrorCode('WrongWFQty')">WrongWFQty</span>
+                <span class="error-code-badge error-waferlimit" onclick="selectErrorCode('WaferLimit')">WaferLimit</span>
+                <span class="error-code-badge error-nowaferrecords" onclick="selectErrorCode('NoWaferRecords')">NoWaferRecords</span>
+                <span class="error-code-badge error-noncompletelot" onclick="selectErrorCode('NonCompleteLot')">NonCompleteLot</span>
+                <span class="error-code-badge error-20-115" onclick="selectErrorCode('20-115')">20-115</span>
+            </div>
+        </div>
+        
+        <!-- 诊断结果区域 -->
+        <div id="diagnosticResult" style="display: none;">
+            <!-- 诊断结果将在这里动态生成 -->
+        </div>
+        
+        <!-- 常用链接 -->
+        <div class="diagnostic-card">
+            <h5><i class="fas fa-link me-2"></i>常用链接</h5>
+            <div class="mt-3">
+                <a href="https://darwin-ui-mfg-sdsm.edge.sandisk.com/StatusTracker" target="_blank" class="link-button">
+                    <i class="fas fa-external-link-alt me-2"></i>Darwin UI StatusTracker
+                </a>
+                <a href="http://cvpkgdip21.ad.shared/CIMS/UI/NeXtCIMS/KGD/TsbStatus" target="_blank" class="link-button">
+                    <i class="fas fa-external-link-alt me-2"></i>KGD TsbStatus (旧)
+                </a>
+                <a href="http://csj-mp-cpweb01/CIMS/UI/CIM_Automation" target="_blank" class="link-button">
+                    <i class="fas fa-external-link-alt me-2"></i>CIM Automation (新)
+                </a>
+                <a href="http://csj-mq-cim01/CimAutomationWebPortal" target="_blank" class="link-button">
+                    <i class="fas fa-external-link-alt me-2"></i>CIM WebPortal
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="{{ url_for('static', filename='bootstrap.bundle.min.js') }}"></script>
+    
+    <script>
+        // 错误代码诊断数据
+        const errorDiagnostics = {
+            '11-104': {
+                title: '错误代码 11-104',
+                type: 'single', // single 或 bulk
+                description: 'PE上传CSV文件后Darwin系统还是报错11-104',
+                steps: {
+                    single: [
+                        {
+                            step: 1,
+                            title: '尝试Retry',
+                            description: '在Darwin UI尝试retry，如果不能complete则执行下一步',
+                            action: '访问Darwin UI，找到对应的lot，点击Retry按钮'
+                        },
+                        {
+                            step: 2,
+                            title: '联系PE处理',
+                            description: '联系PE处理（PE如果无法处理再执行下面的步骤）',
+                            contact: 'PE: Lena Zhang'
+                        },
+                        {
+                            step: 3,
+                            title: '查找CSV文件',
+                            description: '去 \\\\cvpfilip05\\KGD_CSV_BAK 查找文件，或者让PE提供CSV文件',
+                            note: '文件路径: \\\\cvpfilip05\\KGD_CSV_BAK'
+                        },
+                        {
+                            step: 4,
+                            title: '上传CSV文件',
+                            description: '使用FTP上传到 ftp://10.71.129.111/KGD_Csv_Reupload/',
+                            note: 'FTP地址: ftp://10.71.129.111/KGD_Csv_Reupload/'
+                        },
+                        {
+                            step: 5,
+                            title: '等待并Retry',
+                            description: '等待5分钟后去retry cherry pick in Darwin UI',
+                            action: '等待5分钟，然后在Darwin UI中再次点击Retry'
+                        },
+                        {
+                            step: 6,
+                            title: '确认和跟进',
+                            description: '等待完成回复邮件，与PE确认CSV的文件数据，与AST team确认报错原因'
+                        }
+                    ],
+                    bulk: [
+                        {
+                            step: 1,
+                            title: '检查CSV文件堆积',
+                            description: 'Check以下目录是否有csv文件堆积：ftp KGDDataUpload目录和ftp KGD_Csv_Reupload目录',
+                            checklist: [
+                                '检查ftp KGDDataUpload目录是否有文件堆积',
+                                '检查ftp KGD_Csv_Reupload目录是否有文件堆积',
+                                '如果有文件堆积，登录CVPKGDIP24检查CPU利用率',
+                                '如果CPU利用率长时间超过85%，结束syncovery进程',
+                                '关闭3个syncovery service，再打开',
+                                '如果CPU%问题重现，直接stop 3个syncovery service，保持停止状态，并通知L2'
+                            ]
+                        },
+                        {
+                            step: 2,
+                            title: '检查Syncovery软件',
+                            description: '登录服务器 csj-mp-datsvc01 检查Syncovery软件是否正常运行',
+                            details: [
+                                '服务器: csj-mp-datsvc01',
+                                '用户: Ad\\svc-datatransfer',
+                                '点开Syncovery » Scheduler，检查Last Run/Status',
+                                '如果同步异常，在Syncovery » profile Overview选中task，重新运行',
+                                '观察task是否正常同步文件',
+                                '如果上述步骤没有成功，请联系Yisha Chen'
+                            ]
+                        },
+                        {
+                            step: 3,
+                            title: '联系AST Team',
+                            description: '如果SDSS CSV文件上传正常，需联系AST team检查',
+                            action: '找AST team检查Darwin和处理，如果找不到AST Team人员，Call IMC找日本人Maeda-San检查CSV文件传输问题',
+                            contact: 'PDL-ast-cherrypick-support@sandisk.com'
+                        }
+                    ]
+                },
+                contacts: [
+                    { role: 'PE', name: 'Lena Zhang' },
+                    { role: 'Local IT', name: 'pengcheng Li / yisha chen / Alan Hua' },
+                    { role: 'AST Team', email: 'PDL-ast-cherrypick-support@sandisk.com' }
+                ]
+            },
+            '11-106': {
+                title: '错误代码 11-106',
+                description: 'KGD/CP报错11-106，需要手动CP转自动CP',
+                steps: [
+                    {
+                        step: 1,
+                        title: '查看Log',
+                        description: '查看log csj-mp-cpapp01上的 E:\\CIM_Platform_II\\PlatformHost\\AppLogs\\CherryPickfinal\\StatusLog\\UploadDarwin',
+                        action: '确认有11-106的报警'
+                    },
+                    {
+                        step: 2,
+                        title: '查询数据库',
+                        description: '使用SQL查询指定lot的数据',
+                        sql: "SELECT * FROM CP20MAPPINGSTATUS WHERE NEWWAFERLOT='{LOT_ID}' ORDER BY CREATETIME DESC",
+                        note: '如果数据存在且完整，status为1，到ErrorLog查看详细log；如果数据不存在，按第三步处理'
+                    },
+                    {
+                        step: 3,
+                        title: '处理Lot数据',
+                        description: '在服务器上找到并处理tar.gz文件',
+                        details: [
+                            '在cvpkgdip24服务器D:\\KGD_Data\\Workdir\\CherryPick\\spool\\darwin路径下找到打包好的tar.gz文件',
+                            '放到路径: \\\\csj-mp-kgdbk01\\KGD_Local\\KGD_IT_Test\\CP20_PendingtoDarwin',
+                            '把解压后的tar.gz文件夹复制到: \\\\csj-mp-kgdbk01\\KGD_Local\\KGD_IT_Test\\CP10_AfterSortMapDownload'
+                        ]
+                    },
+                    {
+                        step: 4,
+                        title: '查询CP信息',
+                        description: '使用SQL查询lot的CP信息',
+                        sql: "SELECT * FROM C_CPLOTSPLIT WHERE NEW_WAFERLOT='{LOT_ID}' AND LATEST=1"
+                    },
+                    {
+                        step: 5,
+                        title: '创建自动化数据',
+                        description: '通过查询到的CP信息创建自动化初始数据到CP20MAPPINGSTATUS表',
+                        note: '注意：红色框选的不需要更改，其余的数据要与C_CPLOTSPLIT表中的数据匹配，顺序必须保持一致'
+                    },
+                    {
+                        step: 6,
+                        title: '验证处理结果',
+                        description: '查询数据库确认处理完成',
+                        sql: "SELECT * FROM CP20MAPPINGSTATUS WHERE NEWWAFERLOT='{LOT_ID}' ORDER BY CREATETIME DESC",
+                        note: '如果没有完成，继续等待数据处理直到显示完成状态'
+                    },
+                    {
+                        step: 7,
+                        title: '重传tar文件',
+                        description: '从\\\\csj-mp-kgdapp01\\E$\\KGD_Data\\WorkDir\\FileProcess\\spool\\darwin上重传tar文件给Darwin'
+                    }
+                ],
+                contacts: [
+                    { role: 'KA操作问题', name: 'Ye Wu' },
+                    { role: '大批量报警', name: 'pengcheng / juncheng' }
+                ]
+            },
+            '20-139': {
+                title: '错误代码 20-139',
+                description: 'Darwin UI error-code 20-139',
+                steps: [
+                    {
+                        step: 1,
+                        title: '尝试Retry',
+                        description: '在Darwin UI尝试retry',
+                        action: '少量20-139在Darwin UI尝试retry，如果不能complete则联系AST team检查'
+                    },
+                    {
+                        step: 2,
+                        title: '联系AST Team',
+                        description: '如果不能complete，联系AST team检查',
+                        contact: 'PDL-ast-cherrypick-support@sandisk.com'
+                    }
+                ],
+                contacts: [
+                    { role: 'AST Team', email: 'PDL-ast-cherrypick-support@sandisk.com' }
+                ]
+            },
+            '20-140': {
+                title: '错误代码 20-140',
+                description: 'Darwin UI error-code 20-140',
+                steps: [
+                    {
+                        step: 1,
+                        title: '尝试Retry',
+                        description: '在Darwin UI尝试retry',
+                        action: '少量20-140在Darwin UI尝试retry，如果不能complete则联系AST team检查'
+                    },
+                    {
+                        step: 2,
+                        title: '联系AST Team',
+                        description: '如果不能complete，联系AST team检查',
+                        contact: 'PDL-ast-cherrypick-support@sandisk.com'
+                    }
+                ],
+                contacts: [
+                    { role: 'AST Team', email: 'PDL-ast-cherrypick-support@sandisk.com' }
+                ]
+            },
+            '20-151': {
+                title: '错误代码 20-151',
+                description: 'Darwin UI error-code 20-151',
+                steps: [
+                    {
+                        step: 1,
+                        title: '尝试Retry',
+                        description: '在Darwin UI尝试retry',
+                        action: '如果不能complete则联系相关人员'
+                    }
+                ]
+            },
+            '20-115': {
+                title: '错误代码 20-115',
+                description: 'Darwin UI error-code 20-115',
+                steps: [
+                    {
+                        step: 1,
+                        title: '联系相关人员',
+                        description: '联系Ella或Yi Ren处理',
+                        contacts: [
+                            { name: 'Ella Liu', email: 'ella.liu@sdsscn.com' },
+                            { name: 'Yi Ren', email: 'remy.ren@wdc.com' }
+                        ]
+                    }
+                ],
+                contacts: [
+                    { name: 'Ella Liu', email: 'ella.liu@sdsscn.com' },
+                    { name: 'Yi Ren', email: 'remy.ren@wdc.com' }
+                ]
+            },
+            'WrongWFQty': {
+                title: 'WrongWFQty错误',
+                description: 'Wafer数量不匹配错误 - Wrong Post KGD MapSum records',
+                steps: [
+                    {
+                        step: 1,
+                        title: '检查Darwin UI数据',
+                        description: '先在Darwin UI查看数据是否完整',
+                        action: '访问Darwin UI StatusTracker，检查lot的数据是否完整'
+                    },
+                    {
+                        step: 2,
+                        title: '检查CP信息',
+                        description: '如果不完整，到网页确认CP的信息是否正确',
+                        action: '访问相关网页确认CP信息'
+                    },
+                    {
+                        step: 3,
+                        title: '检查Darwin UI数据完整性',
+                        description: '在Darwin UI检查数据是否完整',
+                        action: '如果不完整联系Darwin AST team删除之前的数据',
+                        contact: 'AST Team: PDL-ast-cherrypick-support@sandisk.com'
+                    },
+                    {
+                        step: 4,
+                        title: '查询数据库信息',
+                        description: '在EIC数据库查询信息，确认数据是否完整',
+                        sql: "SELECT * FROM CP20MAPPINGSTATUS WHERE NEWWAFERLOT IN ('{LOT_ID}')",
+                        note: '如果不完整联系Junchen更新'
+                    },
+                    {
+                        step: 5,
+                        title: '更新Status',
+                        description: '如果数据完整就把status的值改成0，CP信息会重新上传',
+                        note: '必须等Junchen把CP信息匹配完成，Darwin也删除之前的记录后才能操作',
+                        sql: "UPDATE CP20MAPPINGSTATUS SET STATUS='0' WHERE NEWWAFERLOT='{LOT_ID}'"
+                    },
+                    {
+                        step: 6,
+                        title: '删除上传记录',
+                        description: '在网页链接把对应站点上传Darwin的记录删除',
+                        action: '访问相关网页删除上传记录'
+                    },
+                    {
+                        step: 7,
+                        title: '重传JSON文件',
+                        description: '如果所有数据都正确，但长时间没有上传给Darwin，尝试传cvpkgdiP23的json文件',
+                        note: '建议等30分钟以上再操作'
+                    }
+                ],
+                contacts: [
+                    { role: 'AST Team', email: 'PDL-ast-cherrypick-support@sandisk.com' },
+                    { role: '数据库更新', name: 'Junchen' }
+                ]
+            },
+            'WaferLimit': {
+                title: 'WaferLimit错误',
+                description: 'Wafer限制错误',
+                steps: [
+                    {
+                        step: 1,
+                        title: '联系PE',
+                        description: 'Darwin UI–complete：WaferLimit–>PE',
+                        contact: '需要联系PE处理'
+                    }
+                ],
+                contacts: [
+                    { role: 'PE', name: '联系PE处理' }
+                ]
+            },
+            'NoWaferRecords': {
+                title: 'NoWaferRecords错误',
+                description: '没有Wafer记录错误，通常与Split Info相关',
+                steps: [
+                    {
+                        step: 1,
+                        title: '检查CIM Skip File Query页面',
+                        description: '检查cim skip file query页面，对比用户提供的片数是否在系统里',
+                        action: '访问CIM Skip File Query页面，检查wafer片数'
+                    },
+                    {
+                        step: 2,
+                        title: '上传Mapping文件',
+                        description: '如果不在系统里，就去页面把mapping下载下来，上传对应的片数到KGD_skip_file',
+                        note: '如果下载不到请向PE要mapping文件，找到对应的mapping片数上传到KGD_skip_file'
+                    },
+                    {
+                        step: 3,
+                        title: '检查XML文件',
+                        description: '如果文件完整，不缺少xml文件，请按照如下方法检查',
+                        action: '跟PE确认下是不是重测的时候换了新的Mes lot，让PE去重新输入一下新的拆批信息'
+                    },
+                    {
+                        step: 4,
+                        title: '联系相关人员',
+                        description: 'Darwin UI–complete：NoWaferRecords–>MFG/PE',
+                        action: '需要联系MFG或PE处理'
+                    }
+                ],
+                contacts: [
+                    { role: 'MFG/PE', name: '联系MFG或PE处理' }
+                ]
+            },
+            'NonCompleteLot': {
+                title: 'NonCompleteLot错误',
+                description: 'Lot未完成错误',
+                steps: [
+                    {
+                        step: 1,
+                        title: '联系PE',
+                        description: 'Darwin UI–complete：NonCompleteLot–>PE',
+                        contact: '需要联系PE处理'
+                    }
+                ],
+                contacts: [
+                    { role: 'PE', name: '联系PE处理' }
+                ]
+            },
+            'upload_swmm_failed': {
+                title: 'Upload SWMM Failed错误',
+                description: '上传SWMM文件失败，Subscription timed out',
+                steps: [
+                    {
+                        step: 1,
+                        title: '检查服务器Log',
+                        description: '检查csj-mp-kgdapp01服务器程序log',
+                        details: [
+                            'Log路径1: E:\\KGD_APP\\KGDService\\FileProcessSvc\\logs',
+                            'Log路径2: \\\\cvpkgdip24\\d$\\CIM_APP\\CherryPickService_20211108\\logs'
+                        ],
+                        action: '查找是否有类似的报警信息'
+                    },
+                    {
+                        step: 2,
+                        title: '联系Pengcheng Li',
+                        description: '联系Pengcheng Li检查问题',
+                        contact: 'Pengcheng Li'
+                    }
+                ],
+                contacts: [
+                    { name: 'Pengcheng Li', role: '系统管理员' }
+                ]
+            },
+            'darwin_reschedule': {
+                title: 'Darwin Reschedule Lot Cannot Move Out',
+                description: 'Lot拉账以后系统不会自动打包',
+                steps: [
+                    {
+                        step: 1,
+                        title: '登录网页工具',
+                        description: '使用工号及密码登录',
+                        links: [
+                            { url: 'http://csj-mq-cim01/CimAutomationWebPortal', text: 'CIM WebPortal' },
+                            { url: 'http://csj-mp-cpweb01/CIMS/UI/CIM_Automation', text: 'CIM Automation' }
+                        ],
+                        action: '导航至IT > KA Toolbox > KA_X-KGD001'
+                    },
+                    {
+                        step: 2,
+                        title: '删除TSB站点信息',
+                        description: '输入Mes lot number将对应的TSB站点的信息删除',
+                        warning: '注意：1. 不要主动删除数据；2. 如果无法转账，请与L2检查原因，如需删除需要与L2确认；3. 涉及到数据删除的request，让用户邮件通知，然后再删除',
+                        action: '删除当前TSB站点之前显示已经完成打包或上传的记录。必须先删除最后处理的站点信息'
+                    },
+                    {
+                        step: 3,
+                        title: '查找备份文件',
+                        description: '在KGD备份文件夹中查找XML/DAT文件',
+                        note: 'FTP路径: ftp://10.71.129.111/OriDataBackup/input',
+                        action: '查找属于上一个测试步骤的其他XML/DAT文件（由PE查找文件）'
+                    },
+                    {
+                        step: 4,
+                        title: '上传文件到FTP',
+                        description: '上传xml和dat文件到KGDMapUpload',
+                        note: 'FTP地址: ftp://10.71.129.111/KGDMapUpload',
+                        action: '由PE上传文件，如有必要，上传其他缺失的XML/DAT'
+                    },
+                    {
+                        step: 5,
+                        title: '监控处理进度',
+                        description: '监控测试数据包装和上传完成',
+                        action: '等待系统处理，监控处理状态'
+                    }
+                ],
+                warning: '重要提醒：删除数据前必须与L2确认，并让用户邮件通知'
+            }
+        };
+        
+        // 选择错误代码
+        function selectErrorCode(errorCode) {
+            document.getElementById('errorCode').value = errorCode;
+            startDiagnosis();
+        }
+        
+        // 清空输入
+        function clearInputs() {
+            document.getElementById('lotId').value = '';
+            document.getElementById('errorCode').value = '';
+            document.getElementById('issueDescription').value = '';
+            document.getElementById('diagnosticResult').style.display = 'none';
+        }
+        
+        // 开始诊断
+        function startDiagnosis() {
+            const errorCode = document.getElementById('errorCode').value;
+            const lotId = document.getElementById('lotId').value;
+            
+            if (!errorCode) {
+                alert('请选择错误代码！');
+                return;
+            }
+            
+            const diagnostic = errorDiagnostics[errorCode];
+            if (!diagnostic) {
+                alert('未找到该错误代码的诊断信息！');
+                return;
+            }
+            
+            let html = '<div class="diagnostic-card">';
+            html += `<h3><i class="fas fa-diagnoses me-2"></i>${diagnostic.title}</h3>`;
+            html += `<p class="text-muted">${diagnostic.description}</p>`;
+            
+            if (lotId) {
+                html += `<div class="alert alert-info"><strong>Lot ID:</strong> ${lotId}</div>`;
+            }
+            
+            // 处理步骤
+            if (diagnostic.type === 'single' || diagnostic.type === 'bulk') {
+                html += '<div class="mt-4"><h5>处理步骤</h5>';
+                html += '<div class="form-check mb-3">';
+                html += '<input class="form-check-input" type="radio" name="errorType" id="typeSingle" value="single" checked onchange="updateSteps()">';
+                html += '<label class="form-check-label" for="typeSingle">单个或少量lot</label></div>';
+                html += '<div class="form-check mb-3">';
+                html += '<input class="form-check-input" type="radio" name="errorType" id="typeBulk" value="bulk" onchange="updateSteps()">';
+                html += '<label class="form-check-label" for="typeBulk">大批量lot</label></div>';
+                html += '<div id="stepsContainer"></div></div>';
+            } else {
+                html += '<div class="mt-4"><h5>处理步骤</h5>';
+                html += renderSteps(diagnostic.steps, lotId);
+                html += '</div>';
+            }
+            
+            // 联系人信息
+            if (diagnostic.warning) {
+                html += '<div class="alert alert-danger mt-4">';
+                html += '<i class="fas fa-exclamation-triangle me-2"></i><strong>重要提醒：</strong>' + diagnostic.warning;
+                html += '</div>';
+            }
+            
+            if (diagnostic.contacts && diagnostic.contacts.length > 0) {
+                html += '<div class="contact-info mt-4">';
+                html += '<h6><i class="fas fa-address-book me-2"></i>联系人信息</h6>';
+                diagnostic.contacts.forEach(contact => {
+                    html += '<p class="mb-1">';
+                    if (contact.role) html += `<strong>${contact.role}:</strong> `;
+                    if (contact.name) html += contact.name + ' ';
+                    if (contact.email) html += `<a href="mailto:${contact.email}">${contact.email}</a>`;
+                    html += '</p>';
+                });
+                html += '</div>';
+            }
+            
+            html += '</div>';
+            
+            document.getElementById('diagnosticResult').innerHTML = html;
+            document.getElementById('diagnosticResult').style.display = 'block';
+            
+            // 滚动到结果区域
+            document.getElementById('diagnosticResult').scrollIntoView({ behavior: 'smooth' });
+            
+            // 如果是11-104，需要根据类型显示步骤
+            if (diagnostic.type) {
+                updateSteps();
+            }
+        }
+        
+        // 更新步骤（用于11-104）
+        function updateSteps() {
+            const errorType = document.querySelector('input[name="errorType"]:checked').value;
+            const lotId = document.getElementById('lotId').value;
+            const errorCode = document.getElementById('errorCode').value;
+            const diagnostic = errorDiagnostics[errorCode];
+            
+            if (!diagnostic || !diagnostic.steps[errorType]) return;
+            
+            const stepsContainer = document.getElementById('stepsContainer');
+            stepsContainer.innerHTML = renderSteps(diagnostic.steps[errorType], lotId);
+        }
+        
+        // 渲染步骤
+        function renderSteps(steps, lotId) {
+            if (!steps || steps.length === 0) return '';
+            
+            let html = '';
+            steps.forEach((step, index) => {
+                html += '<div class="step-card">';
+                html += `<span class="step-number">${step.step || (index + 1)}</span>`;
+                html += `<strong>${step.title}</strong>`;
+                html += `<p class="mt-2 mb-2">${step.description}</p>`;
+                
+                if (step.action) {
+                    html += `<div class="alert alert-info"><i class="fas fa-info-circle me-2"></i>${step.action}</div>`;
+                }
+                
+                if (step.note) {
+                    html += `<div class="text-muted small"><i class="fas fa-sticky-note me-2"></i>${step.note}</div>`;
+                }
+                
+                if (step.sql) {
+                    const sql = lotId ? step.sql.replace('{LOT_ID}', lotId) : step.sql;
+                    html += `<div class="mt-2"><code class="bg-light p-2 d-block">${sql}</code></div>`;
+                }
+                
+                if (step.details && Array.isArray(step.details)) {
+                    html += '<ul class="mt-2">';
+                    step.details.forEach(detail => {
+                        html += `<li>${detail}</li>`;
+                    });
+                    html += '</ul>';
+                }
+                
+                if (step.checklist && Array.isArray(step.checklist)) {
+                    html += '<div class="mt-2">';
+                    step.checklist.forEach((item, idx) => {
+                        html += `<div class="checklist-item" onclick="toggleChecklist(this)">`;
+                        html += `<input type="checkbox" class="form-check-input me-2" id="check-${index}-${idx}">`;
+                        html += `<label class="form-check-label" for="check-${index}-${idx}">${item}</label>`;
+                        html += '</div>';
+                    });
+                    html += '</div>';
+                }
+                
+                if (step.warning) {
+                    html += `<div class="alert alert-warning mt-2"><i class="fas fa-exclamation-triangle me-2"></i><strong>注意：</strong>${step.warning}</div>`;
+                }
+                
+                if (step.links && Array.isArray(step.links)) {
+                    html += '<div class="mt-2">';
+                    step.links.forEach(link => {
+                        html += `<a href="${link.url}" target="_blank" class="link-button"><i class="fas fa-external-link-alt me-2"></i>${link.text}</a> `;
+                    });
+                    html += '</div>';
+                }
+                
+                if (step.contact) {
+                    html += `<div class="mt-2"><small class="text-muted"><i class="fas fa-user me-2"></i>${step.contact}</small></div>`;
+                }
+                
+                html += '</div>';
+            });
+            
+            return html;
+        }
+        
+        // 切换检查清单项
+        function toggleChecklist(element) {
+            const checkbox = element.querySelector('input[type="checkbox"]');
+            checkbox.checked = !checkbox.checked;
+            if (checkbox.checked) {
+                element.classList.add('checked');
+            } else {
+                element.classList.remove('checked');
+            }
+        }
+        
+        // 页面加载时，如果有URL参数，自动诊断
+        window.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const errorCode = urlParams.get('error');
+            const lotId = urlParams.get('lot');
+            
+            if (errorCode) {
+                document.getElementById('errorCode').value = errorCode;
+                if (lotId) {
+                    document.getElementById('lotId').value = lotId;
+                }
+                startDiagnosis();
+            }
+        });
+    </script>
+</body>
+</html>
+

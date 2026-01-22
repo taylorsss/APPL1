@@ -1,0 +1,65 @@
+cim:tango:tango_yield_summary_can_not_update
+目录
+EQP can't update cim data
+Error Code
+Error Description
+Operation Workflow（已停用）
+Error Description
+Operation Workflow
+SDSS Alert ! TangoFileUpLoad delayed 报警
+Tango 数据未生成
+用户找不到Tango备份文件
+Tango PCS 9,Mes PCS 10
+EQP can't update cim data
+编辑
+Error Code
+网页无法打开或者网页无法更新数据
+http://cvpcimip16/cims/KGDTangoYieldSummary.html
+编辑
+Error Description
+网页不更新CIM data
+编辑
+Operation Workflow（已停用）
+登录cvpkgdip02
+User: cvpkgdip02\kgdadmin
+打开Task schedule
+重启WS_Lot_transaction,WS_File_Process,WS_tango_converter三个task
+等待5分钟，然后询问产线是否恢复
+编辑
+Error Description
+网页无法打开或者报警，联系Xin He检查tango server
+编辑
+Operation Workflow
+检查是否有tango服务器的报警邮件
+如果有服务器有报警，按报警类型处理
+如果处理后仍旧报警，联系Xin He
+编辑
+SDSS Alert ! TangoFileUpLoad delayed 报警
+先检查 \\10.71.64.252\Kgd_local\SDSS_Prod_Data\KGD_Production\KgdTango\TangoProd 是不是有文件堆积
+存在文件堆积的话，就按时间查询，最早的.lot 文件，在 CSJ-MP-SATAPP04 D:\tango\TangoCache 搜索是不是又有重复的存在
+有重复的.lot，可以先将 CSJ-MP-SATAPP04 D:\tango\TangoCache 重复的先move 到上一级D:\tango\等一会， \\10.71.64.252\Kgd_local\SDSS_Prod_Data\KGD_Production\KgdTango\TangoProd 文件被吃掉了，就🆗了
+编辑
+Tango 数据未生成
+先通过 Waferlot 在
+http://csj-mp-cpweb01/CIMS/UI/CIM_Automation/TangoType/Tango/UpdateTangoData
+输入Wafer lot，网页检查是不是没有数据，还是存在数据错乱的情况
+如果是数据错乱，则告诉PE 通过该网页进行修改调整
+如果真的没有数据，则登陆 CSJ-MP-SATAPP04 服务器，访问 D:\tango\TangoCache 路径，以Wafer lot检索（去掉SS），检查否存在以Waferlot开头的.lot文件以及xx片测试.dat数据（xx片以实际测试片数为准），缺啥文件丢啥文件进去就行，测试数据少一两片就只丢一两片，别一股脑25片.dat 全丢，等DAT文件都执行完成后可以在之前的第一步网页中查到信息，然后再上传.lotend 文件，等.lot文件和lotend文件都被处理就可以了（新：\\cvpfilip03.wdc.com\SDSS_Prod_Data\KGD_Production\KgdTango\Backup 旧：\\cvpfilip03.wdc.com\SDSS_Prod_Data\File Backup\Decomission Servers Backup\CSJ-MP-SATAPP04\Tango\Backup+日期，.lot和lotend文件可以在这个路径下面找，也可以问用户要，一般是PE，或者找EAP同事 Qing Wang），注意：可能存在同名 Waferlot 的.lot 文件，可通过打开.lot 查看Mes lot进行区分
+编辑
+用户找不到Tango备份文件
+可以到：新：\\cvpfilip03.wdc.com\SDSS_Prod_Data\KGD_Production\KgdTango\Backup 路径里面查找
+旧：\\cvpfilip03.wdc.com\SDSS_Prod_Data\File Backup\Decomission Servers Backup\CSJ-MP-SATAPP04\Tango
+编辑
+Tango PCS 9,Mes PCS 10
+数据库查找：先到在EIC库查询：有多少条数据(语句如下)
+网页查找：在到Tango网页查询：
+http://csj-mp-cpweb01/CIMS/UI/CIM_Automation/TangoType/Tango/UpdateTangoData
+查询条数是否一致
+分情况：(数据库查找的片数肯定不正确)
+网页查找数据正确：对比数据库查询看是少了那一条？ 是否是时间被查询条件卡住/看CP1&SBI 的时间，是否存在复测错误的情况
+网页查询数据也不正确：参考“Tango数据未生成”的解决办法
+SQL语句：SELECT MESLOTID,FAB_LOT_ID,WAFER_ID,OP_NAME,PASS_CNT ,to_char( sysdate,'yyyy-mm-dd hh24:mm:dd') ST_TIME,to_char( sysdate,'yyyy-mm-dd hh24:mm:dd') END_TIME FROM (SELECT T.MESLOTID,T.FAB_LOT_ID,T.WAFERSLOT as WAFER_ID,T.OP_NAME,T.PASS_CNT,T.FLAG, ROW_NUMBER() OVER(PARTITION BY T.waferid ORDER BY T.CREATETIME DESC) AS max_grade FROM TANGO_UPLOAD_INFO T  where T.meslotid = :MES_LOT ) TANGO_UPLOAD_INFO WHERE max_grade = 1 and (OP_NAME = (select OP_NAME from (select T2.OP_NAME, max(T2.CREATETIME) MT from TANGO_UPLOAD_INFO T2 where T2.MESLOTID=:MES_LOT group by OP_NAME order by MT desc) where rownum=1)) AND FLAG = 1
+编辑
+cim/tango/tango_yield_summary_can_not_update.txt
+· 最后更改: 2025/11/19 03:59 由
+33619

@@ -1,0 +1,29 @@
+case_without_app_solutions:it_records:update_dws_links_printer
+目录
+如何修改DWS机台关联的打印机
+Issue Detail Description
+解决方法
+解决方法 2
+如何修改DWS机台关联的打印机
+DWS printer update
+Owner：Jack Zhu/Helena Liu/Jamila Lu/Xin He
+编辑
+Issue Detail Description
+修改KGD区域DWS机台关联的打印机(cherry pick标签和kgd inner标签)
+需要修改两个表和MES机台页面
+用户反馈要修改下面页面关联的打印机
+Links：
+http://csj-mp-cpweb01/CIMS/UI/CIM_Automation
+http://cvpkgdip21.ad.shared/cims/ui/nextcims/KGD/CherryPick
+编辑
+解决方法
+修改前记得截图配置表，如果有异常可以还原
+打印机配置是在EIC(c_machine_printer，kgdmachine_printer_setup)数据库中，请联系程序owner进行修改
+如果紧急情况，如联系不到owner，产线无法等到白天处理，请在操作完数据后，在team内部进行邮件说明
+编辑
+解决方法 2
+如果修改数据库后，用户反馈还是无法关联打印机，请登录mes，找到机台；将printer queue，改为用户需要的打印机
+编辑
+case_without_app_solutions/it_records/update_dws_links_printer.txt
+· 最后更改: 2025/03/28 04:11 由
+15084

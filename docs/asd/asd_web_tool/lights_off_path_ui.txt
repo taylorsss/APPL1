@@ -1,0 +1,86 @@
+asd:asd_web_tool:lights_off_path_ui
+目录
+Lights Off Path UI
+Error Code(Keyword)
+Request Description
+ASD Path UI list
+ASD RTD job Web UI案例
+﻿
+Lights Off Path UI
+编辑
+Error Code(Keyword)
+编辑
+Request Description
+编辑
+ASD Path UI list
+|ASD log：|\\csj-mp-arp01\ASDTroubleShootingData|
+|ASD log：|\\csj-op-gench02.wdc.com\SDSS_AutoSYS_Log\RTD_Log|
+|ASD LOG: |\\csj-mp-apf06\apf\AMAloging|基板任务|
+ASD try run log 路径\\csj-mp-apfama03\apf\AMAloging（未产生自动派料任务时可查看该log）
+|ASD log file: |\\10.71.5.224\apf\RTDLogDispList|
+|ASD log file for TOP: |\\10.71.5.224\apf\RTDLogDispListTOP|
+2#MT查询上料任务Web :
+http://cvppdc.wdc.com/what_next_by_machines
+FC机台状态查询:
+http://csj-mp-rtdweb01.ad.shared/RTDAdmin/Assembly/FCA/FCA_MachineCarriers
+DAWB查看机台状态：
+http://cvppasid02/wip4_5/ResourceStatus.aspx?res=RDB-081
+http://csj-mp-rtdweb01.ad.shared/RTDAdmin/Common/Common/ResourceStatusBinding
+查询Mag错误信息页面：
+http://cvppasip02/sharedFiles/AMA_Error/AMA_ERROR_POOL.txt
+查询wafer的页面：
+http://cvppdc.wdc.com/material_dispatch_lists
+ASD Job List：
+http://cvppasid02/wip4_5/ASD_JobList.aspx
+http://csj-mp-rtdweb01.ad.shared/RTDAdmin/JobList/ASD_JobList
+2#MTST机台状态:
+—-
+编辑
+ASD RTD job Web UI案例
+没有上料任务的情况下，先检查可派物料的信息，输入lot号，网址
+http://csj-mp-rtdweb01.ad.shared/RTDAdmin/Common/Common/ResourceLocationAndAssignedLot
+如果可派物料中的port信息为9999，则在clear carrier location中清除
+检查对应的机台port口是否有残留的信息，如果有错误信息，需要告知用户清理
+如果以上步骤都没有检查到错误，查看网页log信息，步骤可见以下案例
+网页也没有查到信息，可通过网页查找log文件
+案例1机台没有上料任务1
+机台没有下料任务，以机台号和RTD为索引条件
+如果查到isAutoSkipStep，说明RTD没有报错信息，如果查到的信息为空就执行第三步
+以lot号或carrier ID再次检索
+如报错信息如下，说明ARS报警，联系ARS处理
+案例2机台没有下料任务
+机台没有上料任务，以机台号和RTD为索引条件
+如果查到CheckisToSendNextBundle，说明RTD没有报错信息，如果查到的信息为空就执行第三步
+以lot号或carrier ID再次检索
+如报错信息如下，说明ARS账料不符，联系OP处理
+案例3机台没有上料任务2
+机台没有上料任务，以机台号为索引条件
+报警信息如下图
+和用户确认报警截图中的lot（M2507T0B11）是否为3个bundle，并且该物料已经在其他机器上作料
+如果用户确认符合上述两个条件，请OP手动上机一个lot，后续任务就能正常派送
+此问题还待quanwei修复
+其他案例（以下案例将减少索引步骤，索引条件以案例一，二为例,有任务号的问题，以任务号检索）
+ARS报警，联系ARS处理
+用户机台没有开启autodispatch（用户用网页http:
+csj-mp-rtdweb01.ad.shared/RTDAdmin/Common/Common/ASD_AutoDispatch配置）
+-carrier存在旧任务没有完成，需要OP清理
+-用户没有将机台port口打开dispatch（用户用网页http:
+csj-mp-rtdweb01.ad.shared/RTDAdmin/Common/Common/ASD_AutoDispatch配置）
+用户配置错了机器半自动网页，让用户（
+机台有任务没有关闭，根据机台搜索，Functionname对应ASD_AutoDispatch，message中显示有JOB ID，在按照Job ID检索，可发现该任务只有创建没有关闭，需要close
+半自动网页（
+机台状态不对，让EE检查
+E3 track in报警，port口不为空，联系用户检查
+TT 报警，联系TT owner 检查
+ARV报警，联系ARV owner检查
+ARS报警，联系ARS owner检查
+ARV报警，联系ARV owner检查
+ARV报警，这个是手动任务，查下这个bundle的任务实际做完有没有close，如果没做完，就等它做完，如果实际做完了，用之前close的网页，让用户提供手动任务号，把这个任务人工close下
+机台报警：eqp state NOGO (机台Active，机台状态不对，找设备)
+机台配置错误：auto dispatch NOGO (MES AUTO DISPATCH，找可以开机器MES里的自动派工功能的人)
+机台报警：control state NOGO (RMS online remote，找设备)
+总的来说，SYSTEMNAME显示是ARV，ARS，TT，说明需要ARV，ARS，TT的owner去检查，SYSTEMNAME显示RTD，E3，MES，则需要IT对应的owner去检查
+编辑
+asd/asd_web_tool/lights_off_path_ui.txt
+· 最后更改: 2025/11/14 07:33 由
+33619

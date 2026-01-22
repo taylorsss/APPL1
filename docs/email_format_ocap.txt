@@ -1,0 +1,37 @@
+email_format_ocap
+目录
+Email Format OCAP
+回复邮件的原则：
+邮件回复相关例句：
+对于产线报告说机台断网的回复技巧
+Email Format OCAP
+编辑
+回复邮件的原则：
+L1如果按照KA解决了问题，请直接回复用户说：问题已经解决了，请检查
+如果Request按照KA没有解决。不要判断RC是什么，不要在邮件中出现有可能，也许是等猜测的字眼
+把你的处理过程在邮件里进行描述：RMS 系统检查，网络检查，XX 系统检查都没问题……等等，系统无报错， KA 无法解决。
+询问用户是否可以接受白天处理和找RC。（在邮件中询问用户关于issue的紧急程度，影响范围，需要得到用户的确认邮件）
+用户接受——-》 单独邮件给L2 （建议用户）
+用户不接受——》 CALL 相关L2
+用户接不接受白班处理不是由你决定，且用户需要在邮件里确认。
+如果用户对于APP的邮件没有回复，请在30分钟后回复一封邮件，跟用户确认是否还需要IT跟进处理
+编辑
+邮件回复相关例句：
+1. User,
+Done, please try again. Any issue please let me know. Thanks
+2. User,
+We have try to fix this issue by KA and didn't solve this problem. Per our talk, RMS team will check this issue on the day shift. Thanks
+3. User,
+We have try to fix this issue by KA and didn't solve this problem. Can we hold this issue until “L2” check it on the day shift. thanks
+4. L2,
+Can you help to check this issue, we have try to“这里写你做了哪些尝试”. But the issue didn't resolve. “这里写上你看到的报错信息还有图片截图等” . thanks
+编辑
+对于产线报告说机台断网的回复技巧
+询问具体报错信息
+用ping命令长ping机台，如果不是网络问题，请在邮件中说明网络正常，并将截图附在邮件中
+TOP(ADH)区域如果说测试程序无法load或者断网
+在检查过网络没问题的情况下，请让线上用户找PE检查下是否是FTP问题
+编辑
+email_format_ocap.txt
+· 最后更改: 2023/11/08 10:12 由
+33619

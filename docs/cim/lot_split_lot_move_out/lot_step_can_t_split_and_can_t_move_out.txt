@@ -1,0 +1,72 @@
+cim:lot_split_lot_move_out:lot_step_can_t_split_and_can_t_move_out
+目录
+lot不自动分批
+Error Description
+Request Description
+1035不自动分批检查步骤1 检查CIM_AP_L.exe程序（弃用）
+步骤2 如何手动添加SAP-OK字段
+步骤3 如何手动转到1040
+2037/2039卡账
+2037站点未分批完成，多出140颗
+1026无法自动转账到1014
+lot不自动分批
+站别如下
+1035/2037/2039
+2037/2039 卡账
+编辑
+Error Description
+如果遇到产线反馈1035lot不自动分批,不能自动moveout到1040
+编辑
+Request Description
+编辑
+1035不自动分批检查步骤1 检查CIM_AP_L.exe程序（弃用）
+先进cvppasip03看程序
+CIM_AP_L.exe
+是否运行正常
+如果右下角高亮地方显示在运行，不要关闭程序 如果左下角显示程序END了 可以关了重开（注意，当程序正在运行中，CPU，memory有值时 请不要直接重启程序，这种情况程序还在运行）
+之后去看产线发来的lot列表进入lot history 看下面字段 如果有
+sap-ok
+会自动下去
+去cvppasid02 C:\1035Lot\bin\Debug 打开harvey的程序
+CIMWFProgramSDSS_LF.exe
+输入
+母Lot
+点ok 会自动添加字段 SAP-OK
+编辑
+步骤2 如何手动添加SAP-OK字段
+(不推荐)如果没有自动添加可以手动去MES Ad Hoc →Lot Modification –>Lot Modify Attributes 输入lot
+把MarkSequence字段修改为SAP-OK, Adjust Reason选 OTHERS, 然后提交
+之后再去history页面看Mark Sequence, 如果有SAP-OK(大写)会很快下去(约十分钟)
+编辑
+步骤3 如何手动转到1040
+如果有了SAP-OK没有自动转到1040，可以使用网页手动转账
+http://csj-op-messip07.ad.shared/SandiskPortal/
+使用这个网址（一定要使用这个网址才能手动转）
+登录后找到wip main，输入MES lot，submit即可
+编辑
+2037/2039卡账
+如果碰到2037/2039卡账，请联系junchen liu检查修复，接口已经关闭
+-
+http://cvpcimip17/SanDiskLightsOffWebService_Temp/SanDiskLightsOff.asmx?op=DoMesTxn_2037_2039
+- 访问上面的网址
+  - 将lotid/站别/数量依次输入，然后点击Invoke即可解决
+  - lotid/站别/数量可以在 lot history中查询
+编辑
+2037站点未分批完成，多出140颗
+背景：Lot M2423MF822 WPM3170008SS MES数量显示6409ea，mapping数量显示6269ea，导致无法正常分批完成，多出140ea
+原因：Pengcheng Li确认程序正常，KGD mapping数量就是6269颗，是用户工单对应的mapping数量不正确。
+处理：用户先分出子lotM2423MF822.P3，子lot数量为6269ea,等子lot正常跑完DP2037站点后，用户在DP2039站将未分批完的140ea合批到子lot M2423MF822.P3。当子lot M2423MF822.P3到了DA 2071站后，用户将多余的140ea reject掉
+类似case处理流程
+检查KGD mapping数量(DB EIC中表m_postkgdmapsum)，是否与用户提供的QTY数量一致。
+如果不一致，以KGD mapping数量为准，告知用户工单数量错误。如果一致则联系L2检查。
+建议用户将lot取消，重新创建正确数量的lot。
+如果无法创建新lot，建议用户将多余未分批的lot在2039站合批给子lot，等子lot到DA站点reject多余的数量。
+编辑
+1026无法自动转账到1014
+单个lot问题，请检查lot转账log，服务器cvpkgdip22（账号ad\svc-csj-sip-sat），log存放路径C:\inetpub\wwwroot\Svc\FlipChip\AutoMove1026\logs,查询error后根据error处理。
+批量lot问题，检查log，将log error提供给L2，并联系L2（Pengcheng Li）检查程序，程序是否需要重启也需要邮件L2确认，并且由L2重启，重启转账程序步骤如下,打开IIS，点击Application Pools,选择Svc.FlipChip.AutoMove1026，依次点击Recycle，stop，start
+—-
+编辑
+cim/lot_split_lot_move_out/lot_step_can_t_split_and_can_t_move_out.txt
+· 最后更改: 2025/11/28 02:24 由
+7326144

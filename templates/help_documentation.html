@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系统功能文档 - OPs 常用系统门户</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='all.min.css') }}">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .navbar {
+            background: var(--primary-color);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1050;
+        }
+
+        .sidebar {
+            background: white;
+            position: fixed;
+            top: 56px;
+            bottom: 0;
+            left: 0;
+            width: 220px;
+            padding-top: 1rem;
+            overflow-y: auto;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+            z-index: 1040;
+        }
+
+        .main-content {
+            margin-left: 220px;
+            margin-top: 56px;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: calc(100vh - 56px);
+        }
+
+        .doc-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+        }
+
+        .sidebar .nav-link {
+            color: #495057;
+            padding: 12px 20px;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar .nav-link:hover {
+            background-color: #f8f9fa;
+            border-left-color: #dee2e6;
+        }
+
+        .sidebar .nav-link.active {
+            background-color: #e9f7fe;
+            border-left-color: var(--secondary-color);
+            color: var(--secondary-color);
+            font-weight: 500;
+        }
+
+        .sidebar .nav-link i {
+            width: 20px;
+            margin-right: 10px;
+            text-align: center;
+        }
+
+        .sidebar .collapse .nav-link {
+            padding: 8px 20px 8px 40px;
+            font-size: 0.9rem;
+        }
+
+        .sidebar .collapse .nav-link i {
+            width: 16px;
+            margin-right: 8px;
+        }
+
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 20px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        h2 {
+            color: #34495e;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            padding-left: 15px;
+            border-left: 5px solid #667eea;
+            font-size: 1.8em;
+        }
+
+        h3 {
+            color: #2c3e50;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+
+        .feature-card {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 5px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .feature-title {
+            color: #667eea;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .feature-title::before {
+            content: "▸";
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+
+        .feature-description {
+            color: #555;
+            margin-bottom: 15px;
+            line-height: 1.8;
+        }
+
+        .feature-list {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .feature-list li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+            color: #555;
+        }
+
+        .feature-list li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .badge-admin {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        .badge-user {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .badge-common {
+            background: linear-gradient(45deg, #27ae60, #229954);
+            color: white;
+        }
+
+        .tech-stack {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 30px;
+        }
+
+        .tech-stack h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+
+        .tech-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .tech-item {
+            background: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            font-size: 0.9em;
+        }
+
+        .toc {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 40px;
+        }
+
+        .toc h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+
+        .toc ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .toc li {
+            padding: 5px 0;
+            padding-left: 20px;
+        }
+
+        .toc a {
+            color: #667eea;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .toc a:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 2px solid #ecf0f1;
+            color: #7f8c8d;
+        }
+
+        .admin-badge {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .user-badge {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/dashboard">
+                <i class="fas fa-tachometer-alt me-2"></i> OPs 常用系统门户
+            </a>
+            <div class="navbar-nav ms-auto">
+                <div class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" data-bs-toggle="dropdown">
+                        <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-2" style="width:32px;height:32px;">
+                            <i class="fas fa-user text-dark"></i>
+                        </div>
+                        {{ user.display_name }}
+                        {% if user.role == 'admin' %}
+                            <span class="admin-badge ms-2">管理员</span>
+                        {% else %}
+                            <span class="user-badge ms-2">普通用户</span>
+                        {% endif %}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/dashboard"><i class="fas fa-home me-2"></i>返回仪表板</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/logout"><i class="fas fa-sign-out-alt me-2"></i>退出登录</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 侧边栏 -->
+    {% include '_sidebar_unified.html' %}
+
+    <!-- 主内容 -->
+    <div class="main-content">
+        <div class="doc-container">
+            <h1>OPs 常用系统门户</h1>
+            <p class="subtitle">系统功能详细文档 | 版本 2.0</p>
+            
+            <div class="toc">
+                <h3>📑 目录</h3>
+                <ul>
+                    <li><a href="#overview">1. 系统概述</a></li>
+                    <li><a href="#auth">2. 用户认证与权限管理</a></li>
+                    <li><a href="#dashboard">3. 仪表板</a></li>
+                    <li><a href="#server">4. 服务器库存管理</a></li>
+                    <li><a href="#db">5. 数据库会话监控</a></li>
+                    <li><a href="#ad">6. AD信息查询</a></li>
+                    <li><a href="#phone">7. 电话联系人管理</a></li>
+                    <li><a href="#inc">8. INC管理系统</a></li>
+                    <li><a href="#machine">9. 设备清单管理</a></li>
+                    <li><a href="#admin">10. 管理员功能</a></li>
+                    <li><a href="#tech">11. 技术栈</a></li>
+                </ul>
+            </div>
+            
+            <h2 id="overview">1. 系统概述</h2>
+            <div class="feature-card">
+                <div class="feature-description">
+                    <p><strong>OPs 常用系统门户</strong>是一个基于Flask框架开发的内部管理导航系统，为Team内部提供统一的系统访问入口和多种快捷访问功能。系统采用AD认证，支持基于角色的权限控制，确保系统安全性和数据访问的合规性。</p>
+                </div>
+            </div>
+            
+            <h2 id="auth">2. 用户认证与权限管理</h2>
+            
+            <div class="feature-card">
+                <div class="feature-title">2.1 Active Directory 认证 <span class="badge badge-common">登录认证</span></div>
+                <div class="feature-description">
+                    <p>系统支持通过公司域控制器进行用户身份验证，确保只有授权用户才能访问系统。</p>
+                    <ul class="feature-list">
+                        <li>自动获取用户显示名称、邮箱、UPN等信息</li>
+                        <li>支持测试模式，方便开发和调试</li>
+                        <li>会话管理：2小时自动过期，支持永久会话</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-title">2.2 基于角色的权限控制 <span class="badge badge-admin">管理员</span> <span class="badge badge-user">普通用户</span></div>
+                <div class="feature-description">
+                    <p>系统采用两级权限体系：管理员和普通用户，不同角色拥有不同的功能访问权限。</p>
+                    <ul class="feature-list">
+                        <li><strong>管理员角色</strong>：拥有所有功能访问权限，包括用户管理、系统日志查看等</li>
+                        <li><strong>普通用户角色</strong>：拥有基础功能访问权限</li>
+                        <li>权限信息存储在 <span class="highlight">user_permissions.json</span> 文件中</li>
+                        <li>首次登录用户自动分配默认权限</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <h2 id="dashboard">3. 仪表板</h2>
+            
+            <div class="feature-card">
+                <div class="feature-title">3.1 用户信息展示 <span class="badge badge-common">所有用户</span></div>
+                <div class="feature-description">
+                    <p>仪表板首页显示当前登录用户的基本信息和认证状态。</p>
+                    <ul class="feature-list">
+                        <li>显示用户名称、用户名、邮箱</li>
+                        <li>显示用户角色（管理员/普通用户）</li>
+                        <li>显示认证方式和认证状态</li>
+                        <li>显示当前日期和时间</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-title">3.2 公司导航系统 <span class="badge badge-common">所有用户</span></div>
+                <div class="feature-description">
+                    <p>提供公司内部常用系统和工具的快速访问入口，按类别组织。</p>
+                    <ul class="feature-list">
+                        <li><strong>办公系统</strong>：SPAS系统、跳板机Jumpserver、CheckMK、VMware等</li>
+                        <li><strong>部门系统</strong>：Snow管理、IT支持、SolaWinds、Darwin等</li>
+                        <li><strong>工具和资源</strong>：知识库、AD信息查询、通讯录等</li>
+                        <li>支持搜索功能，快速定位目标系统</li>
+                        <li>支持收藏功能（本地存储）</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <h2 id="server">4. 服务器库存管理</h2>
+            
+            <div class="feature-card">
+                <div class="feature-title">4.1 服务器信息管理 <span class="badge badge-common">所有用户</span></div>
+                <div class="feature-description">
+                    <p>管理和维护公司服务器（VM）的详细信息，支持完整的CRUD操作。</p>
+                    <ul class="feature-list">
+                        <li><strong>服务器信息字段</strong>：服务器名称、操作系统、IP地址、用途、所有者、备份所有者等</li>
+                        <li>添加新服务器记录</li>
+                        <li>编辑现有服务器信息</li>
+                        <li>删除服务器记录</li>
+                        <li>数据存储在 <span class="highlight">Server Inventory(VM Inventory).csv</span> 文件中</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-title">4.2 数据导入导出 <span class="badge badge-admin">管理员</span></div>
+                <div class="feature-description">
+                    <p>支持服务器数据的批量导入和导出功能。</p>
+                    <ul class="feature-list">
+                        <li>支持CSV格式导入，自动检测文件编码（UTF-8、GBK、GB2312等）</li>
+                        <li>导出为CSV格式</li>
+                        <li>导入时自动去重（基于服务器名称）</li>
+                        <li>自动列名映射和标准化</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <h2 id="db">5. 数据库会话监控</h2>
+            
+            <div class="feature-card">
+                <div class="feature-title">5.1 会话信息管理 <span class="badge badge-common">所有用户</span></div>
+                <div class="feature-description">
+                    <p>监控和管理数据库连接会话，跟踪数据库访问情况。</p>
+                    <ul class="feature-list">
+                        <li><strong>会话信息字段</strong>：最后登录时间、数据库名称、机器名、用户名、程序、所有者、部门、状态、完成日期、备注等</li>
+                        <li>查看所有数据库会话记录</li>
+                        <li>添加新会话记录（管理员）</li>
+                        <li>编辑会话信息（管理员）</li>
+                        <li>删除会话记录（管理员）</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-title">5.2 高级筛选和分页 <span class="badge badge-common">所有用户</span></div>
+                <div class="feature-description">
+                    <p>提供强大的数据筛选和分页功能，方便查找和管理大量会话数据。</p>
+                    <ul class="feature-list">
+                        <li>全文搜索：支持在所有字段中搜索</li>
+                        <li>状态筛选：Completed（已完成）、WIP（进行中）</li>
+                        <li>数据库筛选：eapprd、eic、sut等</li>
+                        <li>部门筛选：IT、Test Engineering、EE等</li>
+                        <li>分页显示：每页10条记录</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-title">5.3 数据导入导出 <span class="badge badge-admin">管理员</span></div>
+                <div class="feature-description">
+                    <p>支持会话数据的批量导入和导出。</p>
+                    <ul class="feature-list">
+                        <li>JSON格式导入：支持拖拽上传或文件选择</li>
+                        <li>JSON格式导出</li>
+                        <li>CSV格式导出</li>
+                        <li>导入时自动去重（基于会话编号）</li>
+                        <li>清空所有数据功能（管理员）</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <h2 id="ad">6. AD信息查询</h2>
+            
+            <div class="feature-card">
+                <div class="feature-title">6.1 用户信息查询 <span class="badge badge-common">所有用户</span></div>
+                <div class="feature-description">
+                    <p>通过员工编号查询Active Directory中的用户详细信息。</p>
+                    <ul class="feature-list">
+                        <li><strong>查询信息包括</strong>：用户ID、姓名、邮箱、M365许可证、DL/IDL状态、DLP策略、锁定状态、启用状态、经理信息、密码最后修改时间、密码过期状态、账户过期时间、最后登录时间、成本中心等</li>
+                        <li>实时查询，无需缓存</li>
+                        <li>友好的错误提示</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <h2 id="phone">7. 电话联系人管理</h2>
+            
+            <div class="feature-card">
+                <div class="feature-title">7.1 联系人信息管理 <span class="badge badge-common">所有用户</span></div>
+                <div class="feature-description">
+                    <p>管理员工联系信息，包括姓名、中文名、ID、职位、座机、手机号等。</p>
+                    <ul class="feature-list">
+                        <li>添加新联系人</li>
+                        <li>编辑联系人信息</li>
+                        <li>删除联系人</li>
+                        <li>数据存储在 <span class="highlight">static/contacts.json</span> 文件中</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-title">7.2 智能筛选功能 <span class="badge badge-common">所有用户</span></div>
+                <div class="feature-description">
+                    <p>提供便捷的联系人查找功能。</p>
+                    <ul class="feature-list">
+                        <li>全文搜索：支持按姓名、中文名、手机号搜索</li>
+                        <li>上海手机号筛选：自动识别上海地区手机号</li>
+                        <li>分页显示：每页10条记录</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-title">7.3 数据导出和审计 <span class="badge badge-common">所有用户</span></div>
+                <div class="feature-description">
+                    <p>支持联系人数据的导出和操作审计。</p>
+                    <ul class="feature-list">
+                        <li>导出为JSON格式</li>
+                        <li>导出为CSV格式</li>
+                        <li>操作审计日志：记录所有增删改操作</li>
+                        <li>清空列表功能</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <h2 id="inc">8. INC管理系统</h2>
+            
+            <div class="feature-card">
+                <div class="feature-title">8.1 INC记录管理 <span class="badge badge-common">所有用户</span></div>
+                <div class="feature-description">
+                    <p>管理和跟踪事件/事故（INC）记录，记录完整的事件处理流程和相关信息。</p>
+                    <ul class="feature-list">
+                        <li><strong>INC信息字段</strong>：日期、站点、班次、INC编号、优先级、最终优先级、问题负责人、系统类别、MTTD（平均检测时间）、MTTR（平均解决时间）、状态、打开人、描述、影响、根本原因、遏制行动、改进措施、开始时间、结束时间、备注等</li>
+                        <li>添加新INC记录</li>
+                        <li>编辑现有INC记录</li>
+                        <li>删除INC记录</li>
+                        <li>数据存储在 <span class="highlight">inc_records.csv</span> 文件中</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-title">8.2 强大的筛选功能 <span class="badge badge-common">所有用户</span></div>
+                <div class="feature-description">
+                    <p>提供多种筛选条件，快速定位目标INC记录。</p>
+                    <ul class="feature-list">
+                        <li><strong>优先级筛选</strong>：Low、Medium、High、Critical</li>
+                        <li><strong>月份筛选</strong>：支持选择任意月份，提供上一月/下一月快速导航功能</li>
+                        <li><strong>班次筛选</strong>：Day、Night</li>
+                        <li><strong>负责人筛选</strong>：IT、Business、TSA</li>
+                        <li><strong>系统类别筛选</strong>：RMS、SAP、MES、KGD/Wafer Map、DB、Network/Security、ASD、Storage、VMware、Darwin等</li>
+                        <li><strong>状态筛选</strong>：Resolved（已解决）、WIP（处理中）</li>
+                        <li><strong>打开人筛选</strong>：支持模糊搜索</li>
+                        <li>所有筛选条件支持不区分大小写</li>
+                        <li>支持多条件组合筛选</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-title">8.3 统计信息展示 <span class="badge badge-common">所有用户</span></div>
+                <div class="feature-description">
+                    <p>实时展示INC记录的关键统计指标。</p>
+                    <ul class="feature-list">
+                        <li><strong>总记录数</strong>：显示系统中所有INC记录的总数</li>
+                        <li><strong>已解决</strong>：显示状态为Resolved的记录数量</li>
+                        <li><strong>处理中</strong>：显示状态为WIP或其他非已解决状态的记录数量</li>
+                        <li><strong>平均MTTR</strong>：计算所有记录的MTTR平均值（分钟）</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-title">8.4 数据导入导出 <span class="badge badge-common">所有用户</span></div>
+                <div class="feature-description">
+                    <p>支持INC数据的批量导入和导出功能。</p>
+                    <ul class="feature-list">
+                        <li>支持CSV格式导入，自动检测文件编码（UTF-8、GBK、GB2312等）</li>
+                        <li>导出为CSV格式，包含所有字段</li>
+                        <li>导入时自动列名匹配，支持多种列名变体</li>
+                        <li>导入时自动去重（基于INC编号）</li>
+                        <li>智能编码识别，兼容不同编码格式的CSV文件</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-title">8.5 搜索和分页 <span class="badge badge-common">所有用户</span></div>
+                <div class="feature-description">
+                    <p>提供便捷的数据查找和浏览功能。</p>
+                    <ul class="feature-list">
+                        <li>全文搜索：支持在INC编号、描述、负责人等所有字段中搜索，不区分大小写</li>
+                        <li>分页显示：每页20条记录，支持翻页浏览</li>
+                        <li>描述字段自动截断显示（最多3行），鼠标悬停可查看完整内容</li>
+                        <li>活动筛选标签：显示当前生效的筛选条件，可快速移除单个筛选</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <h2 id="machine">9. 设备机台清单</h2>
+            
+            <div class="feature-card">
+                <div class="feature-title">8.1 机台信息管理 <span class="badge badge-common">所有用户</span></div>
+                <div class="feature-description">
+                    <p>管理生产设备的详细信息。</p>
+                    <ul class="feature-list">
+                        <li>查看设备清单</li>
+                        <li>添加新设备记录</li>
+                        <li>编辑设备信息</li>
+                        <li>删除设备记录</li>
+                        <li>数据存储在 <span class="highlight">machinelist.csv</span> 文件中</li>
+                        <li>支持多种文件格式：Excel (.xlsx, .xls)、ODS、CSV</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <h2 id="admin">10. 管理员功能</h2>
+            
+            <div class="feature-card">
+                <div class="feature-title">9.1 用户管理 <span class="badge badge-admin">仅管理员</span></div>
+                <div class="feature-description">
+                    <p>管理员可以管理系统用户及其权限。</p>
+                    <ul class="feature-list">
+                        <li>查看所有系统用户列表</li>
+                        <li>修改用户角色（管理员/普通用户）</li>
+                        <li>修改用户权限列表</li>
+                        <li>添加新用户</li>
+                        <li>权限包括：basic_access（基础访问）、user_manage（用户管理）、system_view（系统查看）</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-title">9.2 系统日志 <span class="badge badge-admin">仅管理员</span></div>
+                <div class="feature-description">
+                    <p>查看系统操作日志，追踪用户行为和系统事件。</p>
+                    <ul class="feature-list">
+                        <li>查看所有用户操作记录</li>
+                        <li>日志包含：用户名、操作时间、操作描述</li>
+                        <li>日志文件存储在 <span class="highlight">logs/</span> 目录下，按日期命名</li>
+                        <li>支持日志筛选和搜索</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-title">9.3 DB会话管理 <span class="badge badge-admin">仅管理员</span></div>
+                <div class="feature-description">
+                    <p>管理员专用的数据库会话管理界面。</p>
+                    <ul class="feature-list">
+                        <li>查看所有DB会话记录</li>
+                        <li>批量导入会话数据</li>
+                        <li>清空所有会话数据</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <h2 id="tech">11. 技术栈</h2>
+            
+            <div class="tech-stack">
+                <h3>后端技术</h3>
+                <div class="tech-list">
+                    <span class="tech-item">Python 3.x</span>
+                    <span class="tech-item">Flask</span>
+                    <span class="tech-item">Pandas</span>
+                    <span class="tech-item">LDAP3</span>
+                    <span class="tech-item">PowerShell</span>
+                </div>
+                
+                <h3 style="margin-top: 20px;">前端技术</h3>
+                <div class="tech-list">
+                    <span class="tech-item">HTML5</span>
+                    <span class="tech-item">CSS3</span>
+                    <span class="tech-item">JavaScript (ES6+)</span>
+                    <span class="tech-item">Bootstrap 5</span>
+                    <span class="tech-item">Font Awesome</span>
+                </div>
+                
+                <h3 style="margin-top: 20px;">数据存储</h3>
+                <div class="tech-list">
+                    <span class="tech-item">JSON文件</span>
+                    <span class="tech-item">CSV文件</span>
+                    <span class="tech-item">Excel文件</span>
+                    <span class="tech-item">Session存储</span>
+                </div>
+                
+                <h3 style="margin-top: 20px;">认证与安全</h3>
+                <div class="tech-list">
+                    <span class="tech-item">Active Directory (AD)</span>
+                    <span class="tech-item">LDAP协议</span>
+                    <span class="tech-item">基于角色的访问控制 (RBAC)</span>
+                    <span class="tech-item">Session管理</span>
+                </div>
+            </div>
+            
+            <div class="footer">
+                <p><strong>OPs 常用系统门户</strong></p>
+                <p>文档生成时间：2025年 | 版本：2.0</p>
+                <p style="margin-top: 10px; font-size: 0.9em;">本文档详细描述了系统的所有功能模块和使用方法</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='bootstrap.bundle.min.js') }}"></script>
+    <script>
+        // 平滑滚动到锚点
+        document.querySelectorAll('.toc a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

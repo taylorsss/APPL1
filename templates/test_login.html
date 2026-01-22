@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试登录 - 公司系统</title>
+     <link href="/static/bootstrap.min.css" rel="stylesheet" >
+    <link rel="stylesheet" href="/static/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            margin: 0;
+        }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            max-width: 500px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .login-header {
+            background: var(--primary-color);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .login-header h2 {
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .login-body {
+            padding: 30px;
+        }
+
+        .test-user-card {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            transition: all 0.3s;
+            margin-bottom: 15px;
+        }
+
+        .test-user-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .user-badge {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .admin-badge {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .btn-test-login {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn-user {
+            background: var(--secondary-color);
+        }
+
+        .btn-user:hover {
+            background: #2980b9;
+        }
+
+        .btn-admin {
+            background: #e74c3c;
+        }
+
+        .btn-admin:hover {
+            background: #c0392b;
+        }
+
+        .login-footer {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="login-container">
+                    <div class="login-header">
+                        <h2><i class="fas fa-vial me-2"></i>测试账户登录</h2>
+                        <p class="mb-0">选择测试账户进行登录（无需真实AD账户）</p>
+                    </div>
+
+                    <div class="login-body">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            此页面用于系统功能测试，无需真实的AD账户凭据。
+                        </div>
+
+                        <!-- 普通测试用户 -->
+                        <div class="test-user-card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5 class="card-title mb-0">普通测试用户</h5>
+                                    <span class="user-badge">普通用户</span>
+                                </div>
+                                <p class="card-text">
+                                    <i class="fas fa-user me-2"></i><strong>用户名:</strong> test_user<br>
+                                    <i class="fas fa-key me-2"></i><strong>密码:</strong> 任意值均可
+                                </p>
+                                <p class="card-text text-muted small">
+                                    拥有基础访问权限，适合测试普通用户功能。
+                                </p>
+                                <form action="/test-login" method="POST">
+                                    <input type="hidden" name="username" value="test_user">
+                                    <input type="hidden" name="password" value="test">
+                                    <button type="submit" class="btn-test-login btn-user">
+                                        <i class="fas fa-sign-in-alt me-2"></i>以普通用户登录
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- 管理员测试用户 -->
+                        <div class="test-user-card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5 class="card-title mb-0">管理员测试用户</h5>
+                                    <span class="admin-badge">管理员</span>
+                                </div>
+                                <p class="card-text">
+                                    <i class="fas fa-user me-2"></i><strong>用户名:</strong> test_admin<br>
+                                    <i class="fas fa-key me-2"></i><strong>密码:</strong> 任意值均可
+                                </p>
+                                <p class="card-text text-muted small">
+                                    拥有完整的管理员权限，可以测试用户管理、系统设置等功能。
+                                </p>
+                                <form action="/test-login" method="POST">
+                                    <input type="hidden" name="username" value="test_admin">
+                                    <input type="hidden" name="password" value="test">
+                                    <button type="submit" class="btn-test-login btn-admin">
+                                        <i class="fas fa-crown me-2"></i>以管理员登录
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <a href="/" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>返回正式登录
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="login-footer">
+                        <p class="mb-0">测试模式已启用 - 使用测试账户无需真实AD凭据</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+kgd:no_skip:no_skip_files
+目录
+No skip files
+Error Code
+Error Description
+1、No skip file（弃用）
+2、No skip file
+No skip files
+编辑
+Error Code
+KGD No Skip File
+编辑
+Error Description
+没有skipfile的处理方案有两种，一是没有做过KGD的（不带SS），一种是做过KGD的（带SS），两种mapping处理方式不同，一定注意不能用混方法
+合并为一种处理方法
+在进行操作前，应该先去KgdMapDownload文件夹搜索该mapping，如果文件已经存在，直接对比下是否有缺失的，如果有缺失的在根据下面的操作步骤进行操作。如果文件跟CIM里面查询的一致，先让用户再去试试看
+编辑
+1、No skip file（弃用）
+- 去CIM System>Known Good Die> skip file Query,输入mapping
+  - 将查询到的Wafer_Lot复制到CVPKGDIP04去下载，如果下载不到请参考mapping support
+  - 新建一个文件夹命名为该mapping，将缺失的XML文件放入文件夹，通过FTP上传至KgdMapDownload
+编辑
+2、No skip file
+请用户提供Wafer lot和对应的Wafer id，如果用户不清楚，可以用过网页查询，输入MES lot，网址：http:
+csj-mp-cpweb01/CIMS/UI/CIM_Automation/KGD/WaferSplit/WaferSplitInputByMesLot
+  - 通过download网页下载Mapping或者在Darwin下载
+  - 下载完成后，将用户需要的指定Mapping文件上传到SFTP对应的KGD_Skip_Files路径
+  - 如果在Darwin中有多个测试站点的记录，无法确认当前需要哪个站点的Mapping，和PE（Yun yang, Chengjuan Dong, Nina shen, JunQing wu）确认Mapping测试站点，PE确认后上传到SFTP对应的KGD_Skip_Files路径
+  - 如果以上操作都没有解决，则联系Pengcheng Li
+—-
+
+当上传文件后仍无法解决，到EIC数据库中检查SNDDOWNLOAD，将其改成1，然后再让他们上机
+
+<code sql>
+select * from k_Kgdwaitlist k where k.wafer_lot='EP0498659'
+</code>
+如果SNDDOWNLOAD_TIME没有值，加上时间，比前面的DOWNLOAD_TIME大一点就可以了
+编辑
+kgd/no_skip/no_skip_files.txt
+· 最后更改: 2025/09/18 03:00 由
+33619

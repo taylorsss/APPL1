@@ -1,0 +1,25 @@
+kgd:mapping_ops:da_fc_cell_map_issue
+目录
+DA，FC mapping convert issue
+Error Code
+Error Description
+Checking and Follow-up (Optional)
+DA，FC mapping convert issue
+编辑
+Error Code
+DA，FC Cell map软件download的mapping有问题，点击小光盘报错
+编辑
+Error Description
+编辑
+Checking and Follow-up (Optional)
+为了防止quality case，目前禁用所有人手动点小光盘的功能
+上传到cell map的control mapping上传至\\csj-mp-kgdbk01\KGD_Local\SDSS_Prod_Data\WaferMapMgmt\Wafer_Maps_For_MapConvert\Wafer_Map
+如果遇到上传后无效的情况，请检查mapping里面的格式，检查是否存在DeviceId，如图，如果存在，告诉用户格式错误，请提供正确格式的mapping。（我们不操作，不修改mapping格式）然后再上传到路径\\csj-mp-kgdbk01\KGD_Local\SDSS_Prod_Data\WaferMapMgmt\Wafer_Maps_For_MapConvert\Wafer_Map
+\\cvppasid02\Mapping_Temp
+如果是
+做完DP AOI
+后的mapping，请上传到\\csj-mp-kgdbk01\KGD_Local\SDSS_Prod_Data\WaferMapMgmt\Wafer_Maps_For_MapConvert\Wafer_Map_BeforeDA
+编辑
+kgd/mapping_ops/da_fc_cell_map_issue.txt
+· 最后更改: 2023/11/29 04:06 由
+33619

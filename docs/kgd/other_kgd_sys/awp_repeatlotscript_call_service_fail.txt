@@ -1,0 +1,23 @@
+kgd:other_kgd_sys:awp_repeatlotscript_call_service_fail
+目录
+AWP机台 FPanel：RepeatLotScript Call service fail
+Error Code
+Request Description
+处理步骤
+AWP机台 FPanel：RepeatLotScript Call service fail
+编辑
+Error Code
+AWP机台 FPanel：RepeatLotScript
+Call service fail
+编辑
+Request Description
+编辑
+处理步骤
+背景：KGD 区域 有三台SS设备在上机时报警：call service fail
+原因：服务器cvpcimip15的web service hang，导致了机器call service fail。
+处理：Pengcheng重启了CVPCIMIP15的 web service。
+出现相同问题尝试重启CVPCIMIP15的IIS，若无法解决联系Pengcheng Li。
+编辑
+kgd/other_kgd_sys/awp_repeatlotscript_call_service_fail.txt
+· 最后更改: 2024/03/26 07:31 由
+33619

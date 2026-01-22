@@ -1,0 +1,80 @@
+kgd:darwin_sys:11-106_error
+目录
+CP&KGD 11-106
+Error Code(Keyword)
+Issue Detail Description
+看页面是否有报错信息
+CP报警11-106 （手动CP转自动CP的操作，KA操作问题可联系Ye Wu，大批量lot报警联系pengcheng、juncheng处理）
+CP&KGD 11-106
+编辑
+Error Code(Keyword)
+11-106
+编辑
+Issue Detail Description
+编辑
+看页面是否有报错信息
+KGD报错11-106（弃用）
+(1)resorting
+去
+\\CVPKGDIP24\d$\KGD_Data\Workdir\CherryPick\spool\darwin
+找到对应的json文件文件复制到本地，并且加入“reSorting”:true,到如图所示处。把文件传入
+(2)重新trigger KGD
+\\CVPKGDIP24\d$\KGD_Data\Workdir\CherryPick\spool\darwin
+没有搜索到json文件，则去备份路径\\csj-op-genus02.wdc.com\SIP_Wafer_Data\POST_CP_BACKUP\ByWaferLot找到对应的json文件丢到
+(3)
+这时候去
+\\cvpkgdip23\d$\KGD_Data\WorkDir\FileProcess\spool\darwin\failed
+复制对应的Json文件到
+\\cvpkgdip23\d$\KGD_Data\WorkDir\FileProcess\spool\darwin
+5分钟以后再次检查网页会显示成功转账
+操作完成
+编辑
+CP报警11-106 （手动CP转自动CP的操作，KA操作问题可联系Ye Wu，大批量lot报警联系pengcheng、juncheng处理）
+查看log csj-mp-cpapp01上的 E:\CIM_Platform_II\PlatformHost\AppLogs\CherryPickfinal\StatusLog\UploadDarwin，里面有11-106的报警
+使用这个sql在数据库中查询指定lot的数据，select * from CP20MAPPINGSTATUS where NEWWAFERLOT='WSO4300152' order by createtime desc，如果数据存在，并且里面的数据没有缺失，并且status一直为1，到服务器csj-mp-cpapp01的 E:\CIM_Platform_II\PlatformHost\AppLogs\CherryPickfinal\ErrorLog\UploadDarwin查看log
+如果数据不存在那么按照第三步处理lot
+在cvpkgdip24服务器D:\KGD_Data\Workdir\CherryPick\spool\darwin路径下找到打包好的tar.gz文件放到以下路径中\\csj-mp-kgdbk01\KGD_Local\KGD_IT_Test\CP20_PendingtoDarwin,把解压后的tar.gz文件夹复制到\\csj-mp-kgdbk01\KGD_Local\KGD_IT_Test\CP10_AfterSortMapDownload 这个路径下
+使用这个sql语句查询这个lot的CP信息，SELECT * FROM C_CPLOTSPLIT where new_waferlot='WSO4300152' AND latest=1
+通过查询到的CP信息创建自动化初始数据到CP20MAPPINGSTATUS 表中，注意：红色框选的不需要更改，其余的数跟C_CPLOTSPLIT表中的数据匹配，
+顺序必须保持一致
+图例是每个数据值与字段的对应关系以下是样例执行sql 语句，按照这个模板修改即可
+查询select * from CP20MAPPINGSTATUS where NEWWAFERLOT='WSO4300152' order by createtime desc，DB上显示如下截图说明处理完成，如果没有完成的话继续等待数据的处理直到显示如下图所示的状态
+最后从\\csj-mp-kgdapp01\E$\KGD_Data\WorkDir\FileProcess\spool\darwin上重传tar文件给Darwin
+插入数据的语句如下(红色字体按Wafer信息来填写)
+INSERT
+INTO
+CP20MAPPINGSTATUS
+VALUES
+(
+SYS_GUID
+(
+)
+,
+'WSO4300152'
+,
+'FF1060'
+,
+1
+,
+SYSDATE
+,
+SYSDATE
+,
+''
+,
+'CP'
+,
+'WSO4250141,WSO4230094,WSO4230094,WSO4230094,WSO4230094,WSO4240131,WSO4240131,WSO4240131,WSO4280013,WSO4270172,WSO4270172,WSO4270172'
+,
+'EP0557075-18B0,EP0558125-18B3,EP0558125-19A6,EP0558125-20B3,EP0558125-24G2,EP0557975-25B2,EP0558404-17A3,EP0558404-23F2,EP0559065-03B2,EP0557387-04D0,EP0557387-16E1,EP0557387-24A3'
+,
+'R2418M2575,R2418M2578,R2418M2578,R2418M2578,R2418M2578,R2418M2573,R2418M2573,R2418M2573,R2418M2574,R2418M2577,R2418M2577,R2418M2577'
+,
+'2,3,4,5,6,9,7,8,1,10,11,12'
+,
+'N001-0250B2-2C,N001-0250B2-2C,N001-0250B2-2C,N001-0250B2-2C,N001-0250B2-2C,N001-0250B2-2C,N001-0250B2-2C,N001-0250B2-2C,N001-0250B2-2C,N001-0250B2-2C,N001-0250B2-2C,N001-0250B2-2C'
+)
+编辑
+kgd/darwin_sys/11-106_error.txt
+· 最后更改: 2025/12/11 08:22 由
+33619

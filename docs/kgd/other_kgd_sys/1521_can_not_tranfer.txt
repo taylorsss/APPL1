@@ -1,0 +1,33 @@
+kgd:other_kgd_sys:1521_can_not_tranfer
+目录
+1521无法自动转账
+Error Code
+Request Description
+1521自动转账程序
+1521无法自动转账
+1521无法自动转账
+编辑
+Error Code
+1521 Unable to transfer
+编辑
+Request Description
+编辑
+1521自动转账程序
+登录cvpcimip15
+看下windows task schedule，手动run一下virtual_KGD进程，看是否可以转下去
+如果手动run进程还没有解决，call L2 Pengcheng Li解决
+程序已迁移到
+csj-mp-kgdapp01
+，日志目录为
+E:\KGD_APP\KGDService\PostTsbSvc\logs
+，程序设定为在 1521 站点每 5 分钟最多只跑 2 个 lot。
+编辑
+1521无法自动转账
+Backgroud:1521站不能hold lot，如果在该站hold lot会导致1521转账程序卡死
+处理过程:检查1521站是否有lot在hold如图。
+如果在1521站有hold lot告知用户及时把该站的hold lot release。
+若解hold后仍然解决不了联系Pengcheng Li
+编辑
+kgd/other_kgd_sys/1521_can_not_tranfer.txt
+· 最后更改: 2025/12/05 02:54 由
+7326144

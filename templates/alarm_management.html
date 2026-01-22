@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>报警管理 - OPs</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='all.min.css') }}">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: var(--primary-color);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1050;
+        }
+
+        .sidebar {
+            background: white;
+            position: fixed;
+            top: 56px;
+            bottom: 0;
+            left: 0;
+            width: 220px;
+            padding-top: 1rem;
+            overflow-y: auto;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+            z-index: 1040;
+        }
+
+        .main-content {
+            margin-left: 220px;
+            margin-top: 56px;
+            padding: 30px;
+            min-height: calc(100vh - 56px);
+        }
+
+        .sidebar .nav-link {
+            color: #495057;
+            padding: 12px 20px;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar .nav-link:hover {
+            background-color: #f8f9fa;
+            border-left-color: #dee2e6;
+        }
+
+        .sidebar .nav-link.active {
+            background-color: #e9f7fe;
+            border-left-color: var(--secondary-color);
+            color: var(--secondary-color);
+            font-weight: 500;
+        }
+
+        .sidebar .nav-link i {
+            width: 20px;
+            margin-right: 10px;
+            text-align: center;
+        }
+
+        .sidebar .collapse .nav-link {
+            padding: 8px 20px 8px 40px;
+            font-size: 0.9rem;
+        }
+
+        .sidebar .collapse .nav-link i {
+            width: 16px;
+            margin-right: 8px;
+        }
+
+        .alarm-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        /* 类型导航栏 */
+        .type-navbar {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .type-nav-item {
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+            border: 2px solid transparent;
+        }
+
+        .type-nav-item:hover {
+            background: #e9ecef;
+        }
+
+        .type-nav-item.active {
+            background: var(--secondary-color);
+            color: white;
+            border-color: var(--secondary-color);
+        }
+
+        .type-nav-item.count {
+            margin-left: 8px;
+            padding: 2px 8px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            font-size: 0.85em;
+        }
+
+        /* 统计卡片 */
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* 报警表格 */
+        .alarm-table {
+            width: 100%;
+        }
+
+        .alarm-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            border-bottom: 2px solid #dee2e6;
+            padding: 12px;
+        }
+
+        .alarm-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .alarm-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .state-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .state-critical {
+            background: #ffe6e6;
+            color: #c0392b;
+        }
+
+        .state-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .state-ok {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .state-down {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .type-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 10px;
+            font-size: 0.8em;
+            font-weight: 500;
+        }
+
+        .type-server {
+            background: #e7f3ff;
+            color: #004085;
+        }
+
+        .type-application {
+            background: #fff0e6;
+            color: #8b4513;
+        }
+
+        .action-btn {
+            padding: 5px 12px;
+            font-size: 0.85em;
+            margin: 2px;
+        }
+
+        .config-panel {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .filter-bar {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state i {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .auto-refresh-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: var(--success-color);
+            border-radius: 50%;
+            margin-right: 5px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-dark">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="fas fa-bell"></i> 报警管理
+            </span>
+            <div>
+                <span class="text-white me-3">{{ user.display_name }}</span>
+                <a href="/logout" class="btn btn-outline-light btn-sm">
+                    <i class="fas fa-sign-out-alt"></i> 退出
+                </a>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- 侧边栏 -->
+    {% include '_sidebar_unified.html' %}
+    
+    <!-- 主内容 -->
+    <div class="main-content">
+        <!-- 统计信息 -->
+        <div class="stat-card">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-value" id="statActive">0</div>
+                        <div class="stat-label">当前报警</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-value" id="statServer">0</div>
+                        <div class="stat-label">服务器报警</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-value" id="statApplication">0</div>
+                        <div class="stat-label">程序报警</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-item">
+                        <div class="stat-value" id="statCritical">0</div>
+                        <div class="stat-label">严重报警</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 类型导航栏 -->
+        <div class="type-navbar">
+            <div class="type-nav-item active" data-type="" onclick="switchType('')">
+                <i class="fas fa-list"></i> 全部
+                <span class="count" id="countAll">0</span>
+            </div>
+            <div class="type-nav-item" data-type="server" onclick="switchType('server')">
+                <i class="fas fa-server"></i> 服务器报警
+                <span class="count" id="countServer">0</span>
+            </div>
+            <div class="type-nav-item" data-type="application" onclick="switchType('application')">
+                <i class="fas fa-code"></i> 程序报警
+                <span class="count" id="countApplication">0</span>
+            </div>
+            <div class="ms-auto d-flex align-items-center gap-3">
+                <button class="btn btn-sm btn-primary" onclick="fetchAlarms()">
+                    <i class="fas fa-sync-alt"></i> 手动抓取
+                </button>
+                <button class="btn btn-sm btn-outline-secondary" onclick="showConfig()">
+                    <i class="fas fa-cog"></i> 配置
+                </button>
+                <span class="text-muted small">
+                    <span class="auto-refresh-indicator"></span>
+                    自动刷新
+                </span>
+            </div>
+        </div>
+
+        <!-- 筛选栏 -->
+        <div class="filter-bar">
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="statusFilter" id="statusActive" value="active" checked onchange="loadAlarms()">
+                <label class="form-check-label" for="statusActive">当前报警</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="radio" name="statusFilter" id="statusHistory" value="history" onchange="loadAlarms()">
+                <label class="form-check-label" for="statusHistory">历史报警</label>
+            </div>
+            <div class="ms-auto">
+                <input type="text" class="form-control form-control-sm" id="searchInput" placeholder="搜索主机或服务..." style="width: 250px;" oninput="filterAlarms()">
+            </div>
+        </div>
+
+        <!-- 报警列表 -->
+        <div class="alarm-container">
+            <div id="alarmList">
+                <div class="empty-state">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>正在加载报警数据...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 配置模态框 -->
+    <div class="modal fade" id="configModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">报警邮箱配置</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">IMAP服务器</label>
+                        <input type="text" class="form-control" id="configImapServer" placeholder="例如: outlook.office365.com">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">邮箱用户名</label>
+                        <input type="text" class="form-control" id="configUsername" placeholder="例如: checkmk-alert@xxx.com">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">邮箱密码</label>
+                        <input type="password" class="form-control" id="configPassword" placeholder="输入密码或留空保持原密码">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">邮箱文件夹</label>
+                        <input type="text" class="form-control" id="configFolder" value="INBOX" placeholder="默认: INBOX">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">检查间隔（分钟）</label>
+                        <input type="number" class="form-control" id="configInterval" value="60" min="1">
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>配置说明：</strong><br>
+                        • 建议使用专用报警邮箱，并启用IMAP访问<br>
+                        • Outlook邮箱使用: <code>outlook.office365.com</code><br>
+                        • <strong>重要：</strong>如果启用了两步验证，必须使用"应用密码"而不是普通密码
+                    </div>
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Outlook登录失败？</strong><br>
+                        1. 确认用户名填写完整邮箱地址（如：user@domain.com）<br>
+                        2. 如果启用了两步验证，需要使用"应用密码"：<br>
+                           &nbsp;&nbsp;→ 访问 <a href="https://account.microsoft.com/security" target="_blank">Microsoft账户安全设置</a><br>
+                           &nbsp;&nbsp;→ 启用"两步验证"<br>
+                           &nbsp;&nbsp;→ 创建"应用密码"<br>
+                           &nbsp;&nbsp;→ 使用应用密码而不是普通密码<br>
+                        3. 确认IMAP访问已启用（通常在邮箱设置中）
+                    </div>
+                    <div id="testResult" style="display: none; margin-top: 15px;"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-info" onclick="testConnection()">
+                        <i class="fas fa-plug"></i> 测试连接
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="saveConfig()">保存配置</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='bootstrap.bundle.min.js') }}"></script>
+    <script>
+        let currentType = '';
+        let currentStatus = 'active';
+        let allAlarms = [];
+        let autoRefreshInterval = null;
+
+        // 页面加载
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStatistics();
+            loadAlarms();
+            loadConfig();
+            
+            // 设置自动刷新（每60秒）
+            autoRefreshInterval = setInterval(function() {
+                loadStatistics();
+                if (currentStatus === 'active') {
+                    loadAlarms();
+                }
+            }, 60000);
+        });
+
+        // 切换报警类型
+        function switchType(type) {
+            currentType = type;
+            document.querySelectorAll('.type-nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`.type-nav-item[data-type="${type}"]`).classList.add('active');
+            loadAlarms();
+        }
+
+        // 加载统计信息
+        function loadStatistics() {
+            fetch('/api/alarm-management/statistics')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const stats = data.statistics;
+                        document.getElementById('statActive').textContent = stats.active_count || 0;
+                        document.getElementById('statServer').textContent = stats.by_type?.server || 0;
+                        document.getElementById('statApplication').textContent = stats.by_type?.application || 0;
+                        document.getElementById('statCritical').textContent = stats.by_severity?.CRITICAL || 0;
+                        
+                        // 更新导航栏计数
+                        document.getElementById('countAll').textContent = stats.active_count || 0;
+                        document.getElementById('countServer').textContent = stats.by_type?.server || 0;
+                        document.getElementById('countApplication').textContent = stats.by_type?.application || 0;
+                    }
+                })
+                .catch(error => {
+                    console.error('加载统计信息失败:', error);
+                });
+        }
+
+        // 加载报警列表
+        function loadAlarms() {
+            currentStatus = document.querySelector('input[name="statusFilter"]:checked').value;
+            const statusArea = document.getElementById('alarmList');
+            statusArea.innerHTML = '<div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>正在加载...</p></div>';
+            
+            const params = new URLSearchParams();
+            if (currentType) params.append('type', currentType);
+            params.append('status', currentStatus);
+            if (currentStatus === 'history') {
+                params.append('hours', 24);
+            }
+            params.append('limit', 200);
+            
+            fetch(`/api/alarm-management/alarms?${params.toString()}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        allAlarms = data.alarms;
+                        renderAlarms(allAlarms);
+                    } else {
+                        statusArea.innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>加载失败: ' + (data.error || '未知错误') + '</p></div>';
+                    }
+                })
+                .catch(error => {
+                    console.error('加载报警列表失败:', error);
+                    statusArea.innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>加载失败，请稍后重试</p></div>';
+                });
+        }
+
+        // 渲染报警列表
+        function renderAlarms(alarms) {
+            const container = document.getElementById('alarmList');
+            
+            if (alarms.length === 0) {
+                container.innerHTML = '<div class="empty-state"><i class="fas fa-check-circle"></i><p>暂无报警</p></div>';
+                return;
+            }
+            
+            let html = '<table class="table alarm-table">';
+            html += '<thead><tr>';
+            html += '<th>状态</th>';
+            html += '<th>类型</th>';
+            html += '<th>主机</th>';
+            html += '<th>服务</th>';
+            html += '<th>摘要</th>';
+            html += '<th>首次发现</th>';
+            html += '<th>最后更新</th>';
+            if (currentStatus === 'active') {
+                html += '<th>操作</th>';
+            }
+            html += '</tr></thead><tbody>';
+            
+            alarms.forEach(alarm => {
+                const stateClass = getStateClass(alarm.state);
+                const typeClass = alarm.alarm_type === 'application' ? 'type-application' : 'type-server';
+                const typeIcon = alarm.alarm_type === 'application' ? 'fa-code' : 'fa-server';
+                const typeText = alarm.alarm_type === 'application' ? '程序' : '服务器';
+                
+                html += '<tr>';
+                html += `<td><span class="state-badge state-${stateClass}">${alarm.state}</span></td>`;
+                html += `<td><span class="type-badge ${typeClass}"><i class="fas ${typeIcon} me-1"></i>${typeText}</span></td>`;
+                html += `<td><strong>${escapeHtml(alarm.host)}</strong></td>`;
+                html += `<td>${escapeHtml(alarm.service || 'HOST')}</td>`;
+                html += `<td>${escapeHtml(alarm.summary || '-')}</td>`;
+                html += `<td>${formatTime(alarm.first_seen || alarm.alarm_time)}</td>`;
+                html += `<td>${formatTime(alarm.last_seen || alarm.alarm_time)}</td>`;
+                if (currentStatus === 'active') {
+                    html += `<td><button class="btn btn-sm btn-outline-danger action-btn" onclick="closeAlarm(${alarm.id})"><i class="fas fa-times"></i> 关闭</button></td>`;
+                }
+                html += '</tr>';
+            });
+            
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+
+        // 获取状态样式类
+        function getStateClass(state) {
+            state = state.toUpperCase();
+            if (state === 'CRITICAL' || state === 'CRIT') return 'critical';
+            if (state === 'WARNING' || state === 'WARN') return 'warning';
+            if (state === 'OK' || state === 'UP') return 'ok';
+            if (state === 'DOWN') return 'down';
+            return 'warning';
+        }
+
+        // 过滤报警
+        function filterAlarms() {
+            const keyword = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = allAlarms.filter(alarm => {
+                return (alarm.host && alarm.host.toLowerCase().includes(keyword)) ||
+                       (alarm.service && alarm.service.toLowerCase().includes(keyword)) ||
+                       (alarm.summary && alarm.summary.toLowerCase().includes(keyword));
+            });
+            renderAlarms(filtered);
+        }
+
+        // 格式化时间
+        function formatTime(timeStr) {
+            if (!timeStr) return '-';
+            try {
+                const dt = new Date(timeStr);
+                return dt.toLocaleString('zh-CN');
+            } catch {
+                return timeStr;
+            }
+        }
+
+        // HTML转义
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 测试连接
+        function testConnection() {
+            const resultDiv = document.getElementById('testResult');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<div class="alert alert-info"><i class="fas fa-spinner fa-spin me-2"></i>正在测试连接...</div>';
+            
+            const config = {
+                imap_server: document.getElementById('configImapServer').value.trim(),
+                username: document.getElementById('configUsername').value.trim(),
+                password: document.getElementById('configPassword').value.trim(),
+                folder: document.getElementById('configFolder').value.trim() || 'INBOX'
+            };
+            
+            // 如果密码为空，仍然发送（后端会从配置文件读取）
+            if (!config.password) {
+                config.password = '';
+            }
+            
+            if (!config.imap_server || !config.username) {
+                resultDiv.innerHTML = '<div class="alert alert-warning"><i class="fas fa-exclamation-triangle me-2"></i>请先填写IMAP服务器和用户名</div>';
+                return;
+            }
+            
+            fetch('/api/alarm-management/test-connection', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(config)
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        let message = `<div class="alert alert-success"><i class="fas fa-check-circle me-2"></i><strong>连接成功！</strong><br>`;
+                        message += `文件夹: ${data.folder || 'INBOX'}<br>`;
+                        message += `总邮件数: ${data.message_count || 0}<br>`;
+                        message += `未读邮件: ${data.unseen_count || 0}`;
+                        message += `</div>`;
+                        resultDiv.innerHTML = message;
+                    } else {
+                        let message = `<div class="alert alert-danger"><i class="fas fa-times-circle me-2"></i><strong>连接失败</strong><br>`;
+                        message += `${data.message || '未知错误'}`;
+                        if (data.error) {
+                            message += `<br><small>错误详情: ${data.error}</small>`;
+                        }
+                        message += `</div>`;
+                        resultDiv.innerHTML = message;
+                    }
+                })
+                .catch(error => {
+                    console.error('测试连接失败:', error);
+                    resultDiv.innerHTML = '<div class="alert alert-danger"><i class="fas fa-times-circle me-2"></i><strong>测试失败</strong><br>请检查网络连接或稍后重试</div>';
+                });
+        }
+
+        // 手动抓取
+        function fetchAlarms() {
+            const btn = event.target.closest('button');
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 抓取中...';
+            
+            fetch('/api/alarm-management/fetch', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        let message = `抓取完成！\n获取: ${data.fetched} 条\n保存: ${data.saved} 条`;
+                        if (data.errors > 0) {
+                            message += `\n错误: ${data.errors} 条`;
+                        }
+                        alert(message);
+                        loadStatistics();
+                        loadAlarms();
+                    } else {
+                        let errorMsg = data.error || '未知错误';
+                        alert('抓取失败: ' + errorMsg + '\n\n请检查邮箱配置是否正确，可以先点击"配置"按钮测试连接。');
+                    }
+                })
+                .catch(error => {
+                    console.error('抓取失败:', error);
+                    alert('抓取失败，请检查网络连接或稍后重试');
+                })
+                .finally(() => {
+                    btn.disabled = false;
+                    btn.innerHTML = originalHtml;
+                });
+        }
+
+        // 关闭报警
+        function closeAlarm(alarmId) {
+            if (!confirm('确定要关闭此报警吗？')) return;
+            
+            fetch(`/api/alarm-management/alarm/${alarmId}`, { method: 'DELETE' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        loadStatistics();
+                        loadAlarms();
+                    } else {
+                        alert('关闭失败: ' + (data.error || '未知错误'));
+                    }
+                })
+                .catch(error => {
+                    console.error('关闭报警失败:', error);
+                    alert('关闭失败，请稍后重试');
+                });
+        }
+
+        // 显示配置
+        function showConfig() {
+            loadConfig();
+            const modal = new bootstrap.Modal(document.getElementById('configModal'));
+            modal.show();
+        }
+
+        // 加载配置
+        function loadConfig() {
+            fetch('/api/alarm-management/config')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success && data.config) {
+                        const config = data.config;
+                        document.getElementById('configImapServer').value = config.imap_server || '';
+                        document.getElementById('configUsername').value = config.username || '';
+                        document.getElementById('configPassword').value = config.password || '';
+                        document.getElementById('configFolder').value = config.folder || 'INBOX';
+                        document.getElementById('configInterval').value = config.check_interval || 60;
+                    }
+                })
+                .catch(error => {
+                    console.error('加载配置失败:', error);
+                });
+        }
+
+        // 保存配置
+        function saveConfig() {
+            const config = {
+                imap_server: document.getElementById('configImapServer').value.trim(),
+                username: document.getElementById('configUsername').value.trim(),
+                password: document.getElementById('configPassword').value.trim(),
+                folder: document.getElementById('configFolder').value.trim() || 'INBOX',
+                check_interval: parseInt(document.getElementById('configInterval').value) || 60
+            };
+            
+            if (!config.imap_server || !config.username) {
+                alert('请填写IMAP服务器和用户名');
+                return;
+            }
+            
+            // 如果密码为空，设置为***（保留原密码）
+            if (!config.password) {
+                config.password = '***';
+            }
+            
+            fetch('/api/alarm-management/config', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(config)
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('配置保存成功！');
+                        const modal = bootstrap.Modal.getInstance(document.getElementById('configModal'));
+                        modal.hide();
+                    } else {
+                        alert('保存失败: ' + (data.error || '未知错误'));
+                    }
+                })
+                .catch(error => {
+                    console.error('保存配置失败:', error);
+                    alert('保存失败，请稍后重试');
+                });
+        }
+
+        // 页面卸载时清除定时器
+        window.addEventListener('beforeunload', function() {
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+            }
+        });
+    </script>
+</body>
+</html>
+

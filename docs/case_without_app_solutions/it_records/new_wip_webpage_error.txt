@@ -1,0 +1,19 @@
+case_without_app_solutions:it_records:new_wip_webpage_error
+目录
+wip网页不显示数据
+解决步骤
+该问题的owner
+wip网页不显示数据
+产线在用WIP Lot网页查询7040站选择Show Lot Attributes条件后长时间查询不出数据。
+如图
+编辑
+解决步骤
+Wei Tang重启了WIP LOT网页相关的服务后网页恢复正常。
+下次遇到该问题联系Wei Tang。
+编辑
+该问题的owner
+Owner：Wei Tang
+编辑
+case_without_app_solutions/it_records/new_wip_webpage_error.txt
+· 最后更改: 2023/12/19 08:05 由
+33619

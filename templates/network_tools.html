@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>网络工具 - OPs</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='all.min.css') }}">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: var(--primary-color);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1050;
+        }
+
+        .sidebar {
+            background: white;
+            position: fixed;
+            top: 56px;
+            bottom: 0;
+            left: 0;
+            width: 220px;
+            padding-top: 1rem;
+            overflow-y: auto;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+            z-index: 1040;
+        }
+
+        .main-content {
+            margin-left: 220px;
+            margin-top: 56px;
+            padding: 30px;
+            min-height: calc(100vh - 56px);
+        }
+
+        .sidebar .nav-link {
+            color: #495057;
+            padding: 12px 20px;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar .nav-link:hover {
+            background-color: #f8f9fa;
+            border-left-color: #dee2e6;
+        }
+
+        .sidebar .nav-link.active {
+            background-color: #e9f7fe;
+            border-left-color: var(--secondary-color);
+            color: var(--secondary-color);
+            font-weight: 500;
+        }
+
+        .sidebar .nav-link i {
+            width: 20px;
+            margin-right: 10px;
+            text-align: center;
+        }
+
+        .sidebar .collapse .nav-link {
+            padding: 8px 20px 8px 40px;
+            font-size: 0.9rem;
+        }
+
+        .sidebar .collapse .nav-link i {
+            width: 16px;
+            margin-right: 8px;
+        }
+
+        .tool-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .tool-header {
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .tool-header h2 {
+            color: var(--primary-color);
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .tool-header p {
+            color: #6c757d;
+            margin: 5px 0 0 0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+        }
+
+        .btn-tool {
+            padding: 10px 30px;
+            font-size: 1rem;
+        }
+
+        .result-container {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            border-left: 4px solid var(--secondary-color);
+            display: none;
+        }
+
+        .result-container.show {
+            display: block;
+        }
+
+        .result-header {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-content {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .info-item {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 3px solid var(--secondary-color);
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            color: var(--primary-color);
+            font-size: 1.1rem;
+        }
+
+        .port-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .port-item {
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .port-open {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .port-closed {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .port-error {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--secondary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .tab-content {
+            margin-top: 20px;
+        }
+
+        .nav-tabs .nav-link {
+            color: #495057;
+            border: none;
+            border-bottom: 2px solid transparent;
+        }
+
+        .nav-tabs .nav-link:hover {
+            border-bottom-color: #dee2e6;
+        }
+
+        .nav-tabs .nav-link.active {
+            color: var(--secondary-color);
+            border-bottom-color: var(--secondary-color);
+            font-weight: 600;
+        }
+
+        .badge-status {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .badge-info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/dashboard">
+                <i class="fas fa-network-wired me-2"></i> 网络工具
+            </a>
+            <div class="navbar-nav ms-auto">
+                <div class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" data-bs-toggle="dropdown">
+                        <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-2" style="width:32px;height:32px;">
+                            <i class="fas fa-user text-dark"></i>
+                        </div>
+                        {{ user.display_name }}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/dashboard"><i class="fas fa-home me-2"></i>返回仪表板</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/logout"><i class="fas fa-sign-out-alt me-2"></i>退出登录</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 侧边栏 -->
+    {% include '_sidebar_unified.html' %}
+
+    <!-- 主内容 -->
+    <div class="main-content">
+        <div class="container-fluid">
+            <div class="tool-container">
+                <div class="tool-header">
+                    <h2><i class="fas fa-network-wired me-2"></i>网络工具集合</h2>
+                    <p>网络故障排查和服务器连接测试工具</p>
+                </div>
+
+                <!-- 工具标签页 -->
+                <ul class="nav nav-tabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="ping-tab" data-bs-toggle="tab" data-bs-target="#ping" type="button">
+                            <i class="fas fa-signal me-2"></i>Ping测试
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="dns-tab" data-bs-toggle="tab" data-bs-target="#dns" type="button">
+                            <i class="fas fa-search me-2"></i>DNS查询
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="port-tab" data-bs-toggle="tab" data-bs-target="#port" type="button">
+                            <i class="fas fa-plug me-2"></i>端口扫描
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="ip-tab" data-bs-toggle="tab" data-bs-target="#ip" type="button">
+                            <i class="fas fa-map-marker-alt me-2"></i>IP地址查询
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="mac-tab" data-bs-toggle="tab" data-bs-target="#mac" type="button">
+                            <i class="fas fa-fingerprint me-2"></i>MAC地址查询
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="url-tab" data-bs-toggle="tab" data-bs-target="#url" type="button">
+                            <i class="fas fa-link me-2"></i>URL解析
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    <!-- Ping工具 -->
+                    <div class="tab-pane fade show active" id="ping" role="tabpanel">
+                        <form id="pingForm" class="mt-4">
+                            <div class="form-group">
+                                <label for="pingHost">主机地址或IP <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="pingHost" placeholder="例如: 8.8.8.8 或 google.com" required>
+                                <small class="form-text text-muted">输入要测试的主机名或IP地址</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="pingCount">Ping次数</label>
+                                <input type="number" class="form-control" id="pingCount" value="4" min="1" max="10">
+                                <small class="form-text text-muted">设置Ping的次数（1-10次）</small>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-tool">
+                                <i class="fas fa-play me-2"></i>开始Ping
+                            </button>
+                        </form>
+                        <div id="pingResult" class="result-container"></div>
+                    </div>
+
+                    <!-- DNS查询 -->
+                    <div class="tab-pane fade" id="dns" role="tabpanel">
+                        <form id="dnsForm" class="mt-4">
+                            <div class="form-group">
+                                <label for="dnsHostname">域名或IP地址 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="dnsHostname" placeholder="例如: google.com 或 8.8.8.8" required>
+                                <small class="form-text text-muted">输入域名或IP地址进行DNS查询</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="dnsType">查询类型</label>
+                                <select class="form-control" id="dnsType">
+                                    <option value="A">A记录 (IPv4地址)</option>
+                                    <option value="AAAA">AAAA记录 (IPv6地址)</option>
+                                    <option value="PTR">PTR记录 (反向DNS)</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-tool">
+                                <i class="fas fa-search me-2"></i>查询DNS
+                            </button>
+                        </form>
+                        <div id="dnsResult" class="result-container"></div>
+                    </div>
+
+                    <!-- 端口扫描 -->
+                    <div class="tab-pane fade" id="port" role="tabpanel">
+                        <form id="portForm" class="mt-4">
+                            <div class="form-group">
+                                <label for="portHost">主机地址或IP <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="portHost" placeholder="例如: 192.168.1.1" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="portList">端口列表</label>
+                                <input type="text" class="form-control" id="portList" value="80,443,22,21,3389,3306,5432,8080" placeholder="例如: 80,443,22 或 80-100">
+                                <small class="form-text text-muted">输入端口号，用逗号分隔，或使用范围如 80-100（最多100个端口）</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="portTimeout">超时时间（秒）</label>
+                                <input type="number" class="form-control" id="portTimeout" value="2" min="1" max="10" step="0.5">
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-tool">
+                                <i class="fas fa-plug me-2"></i>开始扫描
+                            </button>
+                        </form>
+                        <div id="portResult" class="result-container"></div>
+                    </div>
+
+                    <!-- IP地址查询 -->
+                    <div class="tab-pane fade" id="ip" role="tabpanel">
+                        <form id="ipForm" class="mt-4">
+                            <div class="form-group">
+                                <label for="ipAddress">IP地址 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="ipAddress" placeholder="例如: 8.8.8.8" required pattern="\d+\.\d+\.\d+\.\d+">
+                                <small class="form-text text-muted">输入要查询的IPv4地址</small>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-tool">
+                                <i class="fas fa-map-marker-alt me-2"></i>查询IP信息
+                            </button>
+                        </form>
+                        <div id="ipResult" class="result-container"></div>
+                    </div>
+
+                    <!-- MAC地址查询 -->
+                    <div class="tab-pane fade" id="mac" role="tabpanel">
+                        <form id="macForm" class="mt-4">
+                            <div class="form-group">
+                                <label for="macAddress">MAC地址 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="macAddress" placeholder="例如: 00:50:56:XX:XX:XX" required>
+                                <small class="form-text text-muted">输入MAC地址（格式：XX:XX:XX:XX:XX:XX）</small>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-tool">
+                                <i class="fas fa-fingerprint me-2"></i>查询厂商
+                            </button>
+                        </form>
+                        <div id="macResult" class="result-container"></div>
+                    </div>
+
+                    <!-- URL解析 -->
+                    <div class="tab-pane fade" id="url" role="tabpanel">
+                        <form id="urlForm" class="mt-4">
+                            <div class="form-group">
+                                <label for="urlInput">URL地址 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="urlInput" placeholder="例如: https://www.example.com/path?param=value" required>
+                                <small class="form-text text-muted">输入要解析的URL地址</small>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-tool">
+                                <i class="fas fa-link me-2"></i>解析URL
+                            </button>
+                        </form>
+                        <div id="urlResult" class="result-container"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='bootstrap.bundle.min.js') }}"></script>
+    <script>
+        // Ping工具
+        document.getElementById('pingForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const host = document.getElementById('pingHost').value;
+            const count = document.getElementById('pingCount').value;
+            const resultDiv = document.getElementById('pingResult');
+            
+            resultDiv.innerHTML = '<div class="result-header">正在Ping...<span class="loading"></span></div>';
+            resultDiv.classList.add('show');
+            
+            try {
+                const response = await fetch('/api/network-tools/ping', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({host, count})
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="result-header">
+                            <span>Ping结果 - ${host}</span>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="copyResult('pingResult')">
+                                <i class="fas fa-copy"></i> 复制
+                            </button>
+                        </div>
+                        <div class="result-content">${data.output}</div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="result-header">错误</div><div class="result-content text-danger">${data.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result-header">错误</div><div class="result-content text-danger">请求失败: ${error.message}</div>`;
+            }
+        });
+
+        // DNS查询
+        document.getElementById('dnsForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const hostname = document.getElementById('dnsHostname').value;
+            const type = document.getElementById('dnsType').value;
+            const resultDiv = document.getElementById('dnsResult');
+            
+            resultDiv.innerHTML = '<div class="result-header">正在查询...<span class="loading"></span></div>';
+            resultDiv.classList.add('show');
+            
+            try {
+                const response = await fetch('/api/network-tools/dns-lookup', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({hostname, type})
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    let resultsHtml = '';
+                    if (data.results && data.results.length > 0) {
+                        resultsHtml = data.results.map(r => `<div class="info-item"><div class="info-label">${data.type}记录</div><div class="info-value">${r}</div></div>`).join('');
+                    } else {
+                        resultsHtml = '<div class="text-muted">未找到记录</div>';
+                    }
+                    
+                    resultDiv.innerHTML = `
+                        <div class="result-header">
+                            <span>DNS查询结果 - ${data.hostname} (${data.type})</span>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="copyResult('dnsResult')">
+                                <i class="fas fa-copy"></i> 复制
+                            </button>
+                        </div>
+                        <div class="info-grid">${resultsHtml}</div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="result-header">错误</div><div class="result-content text-danger">${data.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result-header">错误</div><div class="result-content text-danger">请求失败: ${error.message}</div>`;
+            }
+        });
+
+        // 端口扫描
+        document.getElementById('portForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const host = document.getElementById('portHost').value;
+            const ports = document.getElementById('portList').value;
+            const timeout = document.getElementById('portTimeout').value;
+            const resultDiv = document.getElementById('portResult');
+            
+            resultDiv.innerHTML = '<div class="result-header">正在扫描端口...<span class="loading"></span></div>';
+            resultDiv.classList.add('show');
+            
+            try {
+                const response = await fetch('/api/network-tools/port-scan', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({host, ports, timeout})
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    const portItems = data.results.map(r => {
+                        const statusClass = r.status === 'open' ? 'port-open' : (r.status === 'error' ? 'port-error' : 'port-closed');
+                        return `<div class="port-item ${statusClass}">
+                            <div>${r.port}</div>
+                            <small>${r.service || r.status}</small>
+                        </div>`;
+                    }).join('');
+                    
+                    resultDiv.innerHTML = `
+                        <div class="result-header">
+                            <span>端口扫描结果 - ${data.host}</span>
+                            <span><span class="badge badge-status badge-success">开放: ${data.open}</span> <span class="badge badge-status badge-danger">关闭: ${data.total - data.open}</span></span>
+                        </div>
+                        <div class="port-list">${portItems}</div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="result-header">错误</div><div class="result-content text-danger">${data.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result-header">错误</div><div class="result-content text-danger">请求失败: ${error.message}</div>`;
+            }
+        });
+
+        // IP地址查询
+        document.getElementById('ipForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const ip = document.getElementById('ipAddress').value;
+            const resultDiv = document.getElementById('ipResult');
+            
+            resultDiv.innerHTML = '<div class="result-header">正在查询...<span class="loading"></span></div>';
+            resultDiv.classList.add('show');
+            
+            try {
+                const response = await fetch('/api/network-tools/ip-info', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ip})
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    const info = data.info;
+                    const badges = [];
+                    if (info.is_private) badges.push('<span class="badge badge-status badge-info">私有IP</span>');
+                    if (info.is_loopback) badges.push('<span class="badge badge-status badge-info">回环地址</span>');
+                    if (info.is_multicast) badges.push('<span class="badge badge-status badge-info">多播地址</span>');
+                    
+                    resultDiv.innerHTML = `
+                        <div class="result-header">
+                            <span>IP地址信息 - ${info.ip}</span>
+                            ${badges.join(' ')}
+                        </div>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="info-label">IP地址</div>
+                                <div class="info-value">${info.ip}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">IP类别</div>
+                                <div class="info-value">Class ${info.class}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">主机名</div>
+                                <div class="info-value">${info.hostname || 'N/A'}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">私有IP</div>
+                                <div class="info-value">${info.is_private ? '是' : '否'}</div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="result-header">错误</div><div class="result-content text-danger">${data.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result-header">错误</div><div class="result-content text-danger">请求失败: ${error.message}</div>`;
+            }
+        });
+
+        // MAC地址查询
+        document.getElementById('macForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const mac = document.getElementById('macAddress').value;
+            const resultDiv = document.getElementById('macResult');
+            
+            resultDiv.innerHTML = '<div class="result-header">正在查询...<span class="loading"></span></div>';
+            resultDiv.classList.add('show');
+            
+            try {
+                const response = await fetch('/api/network-tools/mac-lookup', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({mac})
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="result-header">
+                            <span>MAC地址信息</span>
+                        </div>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="info-label">MAC地址</div>
+                                <div class="info-value">${data.mac}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">OUI (组织唯一标识符)</div>
+                                <div class="info-value">${data.oui}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">厂商</div>
+                                <div class="info-value">${data.vendor}</div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="result-header">错误</div><div class="result-content text-danger">${data.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result-header">错误</div><div class="result-content text-danger">请求失败: ${error.message}</div>`;
+            }
+        });
+
+        // URL解析
+        document.getElementById('urlForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const url = document.getElementById('urlInput').value;
+            const resultDiv = document.getElementById('urlResult');
+            
+            resultDiv.innerHTML = '<div class="result-header">正在解析...<span class="loading"></span></div>';
+            resultDiv.classList.add('show');
+            
+            try {
+                const response = await fetch('/api/network-tools/url-parse', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({url})
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    const p = data.parsed;
+                    let queryParamsHtml = '';
+                    if (Object.keys(p.query_params).length > 0) {
+                        queryParamsHtml = Object.entries(p.query_params).map(([k, v]) => 
+                            `<div class="info-item"><div class="info-label">${k}</div><div class="info-value">${Array.isArray(v) ? v.join(', ') : v}</div></div>`
+                        ).join('');
+                    }
+                    
+                    resultDiv.innerHTML = `
+                        <div class="result-header">
+                            <span>URL解析结果</span>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="copyResult('urlResult')">
+                                <i class="fas fa-copy"></i> 复制
+                            </button>
+                        </div>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="info-label">完整URL</div>
+                                <div class="info-value">${p.url}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">协议 (Scheme)</div>
+                                <div class="info-value">${p.scheme || 'N/A'}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">主机 (Host)</div>
+                                <div class="info-value">${p.host || 'N/A'}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">端口 (Port)</div>
+                                <div class="info-value">${p.port || 'N/A'}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">路径 (Path)</div>
+                                <div class="info-value">${p.path || '/'}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">查询字符串 (Query)</div>
+                                <div class="info-value">${p.query || 'N/A'}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">锚点 (Fragment)</div>
+                                <div class="info-value">${p.fragment || 'N/A'}</div>
+                            </div>
+                        </div>
+                        ${queryParamsHtml ? `<div class="mt-3"><strong>查询参数：</strong></div><div class="info-grid mt-2">${queryParamsHtml}</div>` : ''}
+                    `;
+                } else {
+                    resultDiv.innerHTML = `<div class="result-header">错误</div><div class="result-content text-danger">${data.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result-header">错误</div><div class="result-content text-danger">请求失败: ${error.message}</div>`;
+            }
+        });
+
+        // 复制结果函数
+        function copyResult(elementId) {
+            const resultDiv = document.getElementById(elementId);
+            const content = resultDiv.querySelector('.result-content') || resultDiv;
+            const text = content.textContent || content.innerText;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                alert('已复制到剪贴板');
+            }).catch(err => {
+                console.error('复制失败:', err);
+            });
+        }
+    </script>
+</body>
+</html>
+

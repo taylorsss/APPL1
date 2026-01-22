@@ -1,0 +1,36 @@
+kgd:darwin_sys:darwin_reschedulel_lot_cannot_moveout
+目录
+Darwin Lot cannot move out
+Error Code
+Error Description
+Solution Workflow
+Darwin Lot cannot move out
+编辑
+Error Code
+lot拉帐以后系统不会自动打包
+编辑
+Error Description
+Lot拉账后，重新进入站点
+程序不能自动打包上传
+由于lot重新测试或者程序不能自动打包上传KGD数据，需要手动重新打包并重新上传KGD DATA到Darwin系统。
+编辑
+Solution Workflow
+使用工号及密码登录
+http://csj-mq-cim01/CimAutomationWebPortal
+http://csj-mp-cpweb01/CIMS/UI/CIM_Automation
+导航至IT>KA Toolbox>KA_X-KGD001
+输入Mes lot number将对应的TSB站点的信息删除
+（1.1 不要主动删除数据。1.2 如果无法转账，请与L2检查原因，如需删除需要与L2确认。2 涉及到数据删除的request，让用户邮件通知，然后再删除）
+删除当前TSB站点之前显示已经完成打包或上传的记录。必须先删除最后处理的站点信息
+在 KGD 备份文件夹
+ftp://10.71.129.111/OriDataBackup/input
+中，查找属于上一个测试步骤的其他 XML/DAT 文件（由Pe查找文件）。
+上传 xml 和 dat 文件到KGDMapUpload
+FTP
+10.71.129.111（由Pe上传文件）
+如有必要，上传其他缺失的XML/DAT到FTP KGDMapUpload
+监控测试数据包装和上传完成
+编辑
+kgd/darwin_sys/darwin_reschedulel_lot_cannot_moveout.txt
+· 最后更改: 2025/01/14 06:50 由
+33619

@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INC管理系统</title>
+    <link href="/static/style.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='all.min.css') }}">
+    <style>
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        th, td {
+            padding: 8px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+        td {
+            white-space: nowrap;
+        }
+        td.description-cell {
+            white-space: normal;
+            word-wrap: break-word;
+            max-width: 300px;
+            min-width: 200px;
+        }
+        th {
+            background-color: #343a40;
+            color: #ffffff;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        .modal-content {
+            max-width: 900px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .text-truncate {
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            cursor: help;
+            position: relative;
+        }
+        .description-cell {
+            max-width: 300px;
+            min-width: 200px;
+            position: relative;
+        }
+        .description-text {
+            max-height: 4.2em;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            word-wrap: break-word;
+            word-break: break-word;
+            white-space: normal;
+            line-height: 1.4em;
+        }
+        .description-cell:hover .description-text {
+            max-height: none;
+            -webkit-line-clamp: unset;
+            overflow: visible;
+        }
+        .filter-panel {
+            background: #f8f9fa;
+            padding: 18px;
+            border-radius: 6px;
+            margin: 20px 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .filter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .filter-title {
+            font-weight: bold;
+            font-size: 16px;
+            color: #495057;
+        }
+        .filter-content {
+            display: block;
+        }
+        .filter-panel.collapsed .filter-content {
+            display: none;
+        }
+        .filter-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .filter-group {
+            background: white;
+            padding: 12px;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+        }
+        .filter-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            color: #495057;
+        }
+        .filter-group select,
+        .filter-group input {
+            width: 100%;
+            padding: 6px 10px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 13px;
+            transition: border-color 0.15s ease-in-out;
+        }
+        .filter-group select:focus,
+        .filter-group input:focus {
+            outline: none;
+            border-color: #80bdff;
+            box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
+        }
+        .month-navigation {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .month-nav-btn {
+            padding: 4px 10px;
+            border: 1px solid #ced4da;
+            background: white;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+        .month-nav-btn:hover {
+            background: #e9ecef;
+            border-color: #adb5bd;
+        }
+        .month-nav-btn:active {
+            background: #dee2e6;
+        }
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin: 20px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .search-box-small {
+            flex: 0 0 300px;
+            max-width: 300px;
+        }
+        .search-box-small input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .active-filters {
+            margin-top: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-top: 12px;
+            border-top: 1px solid #dee2e6;
+        }
+        .filter-tag {
+            background: #007bff;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .filter-tag .remove {
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            line-height: 1;
+        }
+        .filter-tag .remove:hover {
+            opacity: 0.8;
+        }
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: var(--primary-color);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1050;
+        }
+
+        .sidebar {
+            background: white;
+            position: fixed;
+            top: 56px;
+            bottom: 0;
+            left: 0;
+            width: 220px;
+            padding-top: 1rem;
+            overflow-y: auto;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+            z-index: 1040;
+        }
+
+        .main-content {
+            margin-left: 220px;
+            margin-top: 56px;
+            padding: 30px;
+            min-height: calc(100vh - 56px);
+        }
+
+        .sidebar .nav-link {
+            color: #495057;
+            padding: 12px 20px;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar .nav-link:hover {
+            background-color: #f8f9fa;
+            border-left-color: #dee2e6;
+        }
+
+        .sidebar .nav-link.active {
+            background-color: #e9f7fe;
+            border-left-color: var(--secondary-color);
+            color: var(--secondary-color);
+            font-weight: 500;
+        }
+
+        .sidebar .nav-link i {
+            width: 20px;
+            margin-right: 10px;
+            text-align: center;
+        }
+
+        .sidebar .collapse .nav-link {
+            padding: 8px 20px 8px 40px;
+            font-size: 0.9rem;
+        }
+
+        .sidebar .collapse .nav-link i {
+            width: 16px;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 顶部导航栏 -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/dashboard">
+            <i class="fas fa-tachometer-alt me-2"></i> OPs 常用系统门户
+        </a>
+        <div class="navbar-nav ms-auto">
+            <div class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" data-bs-toggle="dropdown">
+                    <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-2" style="width:32px;height:32px;">
+                        <i class="fas fa-user text-dark"></i>
+                    </div>
+                    {{ user.display_name }}
+                    {% if user.role == 'admin' %}
+                        <span class="badge bg-danger ms-2">管理员</span>
+                    {% else %}
+                        <span class="badge bg-secondary ms-2">普通用户</span>
+                    {% endif %}
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="/dashboard"><i class="fas fa-home me-2"></i>返回仪表板</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="/logout"><i class="fas fa-sign-out-alt me-2"></i>退出登录</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- 侧边栏 -->
+{% include '_sidebar_unified.html' %}
+
+<!-- 主内容 -->
+<div class="main-content">
+    <div class="container">
+        <header>
+            <h1>INC管理系统</h1>
+            <p class="subtitle">Incident Management System</p>
+        </header>
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-value" id="totalRecords">0</div>
+                <div class="stat-label">总记录数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="resolvedRecords">0</div>
+                <div class="stat-label">已解决</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="pendingRecords">0</div>
+                <div class="stat-label">处理中</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="avgMTTR">0</div>
+                <div class="stat-label">平均MTTR(分钟)</div>
+            </div>
+        </div>
+
+        <!-- 筛选面板 -->
+        <div class="filter-panel" id="filterPanel" style="display: none;">
+            <div class="filter-header">
+                <div class="filter-title"><i class="fas fa-filter"></i> 筛选条件</div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn-secondary" id="toggleFilterBtn">收起</button>
+                    <button class="btn-secondary" id="clearFiltersBtn">清除筛选</button>
+                </div>
+            </div>
+
+            <div class="filter-content" id="filterContent">
+            <div class="filter-options">
+                <div class="filter-group">
+                    <label for="filterPriority">优先级</label>
+                    <select id="filterPriority">
+                        <option value="">全部</option>
+                        <option value="Low">Low</option>
+                        <option value="Medium">Medium</option>
+                        <option value="High">High</option>
+                        <option value="Critical">Critical</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterMonth">月份</label>
+                    <input type="month" id="filterMonth">
+                    <div class="month-navigation">
+                        <button type="button" class="month-nav-btn" id="prevMonthBtn">← 上一月</button>
+                        <button type="button" class="month-nav-btn" id="todayMonthBtn">本月</button>
+                        <button type="button" class="month-nav-btn" id="nextMonthBtn">下一月 →</button>
+                    </div>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterShift">班次</label>
+                    <select id="filterShift">
+                        <option value="">全部</option>
+                        <option value="Day">Day</option>
+                        <option value="Night">Night</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterIssueOwner">负责人</label>
+                    <select id="filterIssueOwner">
+                        <option value="">全部</option>
+                        <option value="IT">IT</option>
+                        <option value="Business">Business</option>
+                        <option value="TSA">TSA</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterSystemCategory">系统类别</label>
+                    <select id="filterSystemCategory">
+                        <option value="">全部</option>
+                        <option value="RMS">RMS</option>
+                        <option value="SAP">SAP</option>
+                        <option value="MES">MES</option>
+                        <option value="KGD/Wafer Map">KGD/Wafer Map</option>
+                        <option value="DB">DB</option>
+                        <option value="Network/Security">Network/Security</option>
+                        <option value="ASD">ASD</option>
+                        <option value="Storage">Storage</option>
+                        <option value="VMware">VMware</option>
+                        <option value="Darwin">Darwin</option>
+                        <option value="Others(Eqpt,Single App,Alert)">Others(Eqpt,Single App,Alert)</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterStatus">状态</label>
+                    <select id="filterStatus">
+                        <option value="">全部</option>
+                        <option value="Resolved">Resolved (已解决)</option>
+                        <option value="WIP">WIP (处理中)</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterOpenedBy">打开人</label>
+                    <input type="text" id="filterOpenedBy" placeholder="输入打开人">
+                </div>
+            </div>
+            </div>
+
+            <div class="active-filters" id="activeFilters">
+                <!-- 活动筛选标签将在这里动态生成 -->
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-info" id="toggleFilterBtnExternal" style="margin-right: 10px;">
+                <i class="fas fa-filter"></i> 筛选
+            </button>
+            <div class="search-box-small">
+                <input type="text" id="searchInput" placeholder="搜索INC编号、描述、负责人...">
+            </div>
+            <div class="buttons">
+                <button class="btn-primary" id="addIncBtn">添加INC</button>
+                <button class="btn-secondary" id="exportBtn">导出CSV</button>
+                <button class="btn-warning" id="importBtn">导入CSV</button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table id="incTable">
+                <thead>
+                    <tr>
+                        <th>日期</th>
+                        <th>站点</th>
+                        <th>班次</th>
+                        <th>INC编号</th>
+                        <th>优先级</th>
+                        <th>最终</th>
+                        <th>负责人</th>
+                        <th>系统类别</th>
+                        <th>MTTD</th>
+                        <th>MTTR</th>
+                        <th>状态</th>
+                        <th>打开人</th>
+                        <th>描述</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="incTableBody">
+                    <!-- 数据将通过JavaScript动态填充 -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination" id="pagination">
+            <!-- 分页将通过JavaScript动态生成 -->
+        </div>
+    </div>
+
+    <!-- 添加/编辑INC模态框 -->
+    <div class="modal" id="incModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">添加INC记录</h2>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <form id="incForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="date">日期 *</label>
+                        <input type="date" id="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="site">站点</label>
+                        <input type="text" id="site" value="SDSS">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="shift">班次</label>
+                        <select id="shift">
+                            <option value="Day">Day</option>
+                            <option value="Night">Night</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="incNo">INC编号 *</label>
+                        <input type="text" id="incNo" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="priority">优先级</label>
+                        <select id="priority">
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                            <option value="Critical">Critical</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="final">最终</label>
+                        <input type="text" id="final" placeholder="P3, P4, P5等">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="issueOwner">问题负责人</label>
+                        <input type="text" id="issueOwner">
+                    </div>
+                    <div class="form-group">
+                        <label for="systemCategory">系统类别</label>
+                        <input type="text" id="systemCategory" placeholder="如: MES, SAP, Network/Security">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="mttd">MTTD (分钟)</label>
+                        <input type="number" id="mttd" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="mttr">MTTR (分钟)</label>
+                        <input type="number" id="mttr" value="0">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="status">状态 *</label>
+                        <select id="status" required>
+                            <option value="Resolved">Resolved</option>
+                            <option value="Pending">Pending</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Closed">Closed</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="openedBy">打开人</label>
+                        <input type="text" id="openedBy">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="startTime">开始时间</label>
+                        <input type="time" id="startTime">
+                    </div>
+                    <div class="form-group">
+                        <label for="endTime">结束时间</label>
+                        <input type="time" id="endTime">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="imp">影响</label>
+                        <input type="text" id="imp">
+                    </div>
+                    <div class="form-group">
+                        <label for="mad">Mad</label>
+                        <input type="text" id="mad" placeholder="如: 10x, 7x">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">描述(背景)</label>
+                    <textarea id="description"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="rootCause">根本原因</label>
+                    <textarea id="rootCause"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="containmentAction">遏制行动</label>
+                    <textarea id="containmentAction"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="improvement">改进措施</label>
+                    <textarea id="improvement"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="rema">备注</label>
+                    <textarea id="rema"></textarea>
+                </div>
+
+                <div class="footer-buttons">
+                    <button type="button" class="btn-secondary" id="cancelBtn">取消</button>
+                    <button type="submit" class="btn-primary" id="saveBtn">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 导入CSV模态框 -->
+    <div class="modal" id="importModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">导入CSV文件</h2>
+                <button class="close-btn" id="closeImportModal">&times;</button>
+            </div>
+            <form id="importForm">
+                <div class="form-group">
+                    <label for="csvFile">选择CSV文件</label>
+                    <input type="file" id="csvFile" accept=".csv" required>
+                </div>
+                <div class="footer-buttons">
+                    <button type="button" class="btn-secondary" id="cancelImportBtn">取消</button>
+                    <button type="submit" class="btn-primary" id="importSubmitBtn">导入</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='bootstrap.bundle.min.js') }}"></script>
+    <script>
+        const API_BASE = '/api/inc';
+        let incData = [];
+        let currentEditNumber = null;
+        let currentPage = 1;
+        const itemsPerPage = 20;
+        let filteredData = [];
+
+        // DOM元素
+        const incTableBody = document.getElementById('incTableBody');
+        const incModal = document.getElementById('incModal');
+        const incForm = document.getElementById('incForm');
+        const modalTitle = document.getElementById('modalTitle');
+        const addIncBtn = document.getElementById('addIncBtn');
+        const closeModal = document.getElementById('closeModal');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const searchInput = document.getElementById('searchInput');
+        const exportBtn = document.getElementById('exportBtn');
+        const importBtn = document.getElementById('importBtn');
+        const importModal = document.getElementById('importModal');
+        const importForm = document.getElementById('importForm');
+        const closeImportModal = document.getElementById('closeImportModal');
+        const cancelImportBtn = document.getElementById('cancelImportBtn');
+        const csvFileInput = document.getElementById('csvFile');
+        const filterPanel = document.getElementById('filterPanel');
+        const toggleFilterBtn = document.getElementById('toggleFilterBtn');
+        const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+        const activeFiltersContainer = document.getElementById('activeFilters');
+
+        // 筛选器元素
+        const filterPriority = document.getElementById('filterPriority');
+        const filterMonth = document.getElementById('filterMonth');
+        const prevMonthBtn = document.getElementById('prevMonthBtn');
+        const nextMonthBtn = document.getElementById('nextMonthBtn');
+        const todayMonthBtn = document.getElementById('todayMonthBtn');
+        const filterShift = document.getElementById('filterShift');
+        const filterIssueOwner = document.getElementById('filterIssueOwner');
+        const filterSystemCategory = document.getElementById('filterSystemCategory');
+        const filterStatus = document.getElementById('filterStatus');
+        const filterOpenedBy = document.getElementById('filterOpenedBy');
+
+        // 筛选条件
+        let activeFilters = {
+            priority: '',
+            month: '',
+            shift: '',
+            issueOwner: '',
+            systemCategory: '',
+            status: '',
+            openedBy: ''
+        };
+
+        // 加载数据
+        async function loadData() {
+            try {
+                const response = await fetch(API_BASE);
+                if (response.ok) {
+                    incData = await response.json();
+                    filteredData = [...incData];
+                    renderTable();
+                    updateStats();
+                } else {
+                    alert('加载数据失败');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('加载数据失败: ' + error.message);
+            }
+        }
+
+        // 更新统计信息
+        function updateStats() {
+            document.getElementById('totalRecords').textContent = incData.length;
+            // 处理大小写不一致：Resolved, resolved, WIP等
+            const resolved = incData.filter(r => {
+                const status = (r.Status || '').toLowerCase();
+                return status === 'resolved';
+            }).length;
+            document.getElementById('resolvedRecords').textContent = resolved;
+            // 处理中 = 总数 - 已解决（包括WIP和其他状态）
+            const pending = incData.length - resolved;
+            document.getElementById('pendingRecords').textContent = pending;
+            
+            const mttrValues = incData.filter(r => r.MTTR && !isNaN(parseInt(r.MTTR))).map(r => parseInt(r.MTTR));
+            const avgMTTR = mttrValues.length > 0 
+                ? Math.round(mttrValues.reduce((a, b) => a + b, 0) / mttrValues.length)
+                : 0;
+            document.getElementById('avgMTTR').textContent = avgMTTR;
+        }
+
+        // 渲染表格
+        function renderTable() {
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const pageData = filteredData.slice(start, end);
+
+            incTableBody.innerHTML = pageData.map(record => `
+                <tr>
+                    <td>${record.Date || ''}</td>
+                    <td>${record.Site || ''}</td>
+                    <td>${record.Shift || ''}</td>
+                    <td>${record['INC. No.'] || ''}</td>
+                    <td>${record.Priority || ''}</td>
+                    <td>${record.Final || ''}</td>
+                    <td>${record['Issue Owner'] || ''}</td>
+                    <td>${record['System Category'] || ''}</td>
+                    <td>${record.MTTD || '0'}</td>
+                    <td>${record.MTTR || '0'}</td>
+                    <td>${record.Status || ''}</td>
+                    <td>${record['Opened By'] || ''}</td>
+                    <td class="description-cell">
+                        <div class="description-text" title="${(record['Description (Background)'] || '').replace(/"/g, '&quot;').replace(/'/g, '&#39;')}">
+                            ${(record['Description (Background)'] || '').replace(/</g, '&lt;').replace(/>/g, '&gt;')}
+                        </div>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="editRecord('${record['INC. No.']}')">编辑</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteRecord('${record['INC. No.']}')">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            renderPagination();
+        }
+
+        // 渲染分页
+        function renderPagination() {
+            const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+            const pagination = document.getElementById('pagination');
+            if (totalPages <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+
+            let html = '<div class="pagination-controls">';
+            html += `<button class="btn btn-sm" onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>上一页</button>`;
+            html += `<span>第 ${currentPage} 页，共 ${totalPages} 页</span>`;
+            html += `<button class="btn btn-sm" onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>下一页</button>`;
+            html += '</div>';
+            pagination.innerHTML = html;
+        }
+
+        function changePage(page) {
+            const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+            if (page >= 1 && page <= totalPages) {
+                currentPage = page;
+                renderTable();
+            }
+        }
+
+        // 编辑记录
+        function editRecord(incNumber) {
+            const record = incData.find(r => r['INC. No.'] === incNumber);
+            if (!record) return;
+
+            currentEditNumber = incNumber;
+            modalTitle.textContent = '编辑INC记录';
+            document.getElementById('date').value = record.Date || '';
+            document.getElementById('site').value = record.Site || '';
+            document.getElementById('shift').value = record.Shift || '';
+            document.getElementById('incNo').value = record['INC. No.'] || '';
+            document.getElementById('incNo').disabled = true;
+            document.getElementById('priority').value = record.Priority || 'Low';
+            document.getElementById('final').value = record.Final || '';
+            document.getElementById('issueOwner').value = record['Issue Owner'] || '';
+            document.getElementById('systemCategory').value = record['System Category'] || '';
+            document.getElementById('mttd').value = record.MTTD || '0';
+            document.getElementById('mttr').value = record.MTTR || '0';
+            document.getElementById('status').value = record.Status || 'Resolved';
+            document.getElementById('openedBy').value = record['Opened By'] || '';
+            document.getElementById('startTime').value = record['Start Time'] || '';
+            document.getElementById('endTime').value = record['End Time'] || '';
+            document.getElementById('imp').value = record.Imp || '';
+            document.getElementById('mad').value = record.Mad || '';
+            document.getElementById('description').value = record['Description (Background)'] || '';
+            document.getElementById('rootCause').value = record['Root Cause'] || '';
+            document.getElementById('containmentAction').value = record['Containment Action'] || '';
+            document.getElementById('improvement').value = record['Promote/Prevent/Improvement'] || '';
+            document.getElementById('rema').value = record.Rema || '';
+
+            incModal.style.display = 'block';
+        }
+
+        // 删除记录
+        async function deleteRecord(incNumber) {
+            if (!confirm('确定要删除这条INC记录吗？')) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/${encodeURIComponent(incNumber)}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    alert('删除成功');
+                    loadData();
+                } else {
+                    const data = await response.json();
+                    alert('删除失败: ' + (data.error || '未知错误'));
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('删除失败: ' + error.message);
+            }
+        }
+
+        // 应用筛选
+        function applyFilters() {
+            const searchKeyword = searchInput.value.toLowerCase();
+            filteredData = incData.filter(record => {
+                // 文本搜索（不区分大小写）
+                if (searchKeyword) {
+                    const matchesSearch = Object.values(record).some(value => 
+                        String(value).toLowerCase().includes(searchKeyword)
+                    );
+                    if (!matchesSearch) return false;
+                }
+
+                // 优先级筛选（不区分大小写）
+                if (activeFilters.priority) {
+                    const recordPriority = (record.Priority || '').toLowerCase();
+                    if (recordPriority !== activeFilters.priority.toLowerCase()) {
+                        return false;
+                    }
+                }
+
+                // 月份筛选
+                if (activeFilters.month) {
+                    const recordDate = record.Date || '';
+                    // 处理日期格式：M/D/YYYY 或 YYYY-MM-DD
+                    const dateStr = String(recordDate);
+                    const monthStr = activeFilters.month; // YYYY-MM格式
+                    if (dateStr.includes('/')) {
+                        // M/D/YYYY格式，转换为YYYY-MM格式进行比较
+                        const parts = dateStr.split('/');
+                        if (parts.length === 3) {
+                            const year = parts[2];
+                            const month = parts[0].padStart(2, '0');
+                            const recordMonth = `${year}-${month}`;
+                            if (recordMonth !== monthStr) {
+                                return false;
+                            }
+                        }
+                    } else if (!dateStr.startsWith(monthStr)) {
+                        return false;
+                    }
+                }
+
+                // 班次筛选（不区分大小写）
+                if (activeFilters.shift) {
+                    const recordShift = (record.Shift || '').toLowerCase();
+                    if (recordShift !== activeFilters.shift.toLowerCase()) {
+                        return false;
+                    }
+                }
+
+                // 负责人筛选（精确匹配，不区分大小写）
+                if (activeFilters.issueOwner) {
+                    const owner = (record['Issue Owner'] || '').toLowerCase();
+                    if (owner !== activeFilters.issueOwner.toLowerCase()) {
+                        return false;
+                    }
+                }
+
+                // 系统类别筛选（精确匹配，不区分大小写）
+                if (activeFilters.systemCategory) {
+                    const category = (record['System Category'] || '').toLowerCase();
+                    if (category !== activeFilters.systemCategory.toLowerCase()) {
+                        return false;
+                    }
+                }
+
+                // 状态筛选（不区分大小写，处理Resolved/resolved/WIP）
+                if (activeFilters.status) {
+                    const recordStatus = (record.Status || '').toLowerCase();
+                    const filterStatus = activeFilters.status.toLowerCase();
+                    if (filterStatus === 'resolved') {
+                        // 匹配Resolved或resolved
+                        if (recordStatus !== 'resolved') {
+                            return false;
+                        }
+                    } else if (recordStatus !== filterStatus) {
+                        return false;
+                    }
+                }
+
+                // 打开人筛选（模糊搜索，不区分大小写）
+                if (activeFilters.openedBy) {
+                    const openedBy = (record['Opened By'] || '').toLowerCase();
+                    if (!openedBy.includes(activeFilters.openedBy.toLowerCase())) {
+                        return false;
+                    }
+                }
+
+                return true;
+            });
+            currentPage = 1;
+            renderTable();
+            updateActiveFiltersDisplay();
+        }
+
+        // 更新活动筛选标签显示
+        function updateActiveFiltersDisplay() {
+            const filters = [];
+            if (activeFilters.priority) {
+                filters.push({ key: 'priority', label: `优先级: ${activeFilters.priority}` });
+            }
+            if (activeFilters.month) {
+                filters.push({ key: 'month', label: `月份: ${activeFilters.month}` });
+            }
+            if (activeFilters.shift) {
+                filters.push({ key: 'shift', label: `班次: ${activeFilters.shift}` });
+            }
+            if (activeFilters.issueOwner) {
+                filters.push({ key: 'issueOwner', label: `负责人: ${activeFilters.issueOwner}` });
+            }
+            if (activeFilters.systemCategory) {
+                filters.push({ key: 'systemCategory', label: `系统类别: ${activeFilters.systemCategory}` });
+            }
+            if (activeFilters.status) {
+                filters.push({ key: 'status', label: `状态: ${activeFilters.status}` });
+            }
+            if (activeFilters.openedBy) {
+                filters.push({ key: 'openedBy', label: `打开人: ${activeFilters.openedBy}` });
+            }
+
+            if (filters.length === 0) {
+                activeFiltersContainer.innerHTML = '';
+                return;
+            }
+
+            activeFiltersContainer.innerHTML = filters.map(f => `
+                <span class="filter-tag">
+                    ${f.label}
+                    <span class="remove" onclick="removeFilter('${f.key}')">&times;</span>
+                </span>
+            `).join('');
+        }
+
+        // 移除筛选
+        function removeFilter(key) {
+            activeFilters[key] = '';
+            filterPriority.value = '';
+            filterMonth.value = '';
+            filterShift.value = '';
+            filterIssueOwner.value = '';
+            filterSystemCategory.value = '';
+            filterStatus.value = '';
+            filterOpenedBy.value = '';
+            applyFilters();
+        }
+
+        // 清除所有筛选
+        function clearAllFilters() {
+            activeFilters = {
+                priority: '',
+                month: '',
+                shift: '',
+                issueOwner: '',
+                systemCategory: '',
+                status: '',
+                openedBy: ''
+            };
+            filterPriority.value = '';
+            filterMonth.value = '';
+            filterShift.value = '';
+            filterIssueOwner.value = '';
+            filterSystemCategory.value = '';
+            filterStatus.value = '';
+            filterOpenedBy.value = '';
+            searchInput.value = '';
+            applyFilters();
+        }
+
+        // 切换筛选面板（收起/展开）
+        const toggleFilterBtnExternal = document.getElementById('toggleFilterBtnExternal');
+        
+        function toggleFilterPanel() {
+            if (filterPanel.style.display === 'none' || filterPanel.style.display === '') {
+                filterPanel.style.display = 'block';
+                if (toggleFilterBtn) toggleFilterBtn.textContent = '收起';
+            } else {
+                filterPanel.style.display = 'none';
+                if (toggleFilterBtn) toggleFilterBtn.textContent = '展开';
+            }
+        }
+
+        // 外部按钮切换
+        if (toggleFilterBtnExternal) {
+            toggleFilterBtnExternal.addEventListener('click', toggleFilterPanel);
+        }
+        
+        // 内部按钮切换
+        if (toggleFilterBtn) {
+            toggleFilterBtn.addEventListener('click', toggleFilterPanel);
+        }
+
+        // 自动应用筛选（下拉框改变时）
+        filterPriority.addEventListener('change', function() {
+            activeFilters.priority = this.value;
+            applyFilters();
+        });
+        filterMonth.addEventListener('change', function() {
+            activeFilters.month = this.value;
+            applyFilters();
+        });
+
+        // 月份导航功能
+        function changeMonth(offset) {
+            const currentMonth = filterMonth.value;
+            if (!currentMonth) {
+                // 如果没有选择月份，使用当前月份
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = String(now.getMonth() + 1).padStart(2, '0');
+                filterMonth.value = `${year}-${month}`;
+                activeFilters.month = filterMonth.value;
+                applyFilters();
+                return;
+            }
+            
+            const date = new Date(currentMonth + '-01');
+            date.setMonth(date.getMonth() + offset);
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            filterMonth.value = `${year}-${month}`;
+            activeFilters.month = filterMonth.value;
+            applyFilters();
+        }
+
+        // 跳转到当前月份
+        function goToTodayMonth() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            filterMonth.value = `${year}-${month}`;
+            activeFilters.month = filterMonth.value;
+            applyFilters();
+        }
+
+        prevMonthBtn.addEventListener('click', function() {
+            changeMonth(-1);
+        });
+
+        nextMonthBtn.addEventListener('click', function() {
+            changeMonth(1);
+        });
+
+        todayMonthBtn.addEventListener('click', function() {
+            goToTodayMonth();
+        });
+
+        filterShift.addEventListener('change', function() {
+            activeFilters.shift = this.value;
+            applyFilters();
+        });
+        filterIssueOwner.addEventListener('change', function() {
+            activeFilters.issueOwner = this.value;
+            applyFilters();
+        });
+        filterSystemCategory.addEventListener('change', function() {
+            activeFilters.systemCategory = this.value;
+            applyFilters();
+        });
+        filterStatus.addEventListener('change', function() {
+            activeFilters.status = this.value;
+            applyFilters();
+        });
+
+        // 清除筛选按钮
+        clearFiltersBtn.addEventListener('click', function() {
+            clearAllFilters();
+        });
+
+        // 打开人输入框实时筛选（文本输入）
+        filterOpenedBy.addEventListener('input', function() {
+            activeFilters.openedBy = this.value;
+            applyFilters();
+        });
+
+        // 搜索
+        searchInput.addEventListener('input', function() {
+            applyFilters();
+        });
+
+        // 打开添加模态框
+        addIncBtn.addEventListener('click', function() {
+            currentEditNumber = null;
+            modalTitle.textContent = '添加INC记录';
+            incForm.reset();
+            document.getElementById('incNo').disabled = false;
+            document.getElementById('site').value = 'SDSS';
+            incModal.style.display = 'block';
+        });
+
+        // 关闭模态框
+        closeModal.addEventListener('click', function() {
+            incModal.style.display = 'none';
+        });
+        cancelBtn.addEventListener('click', function() {
+            incModal.style.display = 'none';
+        });
+
+        // 保存表单
+        incForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const formData = {
+                'Date': document.getElementById('date').value,
+                'Site': document.getElementById('site').value,
+                'Shift': document.getElementById('shift').value,
+                'INC. No.': document.getElementById('incNo').value,
+                'Priority': document.getElementById('priority').value,
+                'Final': document.getElementById('final').value,
+                'Issue Owner': document.getElementById('issueOwner').value,
+                'System Category': document.getElementById('systemCategory').value,
+                'MTTD': document.getElementById('mttd').value,
+                'MTTR': document.getElementById('mttr').value,
+                'Status': document.getElementById('status').value,
+                'Opened By': document.getElementById('openedBy').value,
+                'Start Time': document.getElementById('startTime').value,
+                'End Time': document.getElementById('endTime').value,
+                'Imp': document.getElementById('imp').value,
+                'Mad': document.getElementById('mad').value,
+                'Description (Background)': document.getElementById('description').value,
+                'Root Cause': document.getElementById('rootCause').value,
+                'Containment Action': document.getElementById('containmentAction').value,
+                'Promote/Prevent/Improvement': document.getElementById('improvement').value,
+                'Rema': document.getElementById('rema').value
+            };
+
+            try {
+                const url = currentEditNumber 
+                    ? `${API_BASE}/${encodeURIComponent(currentEditNumber)}`
+                    : API_BASE;
+                const method = currentEditNumber ? 'PUT' : 'POST';
+
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (response.ok) {
+                    alert('保存成功');
+                    incModal.style.display = 'none';
+                    loadData();
+                } else {
+                    const data = await response.json();
+                    alert('保存失败: ' + (data.error || '未知错误'));
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('保存失败: ' + error.message);
+            }
+        });
+
+        // 导出CSV
+        exportBtn.addEventListener('click', function() {
+            window.location.href = `${API_BASE}/export`;
+        });
+
+        // 导入CSV
+        importBtn.addEventListener('click', function() {
+            importModal.style.display = 'block';
+        });
+
+        closeImportModal.addEventListener('click', function() {
+            importModal.style.display = 'none';
+        });
+        cancelImportBtn.addEventListener('click', function() {
+            importModal.style.display = 'none';
+        });
+
+        importForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const file = csvFileInput.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch(`${API_BASE}/import`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    alert(`导入成功！新增 ${data.imported} 条记录`);
+                    importModal.style.display = 'none';
+                    loadData();
+                } else {
+                    const data = await response.json();
+                    alert('导入失败: ' + (data.error || '未知错误'));
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('导入失败: ' + error.message);
+            }
+        });
+
+        // 点击模态框外部关闭
+        window.addEventListener('click', function(e) {
+            if (e.target === incModal) {
+                incModal.style.display = 'none';
+            }
+            if (e.target === importModal) {
+                importModal.style.display = 'none';
+            }
+        });
+
+        // 全局函数（供HTML调用）
+        window.removeFilter = removeFilter;
+
+        // 初始化
+        loadData();
+    </script>
+    </div>
+</div>
+<script src="/static/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+

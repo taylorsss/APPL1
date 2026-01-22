@@ -1,0 +1,25 @@
+case_without_app_solutions:mfg_records:burn_in_merge_lot_cannot_load
+目录
+merge lot在PAD上收货后无法分配机台，机器无法正常上料
+Issue Detail Description
+解决流程
+该问题的onwer
+merge lot在PAD上收货后无法分配机台，机器无法正常上料
+编辑
+Issue Detail Description
+用户在5009站点上料收货，发现分配merge lot到机器上时，分配失败，报警如下
+PC035:RMS start machine with lot[MT10169145] recipe [ESSD 12X18X1.1] kit [BCK109] and result is [Failed]
+编辑
+解决流程
+背景：用户在5009站点上料收货，发现分配merge lot到机器上时，分配失败
+原因：Shai Zhang 发现merge lot中sub lot的ETECN设定异常，merge lot中的子lot中缺失了ETECN配置。例：merge lot MT10169222，RMS可以获取到sub lot M2418M3D7C.46 ETECN的recipe，而另一个sub lot M2418M3849.28 没有ETECN，RMS获取不到ETECN的Recipe，两个子lot的recipe不一致，导致分配机台失败。
+处理：与PE和用户确认，用户现在不把lot合并成merge lot，只单独处理普通lot， PE（ Guozhi Shi ）与ETECN供应商做进一步检查merge lot的报错。
+更新：5.14号已经上机了一个merge lot，目前正常，继续观察后续。
+编辑
+该问题的onwer
+IT：Shai Zhang
+PE: Guozhi Shi
+编辑
+case_without_app_solutions/mfg_records/burn_in_merge_lot_cannot_load.txt
+· 最后更改: 2024/05/14 09:30 由
+33619

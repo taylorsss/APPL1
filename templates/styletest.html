@@ -1,0 +1,92 @@
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DB Session Monitor</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap.min.css') }}">
+
+    <!-- Font Awesome CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='all.min.css') }}">
+
+    <!-- 自定义 CSS -->
+    <style>
+        body {
+            background-color: #f8f9fa;
+            padding-top: 20px;
+        }
+        .container { max-width: 95%; }
+        .header {
+            background-color: #343a40;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .table-container {
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .action-buttons { margin-bottom: 15px; }
+        .status-completed { background-color: #d4edda; }
+        .status-wip { background-color: #fff3cd; }
+        .filter-section {
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .pagination-container { margin-top: 20px; }
+        .table th {
+            position: sticky;
+            top: 0;
+            background-color: #343a40;
+            color: white;
+        }
+        .table-responsive { max-height: 70vh; overflow-y: auto; }
+        .upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+            background-color: #f8f9fa;
+        }
+        .upload-area:hover, .upload-area.dragover {
+            border-color: #007bff;
+            background-color: #e3f2fd;
+        }
+        .upload-icon { font-size: 48px; color: #6c757d; margin-bottom: 15px; }
+        .alert { margin-bottom: 20px; }
+        .export-dropdown { display: inline-block; }
+    </style>
+
+    <!-- Font Awesome 字体路径修正 -->
+    <style>
+        @font-face {
+            font-family: "Font Awesome 5 Free";
+            src: url("{{ url_for('static', filename='webfonts/fa-solid-900.woff2') }}") format("woff2"),
+                 url("{{ url_for('static', filename='webfonts/fa-solid-900.ttf') }}") format("truetype");
+            font-weight: 900;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: "Font Awesome 5 Free";
+            src: url("{{ url_for('static', filename='webfonts/fa-regular-400.woff2') }}") format("woff2"),
+                 url("{{ url_for('static', filename='webfonts/fa-regular-400.ttf') }}") format("truetype");
+            font-weight: 400;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: "Font Awesome 5 Brands";
+            src: url("{{ url_for('static', filename='webfonts/fa-brands-400.woff2') }}") format("woff2"),
+                 url("{{ url_for('static', filename='webfonts/fa-brands-400.ttf') }}") format("truetype");
+            font-weight: 400;
+            font-style: normal;
+        }
+    </style>
+</head>

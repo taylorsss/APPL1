@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试用户管理 - 公司系统</title>
+     <link href="/static/bootstrap.min.css" rel="stylesheet" >
+    <link rel="stylesheet" href="/static/all.min.css">
+    <style>
+        .test-user-card {
+            border-left: 4px solid #28a745;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/dashboard">
+                <i class="fas fa-tachometer-alt me-2"></i>
+                公司系统
+            </a>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-md-8 mx-auto">
+                <div class="card">
+                    <div class="card-header">
+                        <h4><i class="fas fa-vial me-2"></i>测试用户管理</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            这里创建的测试用户仅用于系统功能测试，不需要真实的AD账户。
+                        </div>
+
+                        <!-- 创建测试用户表单 -->
+                        <div class="card test-user-card mb-4">
+                            <div class="card-body">
+                                <h5 class="card-title">创建测试用户</h5>
+                                <form id="createTestUserForm">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label for="testUsername" class="form-label">用户名</label>
+                                            <input type="text" class="form-control" id="testUsername"
+                                                   value="testuser" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="testUserRole" class="form-label">角色</label>
+                                            <select class="form-select" id="testUserRole">
+                                                <option value="user">普通用户</option>
+                                                <option value="admin">管理员</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="mt-3">
+                                        <button type="submit" class="btn btn-success">
+                                            <i class="fas fa-plus me-2"></i>创建测试用户
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- 预配置的测试账户 -->
+                        <h5 class="mb-3">预配置测试账户</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h6 class="card-title">普通测试用户</h6>
+                                        <p class="card-text">
+                                            <strong>用户名:</strong> test_user<br>
+                                            <strong>密码:</strong> 任意密码（AD认证已禁用）<br>
+                                            <strong>角色:</strong> 普通用户
+                                        </p>
+                                        <button class="btn btn-outline-primary btn-sm" onclick="useTestAccount('test_user', 'user')">
+                                            使用此账户
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h6 class="card-title">管理员测试用户</h6>
+                                        <p class="card-text">
+                                            <strong>用户名:</strong> test_admin<br>
+                                            <strong>密码:</strong> 任意密码（AD认证已禁用）<br>
+                                            <strong>角色:</strong> 管理员
+                                        </p>
+                                        <button class="btn btn-outline-danger btn-sm" onclick="useTestAccount('test_admin', 'admin')">
+                                            使用此账户
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 当前测试用户列表 -->
+                        <div class="mt-4">
+                            <h5>当前测试用户</h5>
+                            <div id="testUsersList" class="mt-3">
+                                <!-- 动态加载测试用户列表 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-3">
+                    <a href="/dashboard" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>返回仪表板
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/bootstrap.bundle.min.js"></script>
+    <script>
+        // 创建测试用户
+        document.getElementById('createTestUserForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('testUsername').value;
+            const role = document.getElementById('testUserRole').value;
+
+            try {
+                const response = await fetch('/admin/create-test-user', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        role: role
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert('测试用户创建成功！');
+                    loadTestUsers();
+                } else {
+                    alert('创建失败: ' + result.error);
+                }
+            } catch (error) {
+                console.error('创建测试用户错误:', error);
+                alert('网络错误，请稍后重试');
+            }
+        });
+
+        // 使用测试账户
+        function useTestAccount(username, role) {
+            // 这里可以填充登录表单或直接跳转
+            alert(`可以使用用户名: ${username}\n角色: ${role}\n密码: 任意值`);
+            // 在实际实现中，您可以在这里填充登录表单或创建特殊的登录流程
+        }
+
+        // 加载测试用户列表
+        async function loadTestUsers() {
+            try {
+                const response = await fetch('/api/users');
+                const users = await response.json();
+
+                const testUsers = Object.keys(users).filter(username =>
+                    username.startsWith('test_')
+                );
+
+                const usersList = document.getElementById('testUsersList');
+                usersList.innerHTML = '';
+
+                if (testUsers.length === 0) {
+                    usersList.innerHTML = '<p class="text-muted">暂无测试用户</p>';
+                    return;
+                }
+
+                testUsers.forEach(username => {
+                    const user = users[username];
+                    const userCard = document.createElement('div');
+                    userCard.className = 'card mb-2';
+                    userCard.innerHTML = `
+                        <div class="card-body py-2">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>${username}</strong>
+                                    <span class="badge ${user.role === 'admin' ? 'bg-danger' : 'bg-primary'} ms-2">
+                                        ${user.role === 'admin' ? '管理员' : '普通用户'}
+                                    </span>
+                                </div>
+                                <button class="btn btn-sm btn-outline-secondary" onclick="useTestAccount('${username}', '${user.role}')">
+                                    使用
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    usersList.appendChild(userCard);
+                });
+            } catch (error) {
+                console.error('加载测试用户错误:', error);
+            }
+        }
+
+        // 页面加载时获取测试用户列表
+        document.addEventListener('DOMContentLoaded', loadTestUsers);
+    </script>
+</body>
+</html>

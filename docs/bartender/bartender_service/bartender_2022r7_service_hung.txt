@@ -1,0 +1,27 @@
+bartender:bartender_service:bartender_2022r7_service_hung
+目录
+Bartender 2022R7 service Hung
+Error Code
+Error Description
+如何快速恢复Bartender 2022R7 service
+Bartender 2022R7 service Hung
+编辑
+Error Code
+编辑
+Error Description
+用户反馈打印机标签慢，或者不出标签，经过检查需要重启bartender service
+Bartender 2022R7有6个相关的service，如果有异常，会导致所有bartender task无法打印机标签
+编辑
+如何快速恢复Bartender 2022R7 service
+登录故障服务器
+CMD > Services
+找到相关的bartender system service，鼠标右键选择stop
+等待bartender system service关闭成功后，鼠标右键点击start
+按照顺序将如下services打开，BarTender Print Scheduler，BarTender Integration Service
+如果无法正常重启services，可以restart服务器
+服务器重启完成后检查相关服务器是否正常启动
+如果还是无法恢复，请联系Meng Liu
+编辑
+bartender/bartender_service/bartender_2022r7_service_hung.txt
+· 最后更改: 2024/01/12 03:29 由
+15084

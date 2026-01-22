@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DB Session Monitor</title>
+    <link href="/static/bootstrap.min.css" rel="stylesheet" >
+    <link rel="stylesheet" href="/static/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .navbar {
+            background: var(--primary-color);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1050;
+        }
+
+        .sidebar {
+            background: white;
+            position: fixed;
+            top: 56px;
+            bottom: 0;
+            left: 0;
+            width: 220px;
+            padding-top: 1rem;
+            overflow-y: auto;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+            z-index: 1040;
+        }
+
+        .main-content {
+            margin-left: 220px;
+            margin-top: 56px;
+            padding: 30px;
+            min-height: calc(100vh - 56px);
+        }
+
+        .sidebar .nav-link {
+            color: #495057;
+            padding: 12px 20px;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar .nav-link:hover {
+            background-color: #f8f9fa;
+            border-left-color: #dee2e6;
+        }
+
+        .sidebar .nav-link.active {
+            background-color: #e9f7fe;
+            border-left-color: var(--secondary-color);
+            color: var(--secondary-color);
+            font-weight: 500;
+        }
+
+        .sidebar .nav-link i {
+            width: 20px;
+            margin-right: 10px;
+            text-align: center;
+        }
+
+        .sidebar .collapse .nav-link {
+            padding: 8px 20px 8px 40px;
+            font-size: 0.9rem;
+        }
+
+        .sidebar .collapse .nav-link i {
+            width: 16px;
+            margin-right: 8px;
+        }
+
+        /* 修复折叠菜单闪烁问题 */
+        .sidebar .collapse {
+            transition: height 0.35s ease;
+            min-height: 0;
+        }
+
+        .sidebar .collapse .nav {
+            min-height: 0;
+        }
+
+        /* 确保管理员菜单在底部 */
+        .sidebar .nav {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .sidebar .nav-item.mt-auto {
+            margin-top: auto;
+        }
+
+        .container {
+            max-width: 95%;
+        }
+        .header {
+            background-color: #343a40;
+            color: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .table-container {
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .action-buttons {
+            margin-bottom: 15px;
+        }
+        .status-completed {
+            background-color: #d4edda;
+        }
+        .status-wip {
+            background-color: #fff3cd;
+        }
+        .filter-section {
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .pagination-container {
+            margin-top: 20px;
+        }
+        .table th {
+            position: sticky;
+            top: 0;
+            background-color: #343a40;
+            color: white;
+        }
+        .table-responsive {
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+        .upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+            background-color: #f8f9fa;
+        }
+        .upload-area:hover, .upload-area.dragover {
+            border-color: #007bff;
+            background-color: #e3f2fd;
+        }
+        .upload-icon {
+            font-size: 48px;
+            color: #6c757d;
+            margin-bottom: 15px;
+        }
+        .alert {
+            margin-bottom: 20px;
+        }
+        .export-dropdown {
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 顶部导航栏 -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/dashboard">
+            <i class="fas fa-database me-2"></i> DB Session Monitor
+        </a>
+        <div class="navbar-nav ms-auto">
+            <div class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" data-bs-toggle="dropdown">
+                    <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-2" style="width:32px;height:32px;">
+                        <i class="fas fa-user text-dark"></i>
+                    </div>
+                    {{ user.display_name }}
+                    {% if user.role == 'admin' %}
+                        <span class="badge bg-danger ms-2">管理员</span>
+                    {% else %}
+                        <span class="badge bg-secondary ms-2">普通用户</span>
+                    {% endif %}
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="/dashboard"><i class="fas fa-home me-2"></i>返回仪表板</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="/logout"><i class="fas fa-sign-out-alt me-2"></i>退出登录</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- 侧边栏 -->
+{% include '_sidebar_unified.html' %}
+
+<!-- 主内容 -->
+<div class="main-content">
+    <div class="container">
+        <div class="header text-center">
+            <h1><i class="fas fa-database me-2"></i>DB Session Monitor</h1>
+            <p class="mb-0">Database session monitoring and management system</p>
+        </div>
+
+
+        <div class="filter-section">
+            <div class="row">
+                <div class="col-md-3">
+                    <input type="text" id="searchInput" class="form-control" placeholder="Search...">
+                </div>
+                <div class="col-md-2">
+                    <select id="statusFilter" class="form-select">
+                        <option value="">All Status</option>
+                        <option value="Completed">Completed</option>
+                        <option value="WIP">WIP</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select id="dbFilter" class="form-select">
+                        <option value="">All DB</option>
+                        <option value="eapprd">eapprd</option>
+                        <option value="eic">eic</option>
+                        <option value="sut">sut</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select id="deptFilter" class="form-select">
+                        <option value="">All Dept.</option>
+                        <option value="IT">IT</option>
+                        <option value="Test Engineering">Test Engineering</option>
+                        <option value="Sandisk user at SDSS">Sandisk user at SDSS</option>
+                        <option value="EE">EE</option>
+                        <option value="Tim Yi Team">Tim Yi Team</option>
+                        <option value="RF team">RF team</option>
+                        <option value="TBD">TBD</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button id="resetFilters" class="btn btn-secondary w-100">Reset Filters</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button id="addSessionBtn" class="btn btn-primary"><i class="fas fa-plus me-1"></i> Add New Session</button>
+
+            <!-- Export Dropdown -->
+            <div class="export-dropdown">
+                <button class="btn btn-success dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-file-export me-1"></i> Export Data
+                </button>
+                <ul class="dropdown-menu" aria-labelledby="exportDropdown">
+                    <li><a class="dropdown-item" href="#" id="exportJsonBtn"><i class="fas fa-file-code me-2"></i>Export as JSON</a></li>
+                    <li><a class="dropdown-item" href="#" id="exportCsvBtn"><i class="fas fa-file-csv me-2"></i>Export as CSV</a></li>
+                </ul>
+            </div>
+
+            <button id="clearDataBtn" class="btn btn-warning"><i class="fas fa-trash me-1"></i> Clear All Data</button>
+        </div>
+
+        <div class="table-container">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>Num</th>
+                            <th>Last Login Time</th>
+                            <th>DB</th>
+                            <th>Machine</th>
+                            <th>Username</th>
+                            <th>Program</th>
+                            <th>Owner</th>
+                            <th>Owner ID</th>
+                            <th>Dept.</th>
+                            <th>Status</th>
+                            <th>Completion Date</th>
+                            <th>Comment</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sessionTableBody">
+                        <!-- Data will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination-container d-flex justify-content-between align-items-center">
+                <div id="paginationInfo"></div>
+                <nav>
+                    <ul class="pagination" id="pagination">
+                        <!-- Pagination will be generated here -->
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Session Modal -->
+    <div class="modal fade" id="sessionModal" tabindex="-1" aria-labelledby="sessionModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="sessionModalLabel">Add/Edit Session</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="sessionForm">
+                        <input type="hidden" id="sessionId">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="lastLoginTime" class="form-label">Last Login Time</label>
+                                    <input type="datetime-local" class="form-control" id="lastLoginTime" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="db" class="form-label">DB</label>
+                                    <select class="form-select" id="db" required>
+                                        <option value="">Select DB</option>
+                                        <option value="eapprd">eapprd</option>
+                                        <option value="eic">eic</option>
+                                        <option value="sut">sut</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="machine" class="form-label">Machine</label>
+                                    <input type="text" class="form-control" id="machine" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="username" class="form-label">Username</label>
+                                    <input type="text" class="form-control" id="username">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="program" class="form-label">Program</label>
+                                    <input type="text" class="form-control" id="program" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="owner" class="form-label">Owner</label>
+                                    <input type="text" class="form-control" id="owner" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="ownerId" class="form-label">Owner ID</label>
+                                    <input type="text" class="form-control" id="ownerId" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="dept" class="form-label">Dept.</label>
+                                    <select class="form-select" id="dept" required>
+                                        <option value="">Select Dept.</option>
+                                        <option value="IT">IT</option>
+                                        <option value="Test Engineering">Test Engineering</option>
+                                        <option value="Sandisk user at SDSS">Sandisk user at SDSS</option>
+                                        <option value="EE">EE</option>
+                                        <option value="Tim Yi Team">Tim Yi Team</option>
+                                        <option value="RF team">RF team</option>
+                                        <option value="TBD">TBD</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="status" class="form-label">Status</label>
+                                    <select class="form-select" id="status" required>
+                                        <option value="">Select Status</option>
+                                        <option value="Completed">Completed</option>
+                                        <option value="WIP">WIP</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="completionDate" class="form-label">Completion Date</label>
+                                    <input type="datetime-local" class="form-control" id="completionDate">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="comment" class="form-label">Comment</label>
+                            <textarea class="form-control" id="comment" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="saveSessionBtn">Save Session</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteModalLabel">Confirm Deletion</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    Are you sure you want to delete this session?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Upload Section -->
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">
+                <i class="fas fa-file-import"></i>
+            </div>
+            <h4>Import JSON Data</h4>
+            <p class="text-muted">Drag & drop a JSON file here or click to browse</p>
+            <input type="file" id="jsonFileInput" accept=".json" style="display: none;">
+            <button class="btn btn-primary" id="browseBtn">
+                <i class="fas fa-folder-open me-1"></i> Browse Files
+            </button>
+            <div class="mt-3">
+                <small class="text-muted">Supported format: JSON file with session data</small>
+            </div>
+        </div>
+
+        <div id="uploadAlert" class="alert alert-info" style="display: none;">
+            <i class="fas fa-info-circle me-2"></i>
+            <span id="alertMessage"></span>
+        </div>
+
+    <script src="/static/bootstrap.bundle.min.js"></script>
+<script>
+   // API 基础URL
+const API_BASE = '/api/db-sessions';
+
+// Data storage
+let sessions = [];
+
+// Pagination variables
+let currentPage = 1;
+const rowsPerPage = 10;
+
+// DOM elements
+const sessionTableBody = document.getElementById('sessionTableBody');
+const searchInput = document.getElementById('searchInput');
+const statusFilter = document.getElementById('statusFilter');
+const dbFilter = document.getElementById('dbFilter');
+const deptFilter = document.getElementById('deptFilter');
+const resetFiltersBtn = document.getElementById('resetFilters');
+const addSessionBtn = document.getElementById('addSessionBtn');
+const exportJsonBtn = document.getElementById('exportJsonBtn');
+const exportCsvBtn = document.getElementById('exportCsvBtn');
+const clearDataBtn = document.getElementById('clearDataBtn');
+const sessionModal = new bootstrap.Modal(document.getElementById('sessionModal'));
+const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+const sessionForm = document.getElementById('sessionForm');
+const saveSessionBtn = document.getElementById('saveSessionBtn');
+const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+const pagination = document.getElementById('pagination');
+const paginationInfo = document.getElementById('paginationInfo');
+const uploadArea = document.getElementById('uploadArea');
+const jsonFileInput = document.getElementById('jsonFileInput');
+const browseBtn = document.getElementById('browseBtn');
+const uploadAlert = document.getElementById('uploadAlert');
+const alertMessage = document.getElementById('alertMessage');
+
+let currentSessionId = null;
+let sessionsToDelete = null;
+
+// Initialize the application
+async function init() {
+    await loadSessions();
+    await checkUserPermissions(); // 新增：检查用户权限
+    renderTable();
+    setupEventListeners();
+    setupAdminFeatures(); // 新增：设置管理员功能
+}
+// 检查用户权限
+async function checkUserPermissions() {
+    try {
+        // 从session或API获取用户信息
+        const userRole = await getUserRole();
+        window.isAdmin = userRole === 'admin';
+    } catch (error) {
+        console.error('Error checking permissions:', error);
+        window.isAdmin = false;
+    }
+}
+
+// 获取用户角色（可以从session或调用API）
+async function getUserRole() {
+    // 方法1：从页面中嵌入的用户信息获取
+    if (typeof currentUser !== 'undefined' && currentUser.role) {
+        return currentUser.role;
+    }
+
+    // 方法2：调用API获取用户信息
+    try {
+        const response = await fetch('/api/current-user');
+        if (response.ok) {
+            const userData = await response.json();
+            return userData.role;
+        }
+    } catch (error) {
+        console.error('Error fetching user data:', error);
+    }
+
+    return 'user'; // 默认用户角色
+}
+
+// 设置管理员专用功能
+function setupAdminFeatures() {
+    const adminButtons = [
+        'clearDataBtn',
+        'addSessionBtn', // 如果需要限制添加功能
+        'exportJsonBtn',
+        'exportCsvBtn'
+    ];
+
+    adminButtons.forEach(btnId => {
+        const btn = document.getElementById(btnId);
+        if (btn && !window.isAdmin) {
+            btn.style.display = 'none';
+        }
+    });
+
+    // 隐藏管理员专用区域
+    const uploadArea = document.getElementById('uploadArea');
+    if (uploadArea && !window.isAdmin) {
+        uploadArea.style.display = 'none';
+    }
+
+    // 隐藏操作列（编辑/删除按钮）
+    if (!window.isAdmin) {
+        const table = document.querySelector('table');
+        if (table) {
+            const headers = table.querySelectorAll('th');
+            const rows = table.querySelectorAll('tbody tr');
+
+            // 隐藏操作列标题
+            headers[headers.length - 1].style.display = 'none';
+
+            // 隐藏每行的操作按钮
+            rows.forEach(row => {
+                const actionCell = row.cells[row.cells.length - 1];
+                if (actionCell) {
+                    actionCell.style.display = 'none';
+                }
+            });
+        }
+    }
+}
+// Set up event listeners
+function setupEventListeners() {
+    searchInput.addEventListener('input', handleSearch);
+    statusFilter.addEventListener('change', handleFilter);
+    dbFilter.addEventListener('change', handleFilter);
+    deptFilter.addEventListener('change', handleFilter);
+    resetFiltersBtn.addEventListener('click', resetFilters);
+    addSessionBtn.addEventListener('click', openAddModal);
+    saveSessionBtn.addEventListener('click', saveSession);
+    confirmDeleteBtn.addEventListener('click', confirmDelete);
+    exportJsonBtn.addEventListener('click', exportToJSON);
+    exportCsvBtn.addEventListener('click', exportToCSV);
+    clearDataBtn.addEventListener('click', clearAllData);
+
+    // File upload events
+    browseBtn.addEventListener('click', () => jsonFileInput.click());
+    jsonFileInput.addEventListener('change', handleFileSelect);
+
+    // Drag and drop events
+    uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+    });
+
+    uploadArea.addEventListener('dragleave', () => {
+        uploadArea.classList.remove('dragover');
+    });
+
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            handleFile(files[0]);
+        }
+    });
+}
+
+// Load sessions from backend
+async function loadSessions() {
+    try {
+        const response = await fetch(API_BASE);
+        if (response.ok) {
+            sessions = await response.json();
+        } else {
+            console.error('Failed to load sessions');
+            sessions = [];
+        }
+    } catch (error) {
+        console.error('Error loading sessions:', error);
+        sessions = [];
+    }
+}
+
+// Save session to backend
+async function saveSessionToBackend(sessionData, isNew = false) {
+    try {
+        const url = isNew ? API_BASE : `${API_BASE}/${sessionData.Num}`;
+        const method = isNew ? 'POST' : 'PUT';
+
+        const response = await fetch(url, {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(sessionData)
+        });
+
+        return response.ok;
+    } catch (error) {
+        console.error('Error saving session:', error);
+        return false;
+    }
+}
+
+// Delete session from backend
+async function deleteSessionFromBackend(sessionId) {
+    try {
+        const response = await fetch(`${API_BASE}/${sessionId}`, {
+            method: 'DELETE'
+        });
+
+        return response.ok;
+    } catch (error) {
+        console.error('Error deleting session:', error);
+        return false;
+    }
+}
+
+// Clear all sessions from backend
+async function clearAllSessionsFromBackend() {
+    try {
+        const response = await fetch(`${API_BASE}/clear`, {
+            method: 'DELETE'
+        });
+
+        return response.ok;
+    } catch (error) {
+        console.error('Error clearing sessions:', error);
+        return false;
+    }
+}
+
+// Import sessions to backend
+async function importSessionsToBackend(jsonData) {
+    try {
+        const response = await fetch(`${API_BASE}/import`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(jsonData)
+        });
+
+        if (response.ok) {
+            const result = await response.json();
+            return result;
+        } else {
+            const errorText = await response.text();
+            throw new Error(`Server error: ${response.status} - ${errorText}`);
+        }
+    } catch (error) {
+        console.error('Error importing sessions:', error);
+        throw error;
+    }
+}
+
+// Handle file selection
+function handleFileSelect(e) {
+    const file = e.target.files[0];
+    if (file) {
+        handleFile(file);
+    }
+    // Reset the input to allow selecting the same file again
+    e.target.value = '';
+}
+
+// Process JSON file
+function handleFile(file) {
+    if (!file) return;
+
+    // Check file type
+    const fileName = file.name.toLowerCase();
+    if (!fileName.endsWith('.json')) {
+        showAlert('Please select a JSON file (.json)', 'danger');
+        return;
+    }
+
+    showAlert('Processing file...', 'info');
+
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+        try {
+            const jsonData = JSON.parse(e.target.result);
+            await importData(jsonData);
+        } catch (error) {
+            console.error('JSON parsing error:', error);
+            showAlert('Error parsing JSON file: ' + error.message, 'danger');
+        }
+    };
+
+    reader.onerror = function() {
+        showAlert('Error reading file', 'danger');
+    };
+
+    reader.readAsText(file);
+}
+
+// Import data from JSON
+async function importData(jsonData) {
+    if (!Array.isArray(jsonData)) {
+        showAlert('Invalid JSON format: Expected an array of sessions', 'danger');
+        return;
+    }
+
+    // Validate data structure
+    const requiredFields = ['Num', 'lastLoginTime', 'DB', 'MACHINE', 'PROGRAM', 'Owner', 'Owner ID', 'Dept.', 'Status'];
+    const validSessions = jsonData.filter(session => {
+        return requiredFields.every(field => session.hasOwnProperty(field));
+    });
+
+    if (validSessions.length === 0) {
+        showAlert('No valid session data found in the file. Required fields: ' + requiredFields.join(', '), 'warning');
+        return;
+    }
+
+    if (validSessions.length < jsonData.length) {
+        const invalidCount = jsonData.length - validSessions.length;
+        showAlert(`Found ${invalidCount} invalid sessions. Only valid sessions will be imported.`, 'warning');
+    }
+
+    try {
+        showAlert('Importing data...', 'info');
+
+        const result = await importSessionsToBackend(validSessions);
+        await loadSessions(); // Reload data from backend
+
+        const importedCount = result.imported;
+        const skippedCount = validSessions.length - importedCount;
+
+        let message = `Successfully imported ${importedCount} sessions`;
+        if (skippedCount > 0) {
+            message += ` (${skippedCount} duplicates skipped)`;
+        }
+
+        showAlert(message, 'success');
+        renderTable();
+    } catch (error) {
+        console.error('Import error:', error);
+        let errorMessage = 'Failed to import data';
+        if (error.message.includes('401')) {
+            errorMessage = 'Please login first to import data';
+        } else if (error.message.includes('403')) {
+            errorMessage = 'Permission denied for importing data';
+        } else {
+            errorMessage = error.message;
+        }
+        showAlert(errorMessage, 'danger');
+    }
+}
+
+// Show alert message
+function showAlert(message, type) {
+    alertMessage.textContent = message;
+    uploadAlert.className = `alert alert-${type}`;
+    uploadAlert.style.display = 'block';
+
+    // Auto-hide after 5 seconds for success/info, keep longer for errors
+    const hideTime = type === 'danger' || type === 'warning' ? 8000 : 5000;
+
+    setTimeout(() => {
+        uploadAlert.style.display = 'none';
+    }, hideTime);
+}
+
+// Render the table with current data
+function renderTable() {
+    const filteredSessions = getFilteredSessions();
+    const startIndex = (currentPage - 1) * rowsPerPage;
+    const endIndex = startIndex + rowsPerPage;
+    const sessionsToShow = filteredSessions.slice(startIndex, endIndex);
+
+    sessionTableBody.innerHTML = '';
+
+    if (sessionsToShow.length === 0) {
+        sessionTableBody.innerHTML = '<tr><td colspan="13" class="text-center">No sessions found</td></tr>';
+        return;
+    }
+
+    sessionsToShow.forEach(session => {
+        const row = document.createElement('tr');
+        if (session.Status === 'Completed') {
+            row.classList.add('status-completed');
+        } else if (session.Status === 'WIP') {
+            row.classList.add('status-wip');
+        }
+
+        row.innerHTML = `
+            <td>${session.Num}</td>
+            <td>${session.lastLoginTime}</td>
+            <td>${session.DB}</td>
+            <td>${session.MACHINE}</td>
+            <td>${session.USERNAME}</td>
+            <td>${session.PROGRAM}</td>
+            <td>${session.Owner}</td>
+            <td>${session["Owner ID"]}</td>
+            <td>${session["Dept."]}</td>
+            <td>${session.Status}</td>
+            <td>${session["Completion Date"]}</td>
+            <td>${session.Comment}</td>
+            <td>
+                <button class="btn btn-sm btn-outline-primary edit-btn" data-id="${session.Num}">
+                    <i class="fas fa-edit"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger delete-btn" data-id="${session.Num}">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </td>
+        `;
+
+        sessionTableBody.appendChild(row);
+    });
+
+    // Add event listeners to edit and delete buttons
+    document.querySelectorAll('.edit-btn').forEach(btn => {
+        btn.addEventListener('click', () => openEditModal(parseInt(btn.getAttribute('data-id'))));
+    });
+
+    document.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', () => openDeleteModal(parseInt(btn.getAttribute('data-id'))));
+    });
+
+    renderPagination(filteredSessions.length);
+    updatePaginationInfo(filteredSessions.length);
+}
+
+// Render pagination
+function renderPagination(totalItems) {
+    const totalPages = Math.ceil(totalItems / rowsPerPage);
+    pagination.innerHTML = '';
+
+            // 在页面加载时设置用户信息
+        const currentUser = {
+            username: '{{ user.username }}',
+            display_name: '{{ user.display_name }}',
+            role: '{{ user.role }}'
+        };
+
+        // 更新用户信息显示
+        document.addEventListener('DOMContentLoaded', function() {
+            const userRoleBadge = document.getElementById('userRoleBadge');
+            if (userRoleBadge && currentUser.role) {
+                const roleText = currentUser.role === 'admin' ? 'Administrator' : 'User';
+                const badgeClass = currentUser.role === 'admin' ? 'bg-danger' : 'bg-secondary';
+                userRoleBadge.className = `badge ${badgeClass}`;
+                userRoleBadge.innerHTML = `<i class="fas fa-user me-1"></i>${currentUser.display_name} (${roleText})`;
+            }
+        });
+
+    // Previous button
+    const prevLi = document.createElement('li');
+    prevLi.classList.add('page-item');
+    if (currentPage === 1) prevLi.classList.add('disabled');
+    prevLi.innerHTML = `<a class="page-link" href="#">Previous</a>`;
+    prevLi.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (currentPage > 1) {
+            currentPage--;
+            renderTable();
+        }
+    });
+    pagination.appendChild(prevLi);
+
+    // Page numbers
+    for (let i = 1; i <= totalPages; i++) {
+        const li = document.createElement('li');
+        li.classList.add('page-item');
+        if (i === currentPage) li.classList.add('active');
+        li.innerHTML = `<a class="page-link" href="#">${i}</a>`;
+        li.addEventListener('click', (e) => {
+            e.preventDefault();
+            currentPage = i;
+            renderTable();
+        });
+        pagination.appendChild(li);
+    }
+
+    // Next button
+    const nextLi = document.createElement('li');
+    nextLi.classList.add('page-item');
+    if (currentPage === totalPages) nextLi.classList.add('disabled');
+    nextLi.innerHTML = `<a class="page-link" href="#">Next</a>`;
+    nextLi.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (currentPage < totalPages) {
+            currentPage++;
+            renderTable();
+        }
+    });
+    pagination.appendChild(nextLi);
+}
+
+// Update pagination info
+function updatePaginationInfo(totalItems) {
+    const startIndex = (currentPage - 1) * rowsPerPage + 1;
+    const endIndex = Math.min(currentPage * rowsPerPage, totalItems);
+    paginationInfo.textContent = `Showing ${startIndex} to ${endIndex} of ${totalItems} entries`;
+}
+
+// Get filtered sessions based on search and filters
+function getFilteredSessions() {
+    const searchTerm = searchInput.value.toLowerCase();
+    const statusValue = statusFilter.value;
+    const dbValue = dbFilter.value;
+    const deptValue = deptFilter.value;
+
+    return sessions.filter(session => {
+        const matchesSearch =
+            session.Num.toString().includes(searchTerm) ||
+            session.lastLoginTime.toLowerCase().includes(searchTerm) ||
+            session.DB.toLowerCase().includes(searchTerm) ||
+            session.MACHINE.toLowerCase().includes(searchTerm) ||
+            session.USERNAME.toLowerCase().includes(searchTerm) ||
+            session.PROGRAM.toLowerCase().includes(searchTerm) ||
+            session.Owner.toLowerCase().includes(searchTerm) ||
+            session["Owner ID"].toLowerCase().includes(searchTerm) ||
+            session["Dept."].toLowerCase().includes(searchTerm) ||
+            session.Status.toLowerCase().includes(searchTerm) ||
+            session["Completion Date"].toLowerCase().includes(searchTerm) ||
+            session.Comment.toLowerCase().includes(searchTerm);
+
+        const matchesStatus = !statusValue || session.Status === statusValue;
+        const matchesDB = !dbValue || session.DB === dbValue;
+        const matchesDept = !deptValue || session["Dept."] === deptValue;
+
+        return matchesSearch && matchesStatus && matchesDB && matchesDept;
+    });
+}
+
+// Handle search
+function handleSearch() {
+    currentPage = 1;
+    renderTable();
+}
+
+// Handle filter changes
+function handleFilter() {
+    currentPage = 1;
+    renderTable();
+}
+
+// Reset all filters
+function resetFilters() {
+    searchInput.value = '';
+    statusFilter.value = '';
+    dbFilter.value = '';
+    deptFilter.value = '';
+    currentPage = 1;
+    renderTable();
+}
+
+// Open modal for adding a new session
+function openAddModal() {
+    currentSessionId = null;
+    document.getElementById('sessionModalLabel').textContent = 'Add New Session';
+    sessionForm.reset();
+    sessionModal.show();
+}
+
+// Open modal for editing a session
+function openEditModal(id) {
+    const session = sessions.find(s => s.Num === id);
+    if (!session) return;
+
+    currentSessionId = id;
+    document.getElementById('sessionModalLabel').textContent = 'Edit Session';
+
+    // Convert datetime strings to format compatible with datetime-local input
+    const lastLoginTime = session.lastLoginTime.replace(' ', 'T').substring(0, 16);
+    const completionDate = session["Completion Date"] === 'WIP' ? '' :
+        session["Completion Date"].replace(' ', 'T').substring(0, 16);
+
+    document.getElementById('sessionId').value = session.Num;
+    document.getElementById('lastLoginTime').value = lastLoginTime;
+    document.getElementById('db').value = session.DB;
+    document.getElementById('machine').value = session.MACHINE;
+    document.getElementById('username').value = session.USERNAME;
+    document.getElementById('program').value = session.PROGRAM;
+    document.getElementById('owner').value = session.Owner;
+    document.getElementById('ownerId').value = session["Owner ID"];
+    document.getElementById('dept').value = session["Dept."];
+    document.getElementById('status').value = session.Status;
+    document.getElementById('completionDate').value = completionDate;
+    document.getElementById('comment').value = session.Comment;
+
+    sessionModal.show();
+}
+
+// Open modal for deleting a session
+function openDeleteModal(id) {
+    sessionsToDelete = id;
+    deleteModal.show();
+}
+
+// Save session (add or update)
+async function saveSession() {
+    if (!sessionForm.checkValidity()) {
+        sessionForm.reportValidity();
+        return;
+    }
+
+    const lastLoginTime = document.getElementById('lastLoginTime').value.replace('T', ' ') + ':00';
+    const completionDate = document.getElementById('completionDate').value ?
+        document.getElementById('completionDate').value.replace('T', ' ') + ':00' : 'WIP';
+
+    const sessionData = {
+        Num: currentSessionId || 0, // Backend will generate ID for new sessions
+        lastLoginTime: lastLoginTime,
+        DB: document.getElementById('db').value,
+        MACHINE: document.getElementById('machine').value,
+        USERNAME: document.getElementById('username').value,
+        PROGRAM: document.getElementById('program').value,
+        Owner: document.getElementById('owner').value,
+        "Owner ID": document.getElementById('ownerId').value,
+        "Dept.": document.getElementById('dept').value,
+        Status: document.getElementById('status').value,
+        "Completion Date": completionDate,
+        Comment: document.getElementById('comment').value
+    };
+
+    const isNew = !currentSessionId;
+    const success = await saveSessionToBackend(sessionData, isNew);
+
+    if (success) {
+        await loadSessions(); // Reload data from backend
+        sessionModal.hide();
+        renderTable();
+        showAlert(`Session ${isNew ? 'added' : 'updated'} successfully`, 'success');
+    } else {
+        showAlert('Failed to save session', 'danger');
+    }
+}
+
+// Confirm deletion of session
+async function confirmDelete() {
+    if (sessionsToDelete) {
+        const success = await deleteSessionFromBackend(sessionsToDelete);
+        if (success) {
+            await loadSessions(); // Reload data from backend
+            deleteModal.hide();
+            renderTable();
+            showAlert('Session deleted successfully', 'success');
+        } else {
+            showAlert('Failed to delete session', 'danger');
+        }
+        sessionsToDelete = null;
+    }
+}
+
+// Export data to JSON
+function exportToJSON() {
+    if (sessions.length === 0) {
+        showAlert('No data to export', 'warning');
+        return;
+    }
+
+    const dataStr = JSON.stringify(sessions, null, 2);
+    const blob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'db_sessions.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    showAlert('Data exported as JSON successfully', 'success');
+}
+
+// Export data to CSV
+function exportToCSV() {
+    if (sessions.length === 0) {
+        showAlert('No data to export', 'warning');
+        return;
+    }
+
+    // Define CSV headers
+    const headers = ['Num', 'lastLoginTime', 'DB', 'MACHINE', 'USERNAME', 'PROGRAM', 'Owner', 'Owner ID', 'Dept.', 'Status', 'Completion Date', 'Comment'];
+
+    // Create CSV content
+    let csvContent = headers.join(',') + '\n';
+
+    sessions.forEach(session => {
+        const row = headers.map(header => {
+            let value = session[header] || '';
+            // Escape quotes and wrap in quotes if contains comma
+            value = String(value).replace(/"/g, '""');
+            if (value.includes(',') || value.includes('"') || value.includes('\n')) {
+                value = `"${value}"`;
+            }
+            return value;
+        }).join(',');
+        csvContent += row + '\n';
+    });
+
+    // Create and download CSV file
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'db_sessions.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    showAlert('Data exported as CSV successfully', 'success');
+}
+
+// Clear all data
+async function clearAllData() {
+    if (confirm('Are you sure you want to clear all data? This action cannot be undone.')) {
+        const success = await clearAllSessionsFromBackend();
+        if (success) {
+            await loadSessions(); // Reload data from backend
+            renderTable();
+            showAlert('All data cleared', 'info');
+        } else {
+            showAlert('Failed to clear data', 'danger');
+        }
+    }
+}
+
+// Initialize the application
+document.addEventListener('DOMContentLoaded', init);
+</script>
+    </div>
+</div>
+<script src="/static/bootstrap.bundle.min.js"></script>
+</body>
+</html>

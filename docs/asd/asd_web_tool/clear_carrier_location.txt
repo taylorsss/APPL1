@@ -1,0 +1,36 @@
+asd:asd_web_tool:clear_carrier_location
+目录
+Clear Carrier Location
+Error Description
+Request Description
+操作步骤
+Clear Carrier Location
+App owner: Zhe Zhang
+编辑
+Error Description
+编辑
+Request Description
+编辑
+操作步骤
+需要用户发送邮件明确需求并提交申请
+登录网址
+http://csj-mp-rtdweblb.wdc.com/RTDAdmin/Common/Common/ClearCarrierLocation
+或者在Common中找到Clear Carrier Locaiton
+输入需要清除的Carrier ID，然后选择Carrier Type
+Carrier ID可以一次性输入多批，记得回车换行，保证Carrier Type一致
+点击Clear即可
+下面的Carrier Type仅供参考，建议与用户确认
+开头
+Carrier Type
+T
+BUNDLE
+C
+CASSETTE
+F
+FOUP
+M
+MAGAZINE
+编辑
+asd/asd_web_tool/clear_carrier_location.txt
+· 最后更改: 2025/11/14 07:09 由
+15084

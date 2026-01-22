@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>支持工具 - OPs</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='all.min.css') }}">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: var(--primary-color);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1050;
+        }
+
+        .sidebar {
+            background: white;
+            position: fixed;
+            top: 56px;
+            bottom: 0;
+            left: 0;
+            width: 220px;
+            padding-top: 1rem;
+            overflow-y: auto;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+            z-index: 1040;
+        }
+
+        .main-content {
+            margin-left: 220px;
+            margin-top: 56px;
+            padding: 30px;
+            min-height: calc(100vh - 56px);
+        }
+
+        .sidebar .nav-link {
+            color: #495057;
+            padding: 12px 20px;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar .nav-link:hover {
+            background-color: #f8f9fa;
+            border-left-color: #dee2e6;
+        }
+
+        .sidebar .nav-link.active {
+            background-color: #e9f7fe;
+            border-left-color: var(--secondary-color);
+            color: var(--secondary-color);
+            font-weight: 500;
+        }
+
+        .sidebar .nav-link i {
+            width: 20px;
+            margin-right: 10px;
+            text-align: center;
+        }
+
+        .sidebar .collapse .nav-link {
+            padding: 8px 20px 8px 40px;
+            font-size: 0.9rem;
+        }
+
+        .sidebar .collapse .nav-link i {
+            width: 16px;
+            margin-right: 8px;
+        }
+
+        .tool-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .tool-header {
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .tool-header h2 {
+            color: var(--primary-color);
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+        }
+
+        .btn-tool {
+            padding: 10px 30px;
+            font-size: 1rem;
+        }
+
+        .result-container {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            border-left: 4px solid var(--secondary-color);
+            display: none;
+        }
+
+        .result-container.show {
+            display: block;
+        }
+
+        .result-header {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-content {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 600px;
+            overflow-y: auto;
+            font-size: 0.9rem;
+        }
+
+        .log-line {
+            padding: 5px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .log-line.error {
+            background-color: #fee;
+            color: #c33;
+        }
+
+        .log-line.warning {
+            background-color: #ffeaa7;
+            color: #856404;
+        }
+
+        .log-line.info {
+            color: #333;
+        }
+
+        .log-line .log-time {
+            color: #666;
+            margin-right: 10px;
+        }
+
+        .log-line .log-level {
+            font-weight: bold;
+            margin-right: 10px;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        .log-level.error {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .log-level.warning {
+            background-color: #ffc107;
+            color: #856404;
+        }
+
+        .log-level.info {
+            background-color: #17a2b8;
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .nav-tabs .nav-link {
+            color: #495057;
+            border: none;
+            border-bottom: 2px solid transparent;
+        }
+
+        .nav-tabs .nav-link:hover {
+            border-bottom-color: #dee2e6;
+        }
+
+        .nav-tabs .nav-link.active {
+            color: var(--secondary-color);
+            border-bottom-color: var(--secondary-color);
+            font-weight: 600;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--secondary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        textarea {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+        }
+
+        /* 代码片段样式 */
+        .snippet-card {
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: box-shadow 0.3s;
+        }
+
+        .snippet-card:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .snippet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+
+        .snippet-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .snippet-meta {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+
+        .snippet-code {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 3px;
+            border: 1px solid #e9ecef;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 300px;
+            overflow-y: auto;
+            margin: 10px 0;
+        }
+
+        .snippet-tags {
+            margin-top: 10px;
+        }
+
+        .badge-tag {
+            display: inline-block;
+            padding: 3px 8px;
+            margin-right: 5px;
+            margin-bottom: 5px;
+            background-color: #e9ecef;
+            color: #495057;
+            border-radius: 12px;
+            font-size: 0.8rem;
+        }
+
+        .snippet-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.85rem;
+        }
+
+        .highlight {
+            background-color: yellow;
+            font-weight: bold;
+        }
+
+        .code-editor {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            min-height: 200px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/dashboard">
+                <i class="fas fa-tools me-2"></i> 支持工具
+            </a>
+            <div class="navbar-nav ms-auto">
+                <div class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" data-bs-toggle="dropdown">
+                        <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-2" style="width:32px;height:32px;">
+                            <i class="fas fa-user text-dark"></i>
+                        </div>
+                        {{ user.display_name }}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="/dashboard"><i class="fas fa-home me-2"></i>返回仪表板</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="/logout"><i class="fas fa-sign-out-alt me-2"></i>退出登录</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 侧边栏 -->
+    {% include '_sidebar_unified.html' %}
+
+    <!-- 主内容 -->
+    <div class="main-content">
+        <div class="container-fluid">
+            <div class="tool-container">
+                <div class="tool-header">
+                    <h2><i class="fas fa-tools me-2"></i>支持工具集合</h2>
+                    <p>24*7生产支持和Helpdesk团队实用工具</p>
+                </div>
+
+                <!-- 工具标签页 -->
+                <ul class="nav nav-tabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="log-tab" data-bs-toggle="tab" data-bs-target="#log-analyzer" type="button">
+                            <i class="fas fa-file-alt me-2"></i>日志分析
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="snippets-tab" data-bs-toggle="tab" data-bs-target="#code-snippets" type="button">
+                            <i class="fas fa-code me-2"></i>代码片段库
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    <!-- 日志分析工具 -->
+                    <div class="tab-pane fade show active" id="log-analyzer" role="tabpanel">
+                        <div class="mt-4">
+                            <form id="logAnalyzeForm">
+                                <div class="form-group">
+                                    <label>日志来源</label>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="logSource" id="logFile" value="file" checked>
+                                        <label class="form-check-label" for="logFile">
+                                            上传日志文件
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="logSource" id="logSystem" value="system">
+                                        <label class="form-check-label" for="logSystem">
+                                            系统日志（选择日期）
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div id="fileSourceGroup">
+                                    <div class="form-group">
+                                        <label for="logContent">日志内容 <span class="text-danger">*</span></label>
+                                        <textarea class="form-control" id="logContent" rows="10" placeholder="粘贴日志内容或上传日志文件..."></textarea>
+                                        <small class="form-text text-muted">支持上传日志文件或直接粘贴日志内容</small>
+                                        <input type="file" id="logFileInput" accept=".log,.txt" class="mt-2">
+                                    </div>
+                                </div>
+
+                                <div id="systemSourceGroup" style="display: none;">
+                                    <div class="form-group">
+                                        <label for="logDate">选择日期</label>
+                                        <input type="date" class="form-control" id="logDate" value="">
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="logKeyword">关键词搜索</label>
+                                            <input type="text" class="form-control" id="logKeyword" placeholder="搜索关键词...">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="logLevel">日志级别</label>
+                                            <select class="form-control" id="logLevel">
+                                                <option value="all">全部</option>
+                                                <option value="error">Error</option>
+                                                <option value="warning">Warning</option>
+                                                <option value="info">Info</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-tool">
+                                    <i class="fas fa-search me-2"></i>分析日志
+                                </button>
+                            </form>
+
+                            <div id="logResult" class="result-container"></div>
+                        </div>
+                    </div>
+
+                    <!-- 代码片段库 -->
+                    <div class="tab-pane fade" id="code-snippets" role="tabpanel">
+                        <div class="mt-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#snippetModal" onclick="openSnippetModal()">
+                                        <i class="fas fa-plus me-2"></i>新建代码片段
+                                    </button>
+                                    <button class="btn btn-outline-secondary ms-2" onclick="loadSnippets()">
+                                        <i class="fas fa-sync me-2"></i>刷新
+                                    </button>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <input type="text" class="form-control" id="snippetSearch" placeholder="搜索代码片段..." style="width: 200px;" onkeyup="searchSnippets()">
+                                    <select class="form-control" id="snippetCategory" style="width: 150px;" onchange="loadSnippets()">
+                                        <option value="">全部分类</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div id="snippetsList"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 代码片段编辑模态框 -->
+    <div class="modal fade" id="snippetModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="snippetModalTitle">新建代码片段</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="snippetForm">
+                        <input type="hidden" id="snippetId">
+                        <div class="form-group mb-3">
+                            <label for="snippetTitle">标题 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="snippetTitle" required>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="snippetCategoryInput">分类</label>
+                                    <select class="form-control" id="snippetCategoryInput">
+                                        <option value="Linux">Linux</option>
+                                        <option value="Windows">Windows</option>
+                                        <option value="SQL">SQL</option>
+                                        <option value="Python">Python</option>
+                                        <option value="PowerShell">PowerShell</option>
+                                        <option value="其他">其他</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="snippetLanguage">语言</label>
+                                    <input type="text" class="form-control" id="snippetLanguage" placeholder="例如: bash, python, sql">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="snippetDescription">描述</label>
+                            <textarea class="form-control" id="snippetDescription" rows="2"></textarea>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="snippetCode">代码 <span class="text-danger">*</span></label>
+                            <textarea class="form-control code-editor" id="snippetCode" rows="10" required></textarea>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="snippetTags">标签（用逗号分隔）</label>
+                            <input type="text" class="form-control" id="snippetTags" placeholder="例如: 网络, 故障排查, 常用">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="saveSnippet()">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='bootstrap.bundle.min.js') }}"></script>
+    <script>
+        // 日志分析功能
+        document.getElementById('logFileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('logContent').value = e.target.result;
+                };
+                reader.readAsText(file);
+            }
+        });
+
+        document.querySelectorAll('input[name="logSource"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                if (this.value === 'system') {
+                    document.getElementById('fileSourceGroup').style.display = 'none';
+                    document.getElementById('systemSourceGroup').style.display = 'block';
+                } else {
+                    document.getElementById('fileSourceGroup').style.display = 'block';
+                    document.getElementById('systemSourceGroup').style.display = 'none';
+                }
+            });
+        });
+
+        document.getElementById('logAnalyzeForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const logSource = document.querySelector('input[name="logSource"]:checked').value;
+            const logContent = document.getElementById('logContent').value;
+            const logDate = document.getElementById('logDate').value;
+            const keyword = document.getElementById('logKeyword').value;
+            const level = document.getElementById('logLevel').value;
+            const resultDiv = document.getElementById('logResult');
+
+            resultDiv.innerHTML = '<div class="result-header">正在分析日志...<span class="loading"></span></div>';
+            resultDiv.classList.add('show');
+
+            try {
+                const requestData = {
+                    content: logSource === 'file' ? logContent : '',
+                    date: logSource === 'system' ? logDate : '',
+                    keyword: keyword,
+                    level: level,
+                    max_results: 1000
+                };
+
+                const response = await fetch('/api/support-tools/log-analyze', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(requestData)
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    displayLogResults(data);
+                } else {
+                    resultDiv.innerHTML = `<div class="result-header">错误</div><div class="result-content text-danger">${data.error}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result-header">错误</div><div class="result-content text-danger">请求失败: ${error.message}</div>`;
+            }
+        });
+
+        function displayLogResults(data) {
+            const resultDiv = document.getElementById('logResult');
+            const stats = data.stats;
+
+            // 统计信息
+            let statsHtml = `
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">总日志数</div>
+                        <div class="stat-value">${stats.total}</div>
+                    </div>
+            `;
+
+            Object.entries(stats.by_level).forEach(([level, count]) => {
+                statsHtml += `
+                    <div class="stat-card">
+                        <div class="stat-label">${level.toUpperCase()}</div>
+                        <div class="stat-value">${count}</div>
+                    </div>
+                `;
+            });
+
+            if (stats.errors.length > 0) {
+                statsHtml += `
+                    <div class="stat-card">
+                        <div class="stat-label">错误数</div>
+                        <div class="stat-value" style="color: #dc3545;">${stats.errors.length}</div>
+                    </div>
+                `;
+            }
+
+            statsHtml += '</div>';
+
+            // 日志列表
+            let logsHtml = '<div class="result-header"><span>日志详情</span><button class="btn btn-sm btn-outline-secondary" onclick="copyLogResult()"><i class="fas fa-copy"></i> 复制</button></div>';
+            logsHtml += '<div class="result-content" id="logContentArea">';
+
+            if (data.logs.length === 0) {
+                logsHtml += '<div class="text-muted">未找到匹配的日志</div>';
+            } else {
+                data.logs.forEach(log => {
+                    const levelClass = log.level || 'info';
+                    logsHtml += `
+                        <div class="log-line ${levelClass}">
+                            <span class="log-time">${log.time || ''}</span>
+                            <span class="log-level ${levelClass}">${(log.level || 'INFO').toUpperCase()}</span>
+                            ${log.user ? `<span style="color: #666;">[${log.user}]</span>` : ''}
+                            <span>${escapeHtml(log.message)}</span>
+                        </div>
+                    `;
+                });
+            }
+
+            logsHtml += '</div>';
+
+            resultDiv.innerHTML = statsHtml + logsHtml;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function copyLogResult() {
+            const content = document.getElementById('logContentArea');
+            const text = content.textContent || content.innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('已复制到剪贴板');
+            });
+        }
+
+        // 代码片段功能
+        let snippetsData = [];
+
+        function loadSnippets() {
+            const category = document.getElementById('snippetCategory').value;
+            const search = document.getElementById('snippetSearch').value;
+            
+            // 如果有搜索关键词，使用搜索API
+            if (search) {
+                let url = `/api/support-tools/snippets/search?q=${encodeURIComponent(search)}`;
+                if (category) url += `&category=${encodeURIComponent(category)}`;
+                fetch(url)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            snippetsData = data.snippets;
+                            renderSnippets(data.snippets);
+                            // 更新分类下拉框
+                            if (data.categories) {
+                                updateCategoryFilter(data.categories);
+                            }
+                        }
+                    })
+                    .catch(err => {
+                        console.error('搜索代码片段失败:', err);
+                    });
+            } else {
+                // 否则使用普通获取API
+                let url = '/api/support-tools/snippets?';
+                if (category) url += `category=${encodeURIComponent(category)}&`;
+                fetch(url)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            snippetsData = data.snippets;
+                            renderSnippets(data.snippets);
+                            updateCategoryFilter(data.categories);
+                        }
+                    })
+                    .catch(err => {
+                        console.error('加载代码片段失败:', err);
+                    });
+            }
+        }
+
+        function updateCategoryFilter(categories) {
+            const select = document.getElementById('snippetCategory');
+            const currentValue = select.value;
+            select.innerHTML = '<option value="">全部分类</option>';
+            categories.forEach(cat => {
+                const option = document.createElement('option');
+                option.value = cat;
+                option.textContent = cat;
+                select.appendChild(option);
+            });
+            select.value = currentValue;
+        }
+
+        function searchSnippets() {
+            loadSnippets(); // 使用统一的loadSnippets函数
+        }
+
+        function renderSnippets(snippets) {
+            const container = document.getElementById('snippetsList');
+            if (snippets.length === 0) {
+                container.innerHTML = '<div class="text-center text-muted py-5">暂无代码片段</div>';
+                return;
+            }
+
+            container.innerHTML = snippets.map(snippet => `
+                <div class="snippet-card">
+                    <div class="snippet-header">
+                        <div>
+                            <div class="snippet-title">${escapeHtml(snippet.title)}</div>
+                            <div class="snippet-meta">
+                                <span class="badge bg-secondary">${snippet.category}</span>
+                                ${snippet.language ? `<span class="badge bg-info ms-2">${snippet.language}</span>` : ''}
+                                <span class="ms-2">使用 ${snippet.usage_count || 0} 次</span>
+                                <span class="ms-2">创建于 ${snippet.created_at}</span>
+                            </div>
+                        </div>
+                    </div>
+                    ${snippet.description ? `<div class="mt-2">${escapeHtml(snippet.description)}</div>` : ''}
+                    <div class="snippet-code">${escapeHtml(snippet.code)}</div>
+                    ${snippet.tags && snippet.tags.length > 0 ? `
+                        <div class="snippet-tags">
+                            ${snippet.tags.map(tag => `<span class="badge-tag">${escapeHtml(tag)}</span>`).join('')}
+                        </div>
+                    ` : ''}
+                    <div class="snippet-actions">
+                        <button class="btn btn-sm btn-primary" onclick="copySnippet('${snippet.id}')">
+                            <i class="fas fa-copy me-1"></i>复制代码
+                        </button>
+                        <button class="btn btn-sm btn-secondary" onclick="editSnippet('${snippet.id}')">
+                            <i class="fas fa-edit me-1"></i>编辑
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteSnippet('${snippet.id}')">
+                            <i class="fas fa-trash me-1"></i>删除
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function copySnippet(snippetId) {
+            const snippet = snippetsData.find(s => s.id === snippetId);
+            if (snippet) {
+                navigator.clipboard.writeText(snippet.code).then(() => {
+                    alert('代码已复制到剪贴板');
+                    // 增加使用次数
+                    fetch(`/api/support-tools/snippets/${snippetId}/usage`, {method: 'POST'})
+                        .then(() => loadSnippets());
+                });
+            }
+        }
+
+        function openSnippetModal(id = null) {
+            const modal = document.getElementById('snippetModal');
+            const form = document.getElementById('snippetForm');
+            form.reset();
+            document.getElementById('snippetId').value = id || '';
+            document.getElementById('snippetModalTitle').textContent = id ? '编辑代码片段' : '新建代码片段';
+        }
+
+        function editSnippet(snippetId) {
+            const snippet = snippetsData.find(s => s.id === snippetId);
+            if (snippet) {
+                document.getElementById('snippetId').value = snippet.id;
+                document.getElementById('snippetTitle').value = snippet.title;
+                document.getElementById('snippetCategoryInput').value = snippet.category;
+                document.getElementById('snippetLanguage').value = snippet.language || '';
+                document.getElementById('snippetDescription').value = snippet.description || '';
+                document.getElementById('snippetCode').value = snippet.code;
+                document.getElementById('snippetTags').value = snippet.tags ? snippet.tags.join(', ') : '';
+                document.getElementById('snippetModalTitle').textContent = '编辑代码片段';
+                new bootstrap.Modal(document.getElementById('snippetModal')).show();
+            }
+        }
+
+        function saveSnippet() {
+            const id = document.getElementById('snippetId').value;
+            const data = {
+                title: document.getElementById('snippetTitle').value,
+                category: document.getElementById('snippetCategoryInput').value,
+                language: document.getElementById('snippetLanguage').value,
+                description: document.getElementById('snippetDescription').value,
+                code: document.getElementById('snippetCode').value,
+                tags: document.getElementById('snippetTags').value.split(',').map(t => t.trim()).filter(t => t)
+            };
+
+            const url = id ? `/api/support-tools/snippets/${id}` : '/api/support-tools/snippets';
+            const method = id ? 'PUT' : 'POST';
+
+            fetch(url, {
+                method: method,
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    bootstrap.Modal.getInstance(document.getElementById('snippetModal')).hide();
+                    loadSnippets();
+                } else {
+                    alert('保存失败: ' + (data.error || '未知错误'));
+                }
+            })
+            .catch(err => {
+                alert('保存失败: ' + err.message);
+            });
+        }
+
+        function deleteSnippet(snippetId) {
+            if (!confirm('确定要删除这个代码片段吗？')) return;
+
+            fetch(`/api/support-tools/snippets/${snippetId}`, {method: 'DELETE'})
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        loadSnippets();
+                    } else {
+                        alert('删除失败: ' + (data.error || '未知错误'));
+                    }
+                });
+        }
+
+        // 页面加载时加载代码片段
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSnippets();
+            // 设置默认日期为今天
+            document.getElementById('logDate').value = new Date().toISOString().split('T')[0];
+        });
+    </script>
+</body>
+</html>
+

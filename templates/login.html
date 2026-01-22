@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AD账号登录 - OPs</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center; /* 添加水平居中 */
+            margin: 0;
+            padding: 20px; /* 添加内边距防止在小屏幕上贴边 */
+        }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            max-width: 420px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .login-header {
+            background: var(--primary-color);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .login-header h2 {
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .login-body {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .input-group {
+            display: flex;
+        }
+
+        .input-group-text {
+            background: #f8f9fa;
+            border: 1px solid #ced4da;
+            border-right: none;
+            padding: 0.75rem;
+            border-radius: 0.375rem 0 0 0.375rem;
+        }
+
+        .form-control {
+            flex: 1;
+            padding: 0.75rem;
+            border: 1px solid #ced4da;
+            border-left: none;
+            border-radius: 0 0.375rem 0.375rem 0;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+        }
+
+        .btn-login {
+            background: var(--secondary-color);
+            border: none;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn-login:hover {
+            background: #2980b9;
+        }
+
+        .btn-login:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+
+        .alert {
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .login-footer {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid transparent;
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .btn-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 移除原有的container和row样式，简化布局 */
+        .container {
+            width: 100%;
+            max-width: 420px;
+            padding: 0 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="login-container">
+            <div class="login-header">
+                <h2>AD账号登录</h2>
+                <p class="mb-0">使用公司域账号登录系统</p>
+            </div>
+
+            <div class="login-body">
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="username">用户名</label>
+                        <div class="input-group">
+                            <span class="input-group-text">👤</span>
+                            <input type="text" class="form-control" id="username" name="username"
+                                   placeholder="输入AD用户名" required autocomplete="username">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">密码</label>
+                        <div class="input-group">
+                            <span class="input-group-text">🔒</span>
+                            <input type="password" class="form-control" id="password" name="password"
+                                   placeholder="输入AD密码" required autocomplete="current-password">
+                            <button type="button" class="btn btn-outline-secondary password-toggle" id="passwordToggle">显示</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-login" id="loginBtn">
+                        <div class="btn-content">
+                            <div class="loading-spinner" id="loadingSpinner"></div>
+                            <span id="btnText">登录</span>
+                        </div>
+                    </button>
+                </form>
+
+                <div id="alertMessage"></div>
+            </div>
+
+            <div class="login-footer">
+                <p class="mb-0">如有登录问题，请联系IT支持部门</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginForm = document.getElementById('loginForm');
+            const loginBtn = document.getElementById('loginBtn');
+            const alertMessage = document.getElementById('alertMessage');
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            const btnText = document.getElementById('btnText');
+
+            loginForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+
+                const username = document.getElementById('username').value.trim();
+                const password = document.getElementById('password').value;
+
+                // 显示加载状态
+                loadingSpinner.style.display = 'inline-block';
+                btnText.textContent = '验证中...';
+                loginBtn.disabled = true;
+
+                // 清除之前的提示信息
+                alertMessage.innerHTML = '';
+
+                try {
+                    const response = await fetch('/login', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            username: username,
+                            password: password
+                        })
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        // 登录成功
+                        showAlert(result.message || '登录成功！', 'success');
+
+                        // 延迟跳转，让用户看到成功消息
+                        setTimeout(() => {
+                            window.location.href = '/dashboard';
+                        }, 1500);
+                    } else {
+                        // 登录失败
+                        showAlert(result.error || '登录失败，请重试', 'danger');
+                    }
+                } catch (error) {
+                    console.error('登录错误:', error);
+                    showAlert('网络错误，请检查连接后重试', 'danger');
+                } finally {
+                    // 恢复按钮状态
+                    loadingSpinner.style.display = 'none';
+                    btnText.textContent = '登录';
+                    loginBtn.disabled = false;
+                }
+            });
+
+            function showAlert(message, type) {
+                const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+                alertMessage.innerHTML = `
+                    <div class="alert ${alertClass}">
+                        ${message}
+                    </div>
+                `;
+            }
+
+            // 按Enter键时自动提交表单
+            document.getElementById('password').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    loginForm.dispatchEvent(new Event('submit'));
+                }
+            });
+        });
+        document.getElementById('passwordToggle').addEventListener('click', function() {
+    const passwordInput = document.getElementById('password');
+
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        this.textContent = '隐藏';
+    } else {
+        passwordInput.type = 'password';
+        this.textContent = '显示';
+    }
+});
+    </script>
+</body>
+</html>

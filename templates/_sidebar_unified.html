@@ -1,0 +1,158 @@
+<!-- 统一的固定侧边栏 -->
+<style>
+    /* 确保侧边栏使用 flexbox 布局 */
+    .sidebar {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .sidebar .nav {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+    }
+
+    /* 使用 max-height 实现平滑动画，完全替代 Bootstrap 的默认行为 */
+    .sidebar .collapse {
+        display: block !important;
+        max-height: 0;
+        opacity: 0;
+        overflow: hidden;
+        transition: max-height 0.3s ease-out, opacity 0.2s ease-out;
+        padding: 0;
+        margin: 0;
+    }
+
+    .sidebar .collapse.show {
+        max-height: 500px; /* 足够大的值，确保内容完全显示 */
+        opacity: 1;
+    }
+
+    .sidebar .collapse .nav {
+        padding-top: 0.25rem;
+        padding-bottom: 0.25rem;
+    }
+
+    /* 确保管理员菜单在底部 */
+    .sidebar .nav-item.spacer {
+        flex: 1;
+        min-height: 0;
+    }
+
+    .sidebar .nav-item.admin-section {
+        margin-top: auto;
+        padding-top: 0.5rem;
+        border-top: 1px solid #e9ecef;
+    }
+</style>
+<div class="sidebar">
+    <ul class="nav nav-pills flex-column mb-auto">
+        <li class="nav-item"><a href="/dashboard" class="nav-link {% if request.path == '/dashboard' %}active{% endif %}"><i class="fas fa-home"></i> 首页仪表盘</a></li>
+        <li class="nav-item"><a href="#company-nav" class="nav-link"><i class="fas fa-compass"></i> 公司导航</a></li>
+        <li class="nav-item"><a href="/db-monitor" class="nav-link {% if '/db-monitor' in request.path %}active{% endif %}"><i class="fas fa-database"></i> DB监控</a></li>
+        <li class="nav-item"><a href="/inc" class="nav-link {% if '/inc' in request.path %}active{% endif %}"><i class="fas fa-exclamation-triangle"></i> INC管理</a></li>
+        <li class="nav-item"><a href="/alarm-management" class="nav-link {% if '/alarm-management' in request.path %}active{% endif %}"><i class="fas fa-bell"></i> 报警管理</a></li>
+        <li class="nav-item"><a href="/serverlist" class="nav-link {% if '/serverlist' in request.path %}active{% endif %}"><i class="fas fa-server"></i> 服务器列表</a></li>
+        <li class="nav-item"><a href="/machinelist" class="nav-link {% if '/machinelist' in request.path %}active{% endif %}"><i class="fas fa-industry"></i> 机台列表</a></li>
+        <li class="nav-item"><a href="/phone-num" class="nav-link {% if '/phone-num' in request.path %}active{% endif %}"><i class="fas fa-phone-alt"></i> 电话列表</a></li>
+        <li class="nav-item">
+            <a class="nav-link {% if '/support-tools' in request.path or '/network-tools' in request.path or '/adinfocheck' in request.path or '/socket-tool' in request.path or '/darwin-diagnostic' in request.path %}active{% endif %}" data-bs-toggle="collapse" href="#dailyToolsCollapse" role="button" aria-expanded="{% if '/support-tools' in request.path or '/network-tools' in request.path or '/adinfocheck' in request.path or '/socket-tool' in request.path or '/darwin-diagnostic' in request.path %}true{% else %}false{% endif %}" aria-controls="dailyToolsCollapse">
+                <i class="fas fa-wrench"></i> 日常工具
+            </a>
+            <div class="collapse {% if '/support-tools' in request.path or '/network-tools' in request.path or '/adinfocheck' in request.path or '/socket-tool' in request.path or '/darwin-diagnostic' in request.path %}show{% endif %}" id="dailyToolsCollapse">
+                <ul class="nav flex-column ms-3">
+                    <li class="nav-item"><a href="/support-tools" class="nav-link {% if '/support-tools' in request.path %}active{% endif %}"><i class="fas fa-tools"></i> 支持工具</a></li>
+                    <li class="nav-item"><a href="/network-tools" class="nav-link {% if '/network-tools' in request.path %}active{% endif %}"><i class="fas fa-network-wired"></i> 网络工具</a></li>
+                    <li class="nav-item"><a href="/adinfocheck" class="nav-link {% if '/adinfocheck' in request.path %}active{% endif %}"><i class="fas fa-user"></i> 查询AD信息</a></li>
+                    <li class="nav-item"><a href="/socket-tool" class="nav-link {% if '/socket-tool' in request.path %}active{% endif %}"><i class="fas fa-plug"></i> SocketTool</a></li>
+                    <li class="nav-item"><a href="/darwin-diagnostic" class="nav-link {% if '/darwin-diagnostic' in request.path %}active{% endif %}"><i class="fas fa-stethoscope"></i> Darwin诊断</a></li>
+                </ul>
+            </div>
+        </li>
+        <li class="nav-item"><a href="/help" class="nav-link {% if '/help' in request.path %}active{% endif %}"><i class="fas fa-question-circle"></i> 帮助支持</a></li>
+        {% if user.role == 'admin' %}
+        <li class="nav-item spacer"></li>
+        <li class="nav-item admin-section">
+            <a class="nav-link {% if '/admin/users' in request.path or '/admin/logs' in request.path %}active{% endif %}" data-bs-toggle="collapse" href="#adminToolsCollapse" role="button" aria-expanded="{% if '/admin/users' in request.path or '/admin/logs' in request.path %}true{% else %}false{% endif %}" aria-controls="adminToolsCollapse">
+                <i class="fas fa-user-shield"></i> 管理员
+            </a>
+            <div class="collapse {% if '/admin/users' in request.path or '/admin/logs' in request.path %}show{% endif %}" id="adminToolsCollapse">
+                <ul class="nav flex-column ms-3">
+                    <li class="nav-item"><a href="/admin/users" class="nav-link {% if '/admin/users' in request.path %}active{% endif %}"><i class="fas fa-users-cog"></i> 用户管理</a></li>
+                    <li class="nav-item"><a href="/admin/logs" class="nav-link {% if '/admin/logs' in request.path %}active{% endif %}"><i class="fas fa-clipboard-list"></i> 系统日志</a></li>
+                </ul>
+            </div>
+        </li>
+        {% endif %}
+    </ul>
+</div>
+
+<script>
+    // 立即执行，在 DOM 加载前就设置初始状态
+    (function() {
+        // 创建一个 style 标签，立即设置初始展开状态
+        const style = document.createElement('style');
+        style.id = 'sidebar-collapse-inline';
+        document.head.appendChild(style);
+        
+        // DOM 加载完成后处理
+        function initCollapse() {
+            const collapseElements = document.querySelectorAll('.sidebar .collapse');
+            
+            collapseElements.forEach(function(collapse) {
+                // 如果初始是展开的，立即设置最终状态，避免任何闪烁
+                if (collapse.classList.contains('show')) {
+                    collapse.style.setProperty('max-height', '500px', 'important');
+                    collapse.style.setProperty('opacity', '1', 'important');
+                } else {
+                    collapse.style.setProperty('max-height', '0', 'important');
+                    collapse.style.setProperty('opacity', '0', 'important');
+                }
+                
+                // 拦截 Bootstrap 的 collapse 事件，完全接管
+                const toggle = collapse.previousElementSibling;
+                if (toggle && toggle.hasAttribute('data-bs-toggle')) {
+                    // 移除 Bootstrap 的默认行为
+                    toggle.removeAttribute('data-bs-toggle');
+                    toggle.setAttribute('data-custom-toggle', 'true');
+                    
+                    toggle.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        
+                        const isExpanded = collapse.classList.contains('show');
+                        
+                        if (isExpanded) {
+                            // 收起
+                            collapse.style.maxHeight = collapse.scrollHeight + 'px';
+                            collapse.offsetHeight; // 强制重排
+                            collapse.style.maxHeight = '0';
+                            collapse.style.opacity = '0';
+                            collapse.classList.remove('show');
+                            toggle.setAttribute('aria-expanded', 'false');
+                        } else {
+                            // 展开
+                            collapse.style.display = 'block';
+                            collapse.style.maxHeight = '0';
+                            collapse.style.opacity = '0';
+                            collapse.offsetHeight; // 强制重排
+                            collapse.style.maxHeight = '500px';
+                            collapse.style.opacity = '1';
+                            collapse.classList.add('show');
+                            toggle.setAttribute('aria-expanded', 'true');
+                        }
+                    });
+                }
+            });
+        }
+        
+        // 如果 DOM 已经加载，立即执行
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initCollapse);
+        } else {
+            initCollapse();
+        }
+    })();
+</script>
+

@@ -1,0 +1,34 @@
+mes:sap:disable_rff_hu
+目录
+Disable RFF HU(ID Label)
+Error Code(Keyword)
+Issue Detail Description
+System/application Owner
+步骤1 解决方法
+Disable RFF HU(ID Label)
+编辑
+Error Code(Keyword)
+RFF user request disable HU(ID Label)
+编辑
+Issue Detail Description
+Please describe the error,user request,or anything you want we do.
+if you have a picture, please insert the pic here
+编辑
+System/application Owner
+owner:Jack Zhu，MES中disable HU(ID Label)
+编辑
+步骤1 解决方法
+用户提供HU Number例如：500000500134065
+登录页面
+http://cvplblip02/wip_maintain/RF_huNO_Query.aspx
+，进行查询
+如果有绑定数据，请让用户自行在RFF App程序中进行自行删除
+如果没有绑定数据
+请登录
+MES > Setpup A > Trainning Control > HU Label
+,输入需要禁用的HU号码
+将isactive勾选去除即可禁用这个HU
+编辑
+mes/sap/disable_rff_hu.txt
+· 最后更改: 2024/11/28 06:14 由
+15084

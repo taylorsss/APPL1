@@ -1,0 +1,26 @@
+kgd:darwin_sys:kgd_wafer_score
+目录
+CP2.0物料 wafer score合并
+Error Code(Keyword)
+Issue Detail Description
+解决方法
+CP2.0物料 wafer score合并
+编辑
+Error Code(Keyword)
+CP2.0物料 wafer score合并，预计暂时support到1月底结束，如果对这个操作有不解或者不确认自己操作对不对的情况，可以联系Ye Wu
+编辑
+Issue Detail Description
+编辑
+解决方法
+例子
+例：第一条用户提供waferscore信息：54-81-15890-20KKS2， waferscore 1-9，数量是4，需要将waferscore >=1 and waferscore⇐9的4条数据的waferscore改成10
+首先要确认片数是相同的，例 ：select waferid ,waferscore from cp20waferfoups where wlbipn='54-81-15890-20KKS2' and waferscore >=1 and waferscore⇐9 and LOCATION='WIP2' and FOUPTYPE=3 （查出来的数量要与用户提供的wafer count一致，如果不一致让用户去检查）
+第一步： update K_KGDSKIPFILESUM set WAFER_SCORE=？ where wafer_id in (select WAFERID from cp20waferfoups where wlbipn='？' and waferscore >=？ and waferscore⇐？ and LOCATION='WIP2' and FOUPTYPE=3) and latest=1
+第二步： update cp20waferfoups set waferscore=？ where wlbipn='？' and waferscore >=？ and waferscore⇐？ and LOCATION='WIP2' and FOUPTYPE=3
+如果有特殊Fab的需要在后边额外加上and Fab =’E’的条件，如下 select waferid ,waferscore from cp20waferfoups where wlbipn='？' and waferscore >=？ and waferscore⇐？ and LOCATION='WIP2' and FOUPTYPE=3 and Fab= 'E'
+update K_KGDSKIPFILESUM set WAFER_SCORE=？ where wafer_id in (select WAFERID from cp20waferfoups where wlbipn='？' and waferscore >=？ and waferscore⇐？ and LOCATION='WIP2' and FOUPTYPE=3 and Fab= 'E') and latest=1
+update cp20waferfoups set waferscore=？ where wlbipn='？' and waferscore >=？ and waferscore⇐？ and LOCATION='WIP2' and FOUPTYPE=3 and Fab= 'E'
+编辑
+kgd/darwin_sys/kgd_wafer_score.txt
+· 最后更改: 2025/01/02 09:34 由
+33619

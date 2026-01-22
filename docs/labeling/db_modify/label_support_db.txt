@@ -1,0 +1,289 @@
+labeling:db_modify:label_support_db
+目录
+Label Support DB
+Error Code(Keyword)
+Issue Detail Description
+1、Replace UNITNO to HU
+2、Move the HU from the lot to new lot
+3、Move the lot to WH
+4、Delete the HU info in DB
+5、Delete the data in CIM--FGI QPB Setting
+6、Delete the HU ID/Delete the HU form lot
+7、MT/BOP label batch
+8、Product batch error, Comments system doesn't show label info
+9、Remove the label from bin seat
+10、Delete SN info
+11、The web link cannot scan
+12、Please help to change SKU
+13、Restore the inner to HU
+14、Re-send pack files
+15、Delete the HU , restore the label ID to the old HU
+16、Delete the HU SSD SN binding record
+17、这个lot已打过标签，不能再打印
+18、KDG label batch
+19、KGD Label Status网页不自动更新打印信息
+﻿
+Label Support DB
+夜班不操作数据库，邮件回复用户白天处理即可，紧急case请跟owner确认后，方可操作
+编辑
+Error Code(Keyword)
+标签无法打印，标签绑定错误需要还原，标签从库位里踢出
+编辑
+Issue Detail Description
+编辑
+1、Replace UNITNO to HU
+防伪码破损替换:
+相关数据库EIC/SUT
+查询表F_UINTLIST
+使用update语句将新的UNITNO替换掉旧的UNITNO
+如果STATUS状态是2的话，需要去SUT数据库将UNITNO也更新掉
+SQL语句如下：
+SELECT
+*
+FROM
+RF_UINTLIST
+WHERE
+HUNO
+=
+'500000120145821'
+;
+UPDATE
+RF_UINTLIST
+SET
+UNITNO
+=
+'888238327495'
+WHERE
+HUNO
+=
+'500000120145821'
+AND
+unitno
+=
+'888238332662'
+;
+编辑
+2、Move the HU from the lot to new lot
+操作的时候务必保证数据正确，假如原lot绑定了不止32个hu，可以查询用户提供的HU来更新LOT:
+登录EIC
+查询表RF_HANDLINGUNIT，RF_LOTTRACKOUT
+使用update语句，将两个表中的Lot更新下
+SQL语句如下：
+SELECT
+*
+FROM
+rf_handlingunit
+WHERE
+lotnum
+=
+'M1707TFCF5.13'
+;
+UPDATE
+rf_handlingunit
+SET
+lotnum
+=
+'M1707TFCF5.16'
+WHERE
+lotnum
+=
+'M1707TFCF5.13'
+;
+SELECT
+*
+FROM
+rf_lottrackout
+WHERE
+lotid
+=
+'M1707TFCF5.13'
+;
+UPDATE
+rf_lottrackout
+SET
+lotid
+=
+'M1707TFCF5.16'
+WHERE
+lotid
+=
+'M1707TFCF5.13'
+;
+编辑
+3、Move the lot to WH
+如果是拉回收货状态，就是把 w_waferskeleton表中的flag 改为1:
+登录EIC
+查询表：w_waferskeleton
+使用updata语句更新flag为1
+SQL语句：
+update  w_waferskeleton set flag='1' where labelid='X1176399';
+编辑
+4、Delete the HU info in DB
+下面这个PN由于CIM维护错误，打印出的HU是错误的，请帮忙删除以下HU信息:
+登录EIC
+查询表：rf_handlingunit
+使用delete语句将HU删除
+SQL语句：
+SELECT
+*
+FROM
+rf_handlingunit
+WHERE
+lotnum
+=
+'R1707TF50B'
+;
+DELETE
+rf_handlingunit
+WHERE
+lotnum
+=
+'R1707TF50B'
+;
+编辑
+5、Delete the data in CIM--FGI QPB Setting
+Please tell me how to checking the case we handled and how to follow up:
+登录EIC
+查询表：pk_prodinfor
+根据用户提供的prod_id,将查询出的数据删除
+SQL语句：
+select * from pk_prodinfor;
+编辑
+6、Delete the HU ID/Delete the HU form lot
+Please tell me how to checking the case we handled and how to follow up:
+登录EIC
+查询表：rf_handlingunit，cop_huinfo
+使用delete语句删除
+SQL语句：
+delete rf_handlingunit where huno='00000500000004972983'；
+delete cop_huinfo where huno='00000500000004972983'；
+select * from rf_handlingunit where huno='00000500000004972983'；
+select * from cop_huinfo where huno='00000500000004972983'；
+编辑
+7、MT/BOP label batch
+MT/BOP入库Batch实物标签和系统不符，产线需要领料出货，请尽快帮忙解决谢谢！:
+登录EIC，查询表：mes_defectlabelhistory
+可以根据lot或者lable ID，如果根据lot查询，需要加水location
+使用update将batchnun更新下
+SQL语句
+select * from mes_defectlabelhistory where labelid='GC31545892'；
+update mes_defectlabelhistory set batchnum='G100037749' where labelid='GC31545892'；
+编辑
+8、Product batch error, Comments system doesn't show label info
+晚班发现入库的产品Batch异常，确认系统Comments里也未显示“label”信息，该批物料无法正常入库:
+登录数据库EIC
+这张表可以搜到batch生产的时间 语句为：select * from gc_newbatch where lotnum='M1710MA1D9.07'
+这张表可以搜到打印标签的时间语句为：select * from mes_defectlabelhistory where labelid='GC31545892'
+两张表的时间应该是batch生成的时间早于打印标签的时间，如果相反，就会出现没有batch信息。
+在gc_newbatch这个表中找到newbatch,然后在前面加个G，例：G100040831，把这个更新到mes_defectlabelhistory表中的batchnum
+语句为：UPDATE mes_defectlabelhistory SET BATCHNUM='G100040831' where LABELID='GD07584575'
+数据更新完成后需要去mes>Ad-Hoc>lot modification>lot modify attributs输入lot，将batch也更新下
+编辑
+9、Remove the label from bin seat
+Please tell me how to checking the case we handled and how to follow up:
+数据库EIC，先查找，然后再把该条数据删除
+select * from mes_labelcombine where labelid='GD11612367' ；
+delete mes_labelcombine where labelid='GD11612367'；
+编辑
+10、Delete SN info
+在数据库中存在操作限制只允许work 一次，但是有时候客户需要rework，如果在数据库中有信息的话，就会认为已经工作过了，所以要把数据库中SN信息删除，数据在rf_uintlist表中（此case 要注意必须操作两个数据库，请谨慎操作）:
+到EIC数据库：select * from rf_uintlist where unitno='164558404727'
+搜到该信息，删除
+然后再到SUT数据库：select * from rf_uintlist where unitno='164558404727'
+搜到该信息，删除
+编辑
+11、The web link cannot scan
+关键字：The date processing is not finished ,please wait for a moment, your current operating is rejected
+无法扫货架，提示有未完成的操作，例如MT:
+登录EIC，使用下面的SQL语句查询哪个label id没有combine，让产线自己处理下即可：
+select * from mes_pnlocationtemp where DEPT='MT'；
+SELECT * FROM MES_LABELCOMBINE WHERE DEPT='MT' AND STATUS='1' AND line_BINSEAT='127' and labelcombine is null；
+编辑
+12、Please help to change SKU
+Please tell me how to checking the case we handled and how to follow up:
+登录EIC，查询表rf_uintlist/rf_handlingunit，哪个表中的pn有错，就改为正确的。
+如果rf_uintlist表中的status显示是2，则要到SUT中把rf_uintlist表中的pn也更新为正确的(一样的表名和字段)
+SQL语句如下：
+SELECT * FROM rf_uintlist where huno='500000138988564';
+select * from rf_handlingunit where lotnum='M1737T9AC3' and huno='500000138988564';
+update rf_uintlist set partno='SDSQXPJ-064G-ZN6M3' where huno='500000138988564';
+update rf_handlingunit set PRODUCTNAME='SDSQXPJ-064G-ZN6M3' where lotnum='M1737T9AC3' and huno='500000138988564';
+编辑
+13、Restore the inner to HU
+登录EIC
+把HU里面绑定的inner还原到指定的HU:update hu_detail set status='1' where inner_no='b1f574d7-02be-4e04-9dee-3a1e0e36d61f' and huno='00000500000019775081'
+还原inner label信息后删除HU标签信息：delete hu_detail where huno='00000500000004730399'
+删除cop_huinfo的HU信息：delete cop_huinfo where huno='00000500000004730399'
+删除qi_dnbatches的HU信息：delete qi_dnbatches where huid='00000500000004730399'
+编辑
+14、Re-send pack files
+数据库表：rf_handling,去数据库里面查询生成的时间，字段是create time，
+然后去服务器cvpcimip14上面，根据程序（会有文件路径和目标路径）的路径，找到大体的pack文件（点开以后里面会记录lotnum，可以检查是否是所需要的那个lot），
+然后把pack文件复制丢掉目标路径中。
+注：如果lot为mergelot，即多个lot合成一个，一般以MT开头的，则直接可以用程序手动输入lotnum，点击manul创建
+有关C002PACK，SAP没有收到帐的问题,以下是Helena给的方案
+SAP Provide Received WO/MES LOT/QTY
+Local App：check all packing info by WO。DB:select * from  rf_handlingunit where workorder=''
+Get MES LOT that need resend file,Accounding to ‘create_time’ to check backup file:Backfile path:
+\\cvpcimip14\d$\C002PACK_FILE_BACKUP
+;Resend file method :
+Put Backup file to MES path :
+\\cvpmesip14\D$\AutoPack
+When file is disappeared, resent file successful.Otherwise,need Wei Tang/Bryan to check cvpcimip14 task.
+Another resend file by program:
+\\cvpcimip14\d$\CIM_Apps\C002_Auot_Pack_Manual
+need resend MES lot, Click Generate Button. It will create new packing file to
+\\cvpmesip14\D$\AutoPack
+编辑
+15、Delete the HU , restore the label ID to the old HU
+FG拆分批 , Return HU 无法打印：以下这批拆分批的共计19ea，拆分为5ea+14ea,op在绑定HU时将return 的14ea  label ID:cde0e9eb-5385-4450-992b-ce6222311784绑定到shipping HU:500000005190899里面了，请帮忙将这个shipping HU删除，把里面的label ID绑定到原来的HU:500000007837983/19里面，谢谢！:
+500000005190899是错误的HU,信息需要删除
+SQL语句如下：
+delete qi_dnbatches where huid='00000500000005190899'
+delete hu_detail where inner_no='cde0e9eb-5385-4450-992b-ce6222311784' and huno='00000500000005190899'
+delete  cop_huinfo where huno='00000500000005190899'
+500000007837983 原来HU,数据还原到回来
+SQL如下：
+select * from hu_detail where inner_no='cde0e9eb-5385-4450-992b-ce6222311784' and huno='00000500000007837983'
+update hu_detail set status='1' where inner_no='cde0e9eb-5385-4450-992b-ce6222311784' and huno='00000500000007837
+编辑
+16、Delete the HU SSD SN binding record
+产线有UI可以自己处理删除SN的操作，对于这部分的DB操作，请大家不要做了，让产线自己联系如下人员
+http://cvplblip02/wip_maintain/RF_Synthesis_Operation.aspx
+ID:15943/ 10814/ 11276 /5178
+先删除SUT中的unitno记录，然后再去EIC删除相关的UNITNO记录:
+SUT数据库SQL语句：
+delete rf_uintlist where huno in ('500000091616052','500000091616152',…'500000091637452')
+EIC数据库SQL语句：
+第一：delete  rf_uintlist where huno in (
+select huno from rf_handlingunit where workorder='000009446938' and lotnum in ('M1744TF0A9','M1744TF0A9.01'))
+第二：delete rf_handlingunit where workorder='000009446938' and lotnum in ('M1744TF0A9','M1744TF0A9.01')
+编辑
+17、这个lot已打过标签，不能再打印
+查询数据库表mes_defectlabelhistory，查看lot打印标签的记录，将用户打印的label id提供给用户，并问用户是否可以取消该标签，然后让用户补打
+编辑
+18、KDG label batch
+这个请找L2进行修改，除了之前定义的DB修改，不能进行其他数据库修改操作
+下面0 yield拆完片后MT信息batch不符，实际batch是N021230327，导出来的MT信息batch是N011230327。请帮忙处理;
+网址：
+http://cvplblip03/WIP4_5/WaferSkeletonMatlForm.aspx
+;
+ Label ID: X1575873;
+登录EIC，查询表：W_WaferSkeleton
+
+可以根据lable ID查询,
+
+select * from W_WaferSkeleton where labelid='X1575873';
+
+使用update将batchnun更新下
+update W_WaferSkeleton set batch_num='N021230327' where labelid='X1575873';
+编辑
+19、KGD Label Status网页不自动更新打印信息
+用户反馈这个link不更新数据，里面部分lot实际已经打印过标签了，但是还显示在这个网页里面，网址：
+http://cvpcimip16/cims/VBScript/KGDNoLabelLot.asp
+原因：用户用的MES系统打的标签，而Helena确认该网页只适用于CIM系统打的标签
+处理：Helena手动删除不更新的打印标签记录(由Helena从DB中删除相关数据)，用户和Jack Zhu讨论用MES生成一个新的打印报表。
+编辑
+labeling/db_modify/label_support_db.txt
+· 最后更改: 2025/09/11 04:49 由
+33619

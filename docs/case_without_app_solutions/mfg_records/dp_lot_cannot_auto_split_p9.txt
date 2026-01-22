@@ -1,0 +1,24 @@
+case_without_app_solutions:mfg_records:dp_lot_cannot_auto_split_p9
+目录
+DP多台机器物料没有完成分批
+Issue Detail Description
+解决流程
+该问题的onwer
+DP多台机器物料没有完成分批
+编辑
+Issue Detail Description
+编辑
+解决流程
+背景：用户反馈有部分lot在DP站没有完成全部分批，lot就自动转账到了2037站，如图1图2
+原因：经过Randy检查，异常lot在当前RMS逻辑下请求MES系统分批时报警，报警如下：  DBG019  ASD00016 : Lot进行分批操作，操作结果[The object Lot with instance id‘480237800183abcc’ has been modified by someone else.  Please redo your changes.]。报警的意思是：这个lot正在被某个程序处理或者占用，需要等其他程序处理完成后，再次触发MES系统进行分批，当前RMS没有再次触发MES分批的功能。
+处理：用户将剩余未分批的物料手动做分批。
+更新：MES增加了站点逻辑，目前RMS分批的逻辑判断时间太久，导致RMS还没有判断分批就已经触发了move lot的动作，导致无法继续分批，由于逻辑变动比较大，Shai需要和Binbin沟通一下如何修改逻辑。
+更新：Xin Tian 提交新的VFCCB来解决DP分批逻辑冲突。
+编辑
+该问题的onwer
+IT：Shai Zhang
+PE: Tian Xin
+编辑
+case_without_app_solutions/mfg_records/dp_lot_cannot_auto_split_p9.txt
+· 最后更改: 2024/05/14 09:09 由
+33619

@@ -1,0 +1,24 @@
+cim:marking_download:marking_spec_operation
+目录
+Marking Spec Operation
+Error Code(Keyword)
+Request Description
+1、Add Marking Spec
+Marking Spec Operation
+编辑
+Error Code(Keyword)
+编辑
+Request Description
+添加印字逻辑，用户发邮件过来，记得看下有没有提供参考的PN
+创建印字逻辑，参考xx
+编辑
+1、Add Marking Spec
+添加新的markingspec到CIM中，请邮件cc helena知晓
+用登陆账号ad\svc-csj-sip-sat登录服务器csj-mp-satapp01
+在D:\CamStarXml\inifolder,找到MarkingSpecs.ini文件
+先备份(重命名后缀加上操作的日期)
+然后打开文件，搜索找到参考的PN（54-35-06011）所在的group，在该group下方增加新的PN，保存并关闭该配置文件即可
+编辑
+cim/marking_download/marking_spec_operation.txt
+· 最后更改: 2024/11/07 06:26 由
+15084

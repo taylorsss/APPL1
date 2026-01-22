@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>仪表板 - 公司系统</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap.min.css') }}">
+    <!-- Font Awesome CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='all.min.css') }}">
+
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* 固定顶部导航栏 */
+        .navbar {
+            background: var(--primary-color);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1050;
+        }
+
+        /* 固定侧边栏 */
+        .sidebar {
+            background: white;
+            position: fixed;
+            top: 56px;
+            bottom: 0;
+            left: 0;
+            width: 220px;
+            padding-top: 1rem;
+            overflow-y: auto;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+            z-index: 1040;
+        }
+
+        .main-content {
+            margin-left: 220px;
+            margin-top: 56px;
+            padding: 30px;
+        }
+
+        .sidebar .nav-link {
+            color: #495057;
+            padding: 12px 20px;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar .nav-link:hover {
+            background-color: #f8f9fa;
+            border-left-color: #dee2e6;
+        }
+
+        .sidebar .nav-link.active {
+            background-color: #e9f7fe;
+            border-left-color: var(--secondary-color);
+            color: var(--secondary-color);
+            font-weight: 500;
+        }
+
+        .sidebar .nav-link i {
+            width: 20px;
+            margin-right: 10px;
+            text-align: center;
+        }
+
+        .sidebar .collapse .nav-link {
+            padding: 8px 20px 8px 40px;
+            font-size: 0.9rem;
+        }
+
+        .sidebar .collapse .nav-link i {
+            width: 16px;
+            margin-right: 8px;
+        }
+
+        /* 修复折叠菜单闪烁问题 */
+        .sidebar .collapse {
+            transition: height 0.35s ease;
+            min-height: 0;
+        }
+
+        .sidebar .collapse .nav {
+            min-height: 0;
+        }
+
+        /* 确保管理员菜单在底部 */
+        .sidebar .nav {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .sidebar .nav-item.mt-auto {
+            margin-top: auto;
+        }
+
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .welcome-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            margin-right: 20px;
+        }
+
+        .stat-card {
+            border-left: 4px solid;
+        }
+
+        .stat-card.primary { border-left-color: var(--secondary-color); }
+        .stat-card.success { border-left-color: #2ecc71; }
+        .stat-card.warning { border-left-color: #f39c12; }
+        .stat-card.danger  { border-left-color: #e74c3c; }
+
+        .admin-badge {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .user-badge {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* 公司导航卡片 */
+        .nav-card {
+            transition: all 0.3s ease;
+        }
+
+        .nav-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .favorite-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.8);
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .nav-card:hover .favorite-btn { opacity: 1; }
+        .favorite-btn.active { opacity: 1; color: #e74c3c; }
+
+        .search-box {
+            max-width: 500px;
+            margin: 0 auto 30px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 顶部导航栏 -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#">
+            <i class="fas fa-tachometer-alt me-2"></i> OPs 常用系统门户
+        </a>
+        <div class="navbar-nav ms-auto">
+            <div class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" data-bs-toggle="dropdown">
+                    <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-2" style="width:32px;height:32px;">
+                        <i class="fas fa-user text-dark"></i>
+                    </div>
+                    {{ user.display_name }}
+                    {% if user.role == 'admin' %}
+                        <span class="admin-badge ms-2">管理员</span>
+                    {% else %}
+                        <span class="user-badge ms-2">普通用户</span>
+                    {% endif %}
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i>个人信息</a></li>
+                    <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i>设置</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="/logout"><i class="fas fa-sign-out-alt me-2"></i>退出登录</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- 侧边栏 -->
+{% include '_sidebar_unified.html' %}
+
+<!-- 主内容 -->
+<div class="main-content">
+    <div class="card welcome-card mb-4">
+        <div class="card-body d-flex align-items-center">
+            <div class="user-avatar"><i class="fas fa-user"></i></div>
+            <div>
+                <h3>欢迎回来，{{ user.display_name }}！</h3>
+                <p>今天是 <span id="currentDate"></span>，祝您工作愉快！</p>
+                {% if user.role == 'admin' %}
+                <p>您拥有 <strong>管理员权限</strong>。</p>
+                {% else %}
+                <p>您拥有 <strong>普通用户权限</strong>。</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+                <!-- 用户信息卡片 -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-white">
+                                <h5 class="card-title mb-0"><i class="fas fa-id-card me-2"></i>账户信息</h5>
+                            </div>
+                            <div class="card-body">
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <td width="30%"><strong>显示名称</strong></td>
+                                        <td>{{ user.display_name }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>用户名</strong></td>
+                                        <td>{{ user.username }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>邮箱</strong></td>
+                                        <td>{{ user.email or '未设置' }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>用户角色</strong></td>
+                                        <td>
+                                            {% if user.role == 'admin' %}
+                                            <span class="admin-badge">管理员</span>
+                                            {% else %}
+                                            <span class="user-badge">普通用户</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-white">
+                                <h5 class="card-title mb-0"><i class="fas fa-shield-alt me-2"></i>认证信息</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="alert alert-success">
+                                    <i class="fas fa-check-circle me-2"></i>
+                                    <strong>账号认证成功</strong>
+                                    <p class="mb-0 mt-1">您的账户已通过公司域控制器验证</p>
+                                </div>
+                                <p class="text-muted small">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    认证方式: Active Directory
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 公司导航页面 -->
+                <div id="company-nav" class="mb-5">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2><i class="fas fa-compass me-2"></i>公司导航</h2>
+                        <div class="search-box">
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                                <input type="text" class="form-control" placeholder="搜索系统、工具或资源..." id="navSearch">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 快捷链接 -->
+                    <div class="card quick-links mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3"><i class="fas fa-bolt me-2"></i>常用快捷链接</h5>
+                            <div class="row g-3">
+                                <div class="col-md-3 col-6">
+                                    <a href="http://csj-op-applib01.ad.shared:8800/doku.php" class="btn btn-outline-primary w-100" target="_blank">
+                                        <i class="fas fa-envelope me-2"></i>Doku
+                                    </a>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <a href="http://csj-mp-cpweb01/CIMS/UI/CIM_Automation/Account/Login" class="btn btn-outline-success w-100" target="_blank">
+                                        <i class="fas fa-calendar me-2"></i>CIMAdmin
+                                    </a>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <a href="http://csj-mp-eapweblb.wdc.com/EAPAdmin/Dashboard/Index" class="btn btn-outline-info w-100" target="_blank">
+                                        <i class="fas fa-file-alt me-2"></i>EAPAdmin
+                                    </a>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <a href="http://csj-mp-rtdweblb.wdc.com/RTDAdmin/Admin/Login/Login" class="btn btn-outline-danger w-100" target="_blank">
+                                        <i class="fas fa-tasks me-2"></i>RTDAdmin
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 办公系统 -->
+                    <div class="department-section">
+                        <div class="department-header">
+                            <h4><i class="fas fa-desktop me-2"></i>办公系统</h4>
+                            <p class="text-muted mb-0">日常办公所需的各种系统和工具</p>
+                        </div>
+                        <div class="row g-4">
+                            <div class="col-xl-3 col-lg-4 col-md-6">
+                                <div class="card nav-card oa h-100 position-relative">
+                                    <button class="favorite-btn" data-system="oa-system">
+                                        <i class="far fa-star"></i>
+                                    </button>
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-file-contract nav-icon text-primary"></i>
+                                        <h5 class="card-title">SPAS系统</h5>
+                                        <p class="card-text">办公自动化流程审批</p>
+                                        <a href="https://cvppasip02.ad.shared/SPAS/Index.aspx?Language=CHN" class="btn btn-primary" target="_blank">使用AD账号进入系统</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-lg-4 col-md-6">
+                                <div class="card nav-card hr h-100 position-relative">
+                                    <button class="favorite-btn" data-system="hr-system">
+                                        <i class="far fa-star"></i>
+                                    </button>
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-users nav-icon text-success"></i>
+                                        <h5 class="card-title">跳板机Jumpserver</h5>
+                                        <p class="card-text">服务器安全堡垒机</p>
+                                        <a href="https://10.71.68.177/" class="btn btn-success" target="_blank">使用AD账号进入系统</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-lg-4 col-md-6">
+                                <div class="card nav-card finance h-100 position-relative">
+                                    <button class="favorite-btn" data-system="finance-system">
+                                        <i class="far fa-star"></i>
+                                    </button>
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-chart-line nav-icon text-warning"></i>
+                                        <h5 class="card-title">CheckMK</h5>
+                                        <p class="card-text">查看产线机台的网络状况</p>
+                                        <a href="http://csj-mp-mfgcmk01.wdc.com/CSJ_MFG/check_mk/login.py" class="btn btn-warning" target="_blank">使用AD账号进入系统</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-lg-4 col-md-6">
+                                <div class="card nav-card it h-100 position-relative">
+                                    <button class="favorite-btn" data-system="it-system">
+                                        <i class="far fa-star"></i>
+                                    </button>
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-tools nav-icon text-info"></i>
+                                        <h5 class="card-title">VMware</h5>
+                                        <p class="card-text">服务器状态监控</p>
+                                        <a href="https://csj-op-vmmprod.ad.shared/" class="btn btn-info" target="_blank">使用mfgsupport@vsphere.jv进入系统</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 部门系统 -->
+                    <div class="department-section">
+                        <div class="department-header">
+                            <h4><i class="fas fa-sitemap me-2"></i>部门系统</h4>
+                            <p class="text-muted mb-0">各部门专用系统和工具</p>
+                        </div>
+                        <div class="row g-4">
+                            <div class="col-xl-3 col-lg-4 col-md-6">
+                                <div class="card nav-card sales h-100 position-relative">
+                                    <button class="favorite-btn" data-system="sales-system">
+                                        <i class="far fa-star"></i>
+                                    </button>
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-chart-bar nav-icon text-danger"></i>
+                                        <h5 class="card-title">Snow管理</h5>
+                                        <p class="card-text">Snow管理系统</p>
+                                        <a href="https://spotfiresdss.wdc.com/spotfire/wp/analysis?file=/BusinessUnits/IT/_Analyses/SAP/IT_SNOW_DETAIL&waid=d8r-LdfanEOH7EqkIigLP-161031b669AcoL&wavid=0" class="btn btn-danger" target="_blank">使用AD账号进入系统</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-lg-4 col-md-6">
+                                <div class="card nav-card support h-100 position-relative">
+                                    <button class="favorite-btn" data-system="support-system">
+                                        <i class="far fa-star"></i>
+                                    </button>
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-headset nav-icon text-success"></i>
+                                        <h5 class="card-title">IT支持</h5>
+                                        <p class="card-text">提交SPAS申请</p>
+                                        <a href="https://cvppasip02.ad.shared/SPAS/ItemITSelect.html?IsSpecial=0&Version=9" class="btn btn-success" target="_blank">使用AD账号进入系统</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-lg-4 col-md-6">
+                                <div class="card nav-card it h-100 position-relative">
+                                    <button class="favorite-btn" data-system="dev-system">
+                                        <i class="far fa-star"></i>
+                                    </button>
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-code nav-icon text-purple"></i>
+                                        <h5 class="card-title">SolaWinds</h5>
+                                        <p class="card-text">数据库的性能监控</p>
+                                        <a href="https://csj-dd-orarpt01.wdc.com:8124/iwc/login.iwc" class="btn btn-purple" style="background-color: #9b59b6; border-color: #9b59b6; color: white;" target="_blank">使用Readonly账号进入系统</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-lg-4 col-md-6">
+                                <div class="card nav-card finance h-100 position-relative">
+                                    <button class="favorite-btn" data-system="project-system">
+                                        <i class="far fa-star"></i>
+                                    </button>
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-project-diagram nav-icon text-info"></i>
+                                        <h5 class="card-title">Darwin</h5>
+                                        <p class="card-text">Darwin UI</p>
+                                        <a href="https://darwin-ui-mfg-sdsm.edge.sandisk.com/StatusTracker" class="btn btn-info" target="_blank">使用Sandisk账号进入系统</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 工具和资源 -->
+                    <div class="department-section">
+                        <div class="department-header">
+                            <h4><i class="fas fa-toolbox me-2"></i>工具和资源</h4>
+                            <p class="text-muted mb-0">实用工具和公司资源</p>
+                        </div>
+                        <div class="row g-4">
+                            <div class="col-xl-3 col-lg-4 col-md-6">
+                                <div class="card nav-card oa h-100">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-book nav-icon text-primary"></i>
+                                        <h5 class="card-title">知识库</h5>
+                                        <p class="card-text">公司文档和知识分享</p>
+                                        <a href="http://csj-op-applib01.ad.shared:8800/doku.php?id=start" class="btn btn-outline-primary" target="_blank">查看</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-lg-4 col-md-6">
+                                <div class="card nav-card hr h-100">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-graduation-cap nav-icon text-success"></i>
+                                        <h5 class="card-title">XXXX</h5>
+                                        <p class="card-text">待开发</p>
+                                        <a href="#" class="btn btn-outline-success">查询</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-lg-4 col-md-6">
+                                <div class="card nav-card finance h-100">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-newspaper nav-icon text-warning"></i>
+                                        <h5 class="card-title">AD信息查询</h5>
+                                        <p class="card-text">查询AD账号的状态</p>
+                                        <a href="/adinfocheck" class="btn btn-outline-warning">查看AD信息</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-3 col-lg-4 col-md-6">
+                                <div class="card nav-card it h-100">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-phone-alt nav-icon text-info"></i>
+                                        <h5 class="card-title">通讯录</h5>
+                                        <p class="card-text">员工联系方式和部门</p>
+                                        <a href="/phone-num" class="btn btn-outline-info">进入系统</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+<!--                &lt;!&ndash; 管理员专属功能卡片 &ndash;&gt;-->
+<!--                {% if user.role == 'admin' %}-->
+<!--                <div class="row mb-4">-->
+<!--                    <div class="col-12">-->
+<!--                        <h4 class="mb-3"><i class="fas fa-crown me-2"></i>管理员功能</h4>-->
+<!--                    </div>-->
+<!--                    <div class="col-xl-3 col-md-6 mb-4">-->
+<!--                        <div class="card stat-card primary h-100">-->
+<!--                            <div class="card-body">-->
+<!--                                <div class="d-flex justify-content-between">-->
+<!--                                    <div>-->
+<!--                                        <h5 class="card-title text-muted">用户管理</h5>-->
+<!--                                        <p class="mb-0">管理用户权限和角色</p>-->
+<!--                                    </div>-->
+<!--                                    <div class="align-self-center">-->
+<!--                                        <i class="fas fa-users-cog fa-2x text-secondary"></i>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+<!--                                <div class="mt-3">-->
+<!--                                    <a href="/admin/users" class="btn btn-sm btn-outline-primary">进入管理</a>-->
+<!--                                </div>-->
+<!--                            </div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+
+<!--                    <div class="col-xl-3 col-md-6 mb-4">-->
+<!--                        <div class="card stat-card success h-100">-->
+<!--                            <div class="card-body">-->
+<!--                                <div class="d-flex justify-content-between">-->
+<!--                                    <div>-->
+<!--                                        <h5 class="card-title text-muted">系统日志</h5>-->
+<!--                                        <p class="mb-0">查看系统操作记录</p>-->
+<!--                                    </div>-->
+<!--                                    <div class="align-self-center">-->
+<!--                                        <i class="fas fa-clipboard-list fa-2x text-success"></i>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+<!--                                <div class="mt-3">-->
+<!--                                    <a href="/admin/logs" class="btn btn-sm btn-outline-success">查看日志</a>-->
+<!--                                </div>-->
+<!--                            </div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+
+<!--                    <div class="col-xl-3 col-md-6 mb-4">-->
+<!--                        <div class="card stat-card warning h-100">-->
+<!--                            <div class="card-body">-->
+<!--                                <div class="d-flex justify-content-between">-->
+<!--                                    <div>-->
+<!--                                        <h5 class="card-title text-muted">系统状态</h5>-->
+<!--                                        <p class="mb-0">监控系统运行状态</p>-->
+<!--                                    </div>-->
+<!--                                    <div class="align-self-center">-->
+<!--                                        <i class="fas fa-heartbeat fa-2x text-warning"></i>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+<!--                                <div class="mt-3">-->
+<!--                                    <a href="#" class="btn btn-sm btn-outline-warning">查看状态</a>-->
+<!--                                </div>-->
+<!--                            </div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+
+<!--                    <div class="col-xl-3 col-md-6 mb-4">-->
+<!--                        <div class="card stat-card danger h-100">-->
+<!--                            <div class="card-body">-->
+<!--                                <div class="d-flex justify-content-between">-->
+<!--                                    <div>-->
+<!--                                        <h5 class="card-title text-muted">备份恢复</h5>-->
+<!--                                        <p class="mb-0">系统数据备份与恢复</p>-->
+<!--                                    </div>-->
+<!--                                    <div class="align-self-center">-->
+<!--                                        <i class="fas fa-database fa-2x text-danger"></i>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+<!--                                <div class="mt-3">-->
+<!--                                    <a href="#" class="btn btn-sm btn-outline-danger">备份设置</a>-->
+<!--                                </div>-->
+<!--                            </div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--                {% endif %}-->
+
+<!--                &lt;!&ndash; 普通功能卡片 &ndash;&gt;-->
+<!--                <h4 class="mb-3">系统概览</h4>-->
+<!--                <div class="row">-->
+<!--                    <div class="col-xl-3 col-md-6 mb-4">-->
+<!--                        <div class="card stat-card primary h-100">-->
+<!--                            <div class="card-body">-->
+<!--                                <div class="d-flex justify-content-between">-->
+<!--                                    <div>-->
+<!--                                        <h5 class="card-title text-muted">在线用户</h5>-->
+<!--                                        <h3 class="mb-0">42</h3>-->
+<!--                                    </div>-->
+<!--                                    <div class="align-self-center">-->
+<!--                                        <i class="fas fa-users fa-2x text-secondary"></i>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+<!--                            </div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+
+<!--                    <div class="col-xl-3 col-md-6 mb-4">-->
+<!--                        <div class="card stat-card success h-100">-->
+<!--                            <div class="card-body">-->
+<!--                                <div class="d-flex justify-content-between">-->
+<!--                                    <div>-->
+<!--                                        <h5 class="card-title text-muted">今日登录</h5>-->
+<!--                                        <h3 class="mb-0">127</h3>-->
+<!--                                    </div>-->
+<!--                                    <div class="align-self-center">-->
+<!--                                        <i class="fas fa-sign-in-alt fa-2x text-success"></i>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+<!--                            </div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+
+<!--                    <div class="col-xl-3 col-md-6 mb-4">-->
+<!--                        <div class="card stat-card warning h-100">-->
+<!--                            <div class="card-body">-->
+<!--                                <div class="d-flex justify-content-between">-->
+<!--                                    <div>-->
+<!--                                        <h5 class="card-title text-muted">待处理</h5>-->
+<!--                                        <h3 class="mb-0">8</h3>-->
+<!--                                    </div>-->
+<!--                                    <div class="align-self-center">-->
+<!--                                        <i class="fas fa-tasks fa-2x text-warning"></i>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+<!--                            </div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+
+<!--                    <div class="col-xl-3 col-md-6 mb-4">-->
+<!--                        <div class="card stat-card danger h-100">-->
+<!--                            <div class="card-body">-->
+<!--                                <div class="d-flex justify-content-between">-->
+<!--                                    <div>-->
+<!--                                        <h5 class="card-title text-muted">系统状态</h5>-->
+<!--                                        <h3 class="mb-0">正常</h3>-->
+<!--                                    </div>-->
+<!--                                    <div class="align-self-center">-->
+<!--                                        <i class="fas fa-heartbeat fa-2x text-danger"></i>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+<!--                            </div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--            </div>-->
+<!--        </div>-->
+  </div>
+
+   <script src="/static/bootstrap.bundle.min.js"></script>
+    <script>
+        // 显示当前日期
+        const now = new Date();
+        const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+        document.getElementById('currentDate').textContent = now.toLocaleDateString('zh-CN', options);
+
+        // 导航搜索功能
+        document.getElementById('navSearch').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const cards = document.querySelectorAll('.nav-card');
+
+            cards.forEach(card => {
+                const title = card.querySelector('.card-title').textContent.toLowerCase();
+                const description = card.querySelector('.card-text').textContent.toLowerCase();
+
+                if (title.includes(searchTerm) || description.includes(searchTerm)) {
+                    card.parentElement.style.display = 'block';
+                } else {
+                    card.parentElement.style.display = 'none';
+                }
+            });
+        });
+
+        // 收藏功能
+        document.querySelectorAll('.favorite-btn').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                const icon = this.querySelector('i');
+                const system = this.getAttribute('data-system');
+
+                if (icon.classList.contains('far')) {
+                    icon.classList.remove('far');
+                    icon.classList.add('fas', 'active');
+                    // 这里可以添加保存到本地存储或发送到服务器的代码
+                    localStorage.setItem(`favorite-${system}`, 'true');
+                } else {
+                    icon.classList.remove('fas', 'active');
+                    icon.classList.add('far');
+                    // 这里可以添加从本地存储删除的代码
+                    localStorage.removeItem(`favorite-${system}`);
+                }
+            });
+
+            // 加载收藏状态
+            const system = button.getAttribute('data-system');
+            if (localStorage.getItem(`favorite-${system}`) === 'true') {
+                const icon = button.querySelector('i');
+                icon.classList.remove('far');
+                icon.classList.add('fas', 'active');
+            }
+        });
+
+        // 平滑滚动到导航部分
+        document.querySelector('a[href="#company-nav"]').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('company-nav').scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+    </script>
+</body>
+</html>

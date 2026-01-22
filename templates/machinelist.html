@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>机器列表 - 公司仪表板</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='all.min.css') }}">
+  <style>
+    :root {
+        --primary-color: #2c3e50;
+        --secondary-color: #3498db;
+    }
+
+    body {
+      background-color: #f8f9fa;
+      font-family: "Microsoft YaHei", sans-serif;
+      overflow-x: hidden;
+    }
+
+    .navbar {
+        background: var(--primary-color);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        position: fixed;
+        top: 0;
+        width: 100%;
+        z-index: 1050;
+    }
+
+    .sidebar {
+        background: white;
+        position: fixed;
+        top: 56px;
+        bottom: 0;
+        left: 0;
+        width: 220px;
+        padding-top: 1rem;
+        overflow-y: auto;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+        z-index: 1040;
+    }
+
+    .main-content {
+        margin-left: 220px;
+        margin-top: 56px;
+        padding: 30px;
+        min-height: calc(100vh - 56px);
+    }
+
+    .sidebar .nav-link {
+        color: #495057;
+        padding: 12px 20px;
+        border-left: 3px solid transparent;
+    }
+
+    .sidebar .nav-link:hover {
+        background-color: #f8f9fa;
+        border-left-color: #dee2e6;
+    }
+
+    .sidebar .nav-link.active {
+        background-color: #e9f7fe;
+        border-left-color: var(--secondary-color);
+        color: var(--secondary-color);
+        font-weight: 500;
+    }
+
+    .sidebar .nav-link i {
+        width: 20px;
+        margin-right: 10px;
+        text-align: center;
+    }
+
+    .sidebar .collapse .nav-link {
+        padding: 8px 20px 8px 40px;
+        font-size: 0.9rem;
+    }
+
+    .sidebar .collapse .nav-link i {
+        width: 16px;
+        margin-right: 8px;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-weight: bold;
+      color: #343a40;
+    }
+    .filter-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    .filter-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    select, input {
+      border-radius: 20px;
+      border: 1px solid #ced4da;
+      padding: 6px 12px;
+    }
+    .table-container {
+      max-height: 75vh;
+      overflow-y: auto;
+      background-color: #fff;
+      border-radius: 10px;
+      padding: 15px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    table {
+      width: 100%;
+    }
+    thead th {
+      position: sticky;
+      top: 0;
+      background-color: #007bff;
+      color: white;
+      text-align: center;
+      z-index: 1;
+    }
+    tbody tr:nth-child(even) {
+      background-color: #f2f2f2;
+    }
+    tbody tr:hover {
+      background-color: #d9edf7;
+    }
+    .pagination {
+      display: flex;
+      justify-content: center;
+      margin-top: 10px;
+      gap: 5px;
+    }
+    .pagination button {
+      border: none;
+      padding: 5px 10px;
+      border-radius: 5px;
+      background-color: #007bff;
+      color: white;
+      cursor: pointer;
+    }
+    .pagination button:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+    .page-info {
+      text-align: center;
+      color: #555;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- 顶部导航栏 -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/dashboard">
+            <i class="fas fa-industry me-2"></i> 机器列表
+        </a>
+        <div class="navbar-nav ms-auto">
+            <div class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" data-bs-toggle="dropdown">
+                    <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-2" style="width:32px;height:32px;">
+                        <i class="fas fa-user text-dark"></i>
+                    </div>
+                    {% if user %}{{ user.display_name }}{% else %}用户{% endif %}
+                    {% if user and user.role == 'admin' %}
+                        <span class="badge bg-danger ms-2">管理员</span>
+                    {% else %}
+                        <span class="badge bg-secondary ms-2">普通用户</span>
+                    {% endif %}
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="/dashboard"><i class="fas fa-home me-2"></i>返回仪表板</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="/logout"><i class="fas fa-sign-out-alt me-2"></i>退出登录</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- 侧边栏 -->
+{% include '_sidebar_unified.html' %}
+
+<!-- 主内容 -->
+<div class="main-content">
+  <div class="container-fluid">
+    <h2>🖥️ 机器列表 (Machine List)</h2>
+
+    <div class="filter-bar">
+      <div class="filter-group">
+        <select id="idfFilter" onchange="filterAndPaginate()">
+          <option value="">全部 IDF</option>
+        </select>
+        <select id="esetFilter" onchange="filterAndPaginate()">
+          <option value="">全部 ESET</option>
+        </select>
+        <select id="vlanFilter" onchange="filterAndPaginate()">
+          <option value="">全部 VLAN</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <input type="text" id="searchInput" placeholder="🔍 搜索关键字..." onkeyup="filterAndPaginate()">
+        <select id="rowsPerPage" onchange="filterAndPaginate()">
+          <option value="10">每页 10 行</option>
+          <option value="20" selected>每页 20 行</option>
+          <option value="50">每页 50 行</option>
+          <option value="100">每页 100 行</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-container">
+      {% if data %}
+      <table class="table table-bordered table-striped table-hover">
+        <thead>
+          <tr>
+            {% for col in columns %}
+            <th>{{ col }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody id="dataTable">
+          {% for row in data %}
+          <tr>
+            {% for col in columns %}
+            <td>{{ row[col] }}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div id="paginationControls" class="pagination"></div>
+      <div class="page-info" id="pageInfo"></div>
+      {% else %}
+      <div class="no-data">
+        <p>⚠️ 暂无数据</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <script>
+    let currentPage = 1;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const idfSet = new Set();
+      const esetSet = new Set();
+      const vlanSet = new Set();
+      const rows = document.querySelectorAll("#dataTable tr");
+      const headers = Array.from(document.querySelectorAll("thead th")).map(th => th.innerText.trim());
+
+      rows.forEach(row => {
+        const cells = row.querySelectorAll("td");
+        const rowData = {};
+        headers.forEach((key, idx) => rowData[key] = cells[idx]?.innerText.trim() || "");
+        if (rowData["IDF"]) idfSet.add(rowData["IDF"]);
+        if (rowData["ESET"]) esetSet.add(rowData["ESET"]);
+        if (rowData["VLAN"]) vlanSet.add(rowData["VLAN"]);
+      });
+
+      const fillSelect = (id, values) => {
+        const sel = document.getElementById(id);
+        Array.from(values).sort().forEach(v => {
+          const opt = document.createElement("option");
+          opt.value = v;
+          opt.textContent = v;
+          sel.appendChild(opt);
+        });
+      };
+      fillSelect("idfFilter", idfSet);
+      fillSelect("esetFilter", esetSet);
+      fillSelect("vlanFilter", vlanSet);
+      filterAndPaginate();
+    });
+
+    function filterAndPaginate() {
+      const search = document.getElementById("searchInput").value.toLowerCase();
+      const idf = document.getElementById("idfFilter").value;
+      const eset = document.getElementById("esetFilter").value;
+      const vlan = document.getElementById("vlanFilter").value;
+      const rows = document.querySelectorAll("#dataTable tr");
+      const headers = Array.from(document.querySelectorAll("thead th")).map(th => th.innerText.trim());
+
+      let visibleRows = [];
+      rows.forEach(row => {
+        const cells = row.querySelectorAll("td");
+        const rowData = {};
+        headers.forEach((key, idx) => rowData[key] = cells[idx]?.innerText.trim() || "");
+
+        const matchSearch = row.innerText.toLowerCase().includes(search);
+        const matchIDF = !idf || rowData["IDF"] === idf;
+        const matchESET = !eset || rowData["ESET"] === eset;
+        const matchVLAN = !vlan || rowData["VLAN"] === vlan;
+        if (matchSearch && matchIDF && matchESET && matchVLAN) visibleRows.push(row);
+      });
+
+      const rowsPerPage = parseInt(document.getElementById("rowsPerPage").value);
+      const totalPages = Math.ceil(visibleRows.length / rowsPerPage);
+      if (currentPage > totalPages) currentPage = totalPages || 1;
+
+      rows.forEach(row => row.style.display = "none");
+      visibleRows.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage).forEach(row => {
+        row.style.display = "";
+      });
+
+      renderPagination(totalPages);
+      document.getElementById("pageInfo").textContent =
+        `第 ${visibleRows.length === 0 ? 0 : currentPage} / ${totalPages || 1} 页，共 ${visibleRows.length} 条记录`;
+    }
+
+    function renderPagination(totalPages) {
+      const container = document.getElementById("paginationControls");
+      container.innerHTML = "";
+
+      const prevBtn = document.createElement("button");
+      prevBtn.textContent = "« 上一页";
+      prevBtn.disabled = currentPage === 1;
+      prevBtn.onclick = () => { currentPage--; filterAndPaginate(); };
+      container.appendChild(prevBtn);
+
+      for (let i = 1; i <= totalPages; i++) {
+        const btn = document.createElement("button");
+        btn.textContent = i;
+        btn.disabled = i === currentPage;
+        btn.onclick = () => { currentPage = i; filterAndPaginate(); };
+        container.appendChild(btn);
+      }
+
+      const nextBtn = document.createElement("button");
+      nextBtn.textContent = "下一页 »";
+      nextBtn.disabled = currentPage === totalPages;
+      nextBtn.onclick = () => { currentPage++; filterAndPaginate(); };
+      container.appendChild(nextBtn);
+    }
+  </script>
+  </div>
+</div>
+<script src="/static/bootstrap.bundle.min.js"></script>
+</body>
+</html>

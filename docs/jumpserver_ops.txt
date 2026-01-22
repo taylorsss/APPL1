@@ -1,0 +1,49 @@
+jumpserver_ops
+目录
+JumpServer OPS
+JumpServer Links
+JumpServer 客户端下载安装
+登录JumpServer,使用WEB UI的方式访问跳板机
+登录JumpServer,使用客户端的方式访问跳板机
+如何通过jumpserver传输文件
+JumpServer OPS
+编辑
+JumpServer Links
+网址如下：
+https://10.71.68.177/core/auth/login/
+JumpServer 客户端程序下载links:
+https://10.71.68.177/core/download/
+编辑
+JumpServer 客户端下载安装
+JumpServer客户端不是必须安装，即使安装客户端后，也只是省去了下载RDP文件的过程
+访问JumpServer客户端下载links:
+https://10.71.68.177/core/download/
+按照你的系统下载相应的安装包
+双击安装包，按照提示进行安装
+编辑
+登录JumpServer,使用WEB UI的方式访问跳板机
+使用工号和密码访问JumpServer
+在工作台中，点击连接资产
+点击跳板机或者你名下的服务器，点击相应服务器的右侧电脑图标
+在跳出的页面输入工号密码，连接方式选择WEB,最后点击连接
+在跳板机上面搜索Remote Desktop，打开后即可通过跳板机远程其他服务器
+编辑
+登录JumpServer,使用客户端的方式访问跳板机
+使用工号和密码访问JumpServer
+在工作台中，点击连接资产
+点击跳板机或者你名下的服务器，点击相应服务器的右侧电脑图标
+在跳出的页面输入工号密码，连接方式选择客户端
+客户端有两种模式，一种是页面调用JumpServer客户端程序，一种是下载一个RDP文件。
+经过测试JumpServer客户端只是省去了RDP文件下载的步骤，未安装客户端，也可以直接点击下载RDP文件来远程
+在download文件夹中找到你下载的RDP文件，双击打开
+当然你也可以直接点击连接，如果已安装客户端，会直接跳转到RDP远程
+在跳板机上面搜索Remote Desktop，打开后即可远程其他服务器
+编辑
+如何通过jumpserver传输文件
+如果是WEB方式远程设备，可以在右侧点击设置的按钮调出工具栏，点击上传文件
+打开设备文件夹管理器，找到JumpServer on JumpServer lion，就可以在这里找到你上传的文件了
+如果是通过客户端RDP远程的设备，直接使用复制黏贴即可将文件传输到你远程的设备中
+编辑
+jumpserver_ops.txt
+· 最后更改: 2025/08/08 10:23 由
+15084

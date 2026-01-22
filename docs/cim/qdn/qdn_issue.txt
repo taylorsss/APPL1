@@ -1,0 +1,40 @@
+cim:qdn:qdn_issue
+目录
+QDN Support
+Error Code(Keyword)
+Request Description
+1、QDN Check
+2、QDN release
+3、Lot 不显示QDN
+4、7067站没有自动生成QDN
+QDN Support
+编辑
+Error Code(Keyword)
+编辑
+Request Description
+SPAS owner：Xin He，QDN的case比较少，如果不是特别紧急，白天联系owner看下
+编辑
+1、QDN Check
+打开SPAS，找到SPAS QDN List
+在SQNumber输入QDN或者LOT，然后点击Query/Refresh，Stage有open close几个状态，按需查询
+编辑
+2、QDN release
+下面这批MICRO SD 拒料QDN 已经解完但系统还是HOLD，请相关人员尽快解决！QDN可以问用户或者点击lot查询
+打开SPAS，找到SPAS QDN List
+在SQNumber输入QDN，然后查询，Stage选择close
+在下拉框选择QDN，然后点击 Release Lot Again按钮
+如果在Stage这栏看到Failed to get next Assignees报错，请联系site显示的用户确认，才能将QDN cancel
+如果没有QDN权限，可以在MES中release lot
+编辑
+3、Lot 不显示QDN
+打开网址：
+外部链接
+输入用户提供的lot，查询是否有报错信息
+编辑
+4、7067站没有自动生成QDN
+QE（ Kaibo Zhang ）遗漏了PN中SDL的配置，导致系统没有自动产生QDN    \
+遇到7067站没有自动生成QDN的问题，优先联系QE检查PN的配置
+编辑
+cim/qdn/qdn_issue.txt
+· 最后更改: 2024/06/04 08:32 由
+33619

@@ -1,0 +1,144 @@
+kgd:darwin_sys:darwin_issue_summary_and_workflow
+目录
+Darwin issue summary and workflow
+Error Code(Keyword)
+Issue Detail Description
+Darwin data flow
+常用处理步骤1
+常见error处理步骤
+AOI mapping PE 要求重传到Darwin
+Darwin issue summary and workflow
+编辑
+Error Code(Keyword)
+Error code:11-104，11-106，WrongWFQty，20-139，20-140，20-151，WaferLimit，NoWaferRecords，NonCompleteLot(如有其他请补充)
+编辑
+Issue Detail Description
+用户反馈lot在1526,1577,1640,1670无法转账
+PE反馈lot在Darwin已经complete但是没有在MES中转账
+PE要求删除1526/1640/1670数据重新上传数据
+（如有其他请补充）
+编辑
+Darwin data flow
+从Darwin下载mapping到路径\\10.71.5.165\KgdMapDownload
+KGD机器从\\10.71.5.165\KgdMapDownload下载mapping到机器中
+KGD机器做完后将XML，DAT文件上传到\\10.71.5.165\KgdmapUpload
+通过程序处理把机器做完的XML和dat生成json和Tar文件上传给Darwin，同时将XML，dat文件存入备份路径\\cvpsvmip05a-890_d03\SIP_Automation_Data\Test_Data\Data_Backup\OriDataBackup
+服务器（csj-mp-datsvc01）程序将csv文件上传给SDSM的sftp://csj-op-fftp01/JVDataToWD/KGDWCDTSB，SDSM将文件传给Ryuhei Maeda(ryuhei.maeda@wdc.com)，处理后再将文件传给Darwin
+Darwin返回数据，数据存入EIC数据库表m_postkgdmapsum，将数据存放到
+\\csj-mp-kgdbk01\KGD_Local\Post_Back_Wafer\Wafer_Mappings\Cache\KGD
+\\cvpcimip13\Post_Back_Wafer\Wafer_Mappings\Cache
+等几分钟后，lot在MES中会显示1526/1640/1670 track in—>track out—→move out
+在UI（
+http://cvpkgdip21.ad.shared/CIMS/UI/NeXtCIMS/KGD/TsbStatus
+，新：
+http://csj-mp-cpweb01/CIMS/UI/CIM_Automation
+http://csj-mq-cim01/CimAutomationWebPortal
+）中可以查看所有需要转账的lot状态
+编辑
+常用处理步骤1
+用Sandisk账号登录Darwin网页
+https://darwin-ui-mfg-sdsm.edge.sandisk.com/StatusTracker
+查看lot状态，一般有(空、inprogress、complete、error-code)四种情况
+Darwin UI–空：表示没有tar,json文件上传给Darwin，需要上传cvpkgdip23的JSON文件，或者让PE上传XML和DAT文件
+Darwin UI–inprogress：表示数据已经传给Darwin，等待Darwin处理并返回数据(如果某个lot在UI中显示已经很长时间，可以尝试retry再次发送数据给Darwin，如果大批量lot都处于这个状态，需要联系AST team检查(PDL-ast-cherrypick-support))
+Darwin UI–complete：表示数据已经从Darwin返回给local，大部分情况下lot就转账了，如果长时间不转账，可以在
+http://cvpkgdip21.ad.shared/CIMS/UI/NeXtCIMS/KGD/TsbStatus
+查看lot的状态，并且查看以下路径log中的报错信息
+日志路径1：服务器csj-mp-kgdapp01的E:\KGD_APP\KGDService\FileProcessSvc\logs
+日志路径2：
+\\cvpkgdip24\d$\CIM_APP\CherryPickService_20211108\logs
+)
+Darwin UI–complete：WaferLimit–>PE，NoWaferRecords–>MFG/PE，On Hold–>MFG/PE，NonCompleteLot–>PE
+Darwin UI–error-code：少量11-104在Darwin UI尝试retry如果不能complete则联系KGD PE处理
+Darwin UI–error-code：少量20-139/20-140在Darwin UI尝试retry，如果不能complete则联系AST team检查(PDL-ast-cherrypick-support
+PDL-ast-cherrypick-support@sandisk.com
+)
+Darwin UI–error-code：少量20-115,联系Ella(ella.liu@sdsscn.com)或者Yi Ren(remy.ren@wdc.com)
+编辑
+常见error处理步骤
+遇到大批量lot报警11-104，处理步骤
+11-104
+需要删除旧的数据重新上传XML和DAT文件的情况，处理步骤
+Darwin Reschedule Lot cannot move out
+遇到lot报警11-106，处理步骤
+11-106
+WrongWfQty，处理步骤
+wrongwfqty_error
+nowaferrecords and split_info，处理步骤
+nowaferrecords_error_and_split_info_error
+upload swmm failed error，处理步骤
+upload_swmm_failed_error
+编辑
+AOI mapping PE 要求重传到Darwin
+机台作业时mapping识别错误（die 34被识别为 die 3D）结果错误需要重传到Darwin，注： 此操作需要和Junchen Liu， PE确认后方可操作
+确保AST team已经删除该lot在Darwin的原来AOI站别记录 （此步骤由PE自行联系），并确保该lot被拉账到1577站别 （PE自行拉账）
+在M_POSTKGDMAPSUM 表，把1577站别的mapping改为无效 （status = ‘0’） ， 把1526站别的mapping恢复为有效（status = '1'）
+SELECT
+*
+FROM
+M_POSTKGDMAPSUM
+WHERE
+mes_lot
+=
+'M2430MDA75'
+UPDATE
+m_postkgdmapsum
+SET
+latest
+=
+'0'
+WHERE
+wafer_lot
+=
+'WPP9070173'
+AND
+step_code
+=
+'1577'
+UPDATE
+m_postkgdmapsum
+SET
+latest
+=
+'1'
+WHERE
+wafer_lot
+=
+'WPP9070173'
+AND
+step_code
+=
+'1526'
+在CP20MAPPINGSTATUS ，把status状态改为‘0’
+SELECT
+*
+FROM
+CP20MAPPINGSTATUS
+WHERE
+NEWWAFERLOT
+=
+''
+ORDER
+BY
+createtime
+DESC
+UPDATE
+CP20MAPPINGSTATUS
+SET
+STATUS
+=
+'0'
+WHERE
+NEWWAFERLOT
+=
+'WPP9070173'
+AND
+cpsystem
+=
+'AOI'
+让PE提供最新的XML文件， 上传到路径 ：\ \csj-mp-kgdbk01\KGD_Local\KGD_IT_Test\AOI_Local_Folder\DataOut
+等待系统运行结果
+编辑
+kgd/darwin_sys/darwin_issue_summary_and_workflow.txt
+· 最后更改: 2025/11/18 02:36 由
+33619

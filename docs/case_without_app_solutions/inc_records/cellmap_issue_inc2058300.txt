@@ -1,0 +1,39 @@
+case_without_app_solutions:inc_records:cellmap_issue_inc2058300
+目录
+DA CellMap Issue
+Error Code(Keyword)
+Issue Detail Description
+System/application Owner
+步骤1 文件堆积报警的解决方法
+历史案例
+DA CellMap Issue
+编辑
+Error Code(Keyword)
+Invalid Lot ID!
+编辑
+Issue Detail Description
+DA 用户报告机台无法download mapping
+cellmap软件报警：Invalid Lot ID!
+另外收到报警邮件：Convert Folder Monitor Alert > Current File Count: [0] > threshold limit [60],Path: [\\CSJ-MP-VFCAPP01.ad.shared\d$\WaferMapLoad].
+编辑
+System/application Owner
+按照顺序联系pengcheng li，junchen liu，yisha chen
+stripmap/callamp供应商：60126032300
+编辑
+步骤1 文件堆积报警的解决方法
+The problem workflow as below:
+只能
+使用VFC的账号(ad\svc-csj-sip-vfc)登录服务器:CSJ-MP-VFCAPP01(密码是: SandiskJv0@123)
+检查InklessLoader是否开启，start状态是正常状态
+如果手动开启后，问题没有解决。按照顺序联系L2工程师(pengcheng li，junchen liu，yisha chen)，他们会检查相应程序
+(
+因程序部署在此账号
+，因此只能使用该账号登录)
+编辑
+历史案例
+\\cvpfilip05\deptdata-ito\SDSS_IT_APP_support\App_Team_INC_Support_Summary\INC_OnePage\2024\P3P4P5\Closure
+> INC2058300
+编辑
+case_without_app_solutions/inc_records/cellmap_issue_inc2058300.txt
+· 最后更改: 2025/10/15 02:33 由
+7326144

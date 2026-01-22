@@ -1,0 +1,19 @@
+mes:mes_authority:camstar_lable_printer_ops
+目录
+如何将打印机添加至MES
+添加新打印机到MES
+将打印机添加至对应群组中
+如何将打印机添加至MES
+编辑
+添加新打印机到MES
+打开Setup A>label control>print queue
+搜索同类型的打印机，例如CVPWP015
+复制修改名字，保存即可
+编辑
+将打印机添加至对应群组中
+打开Setup A>label control>Dept print queue
+找到对应的部门，将打印机添加进去即可
+编辑
+mes/mes_authority/camstar_lable_printer_ops.txt
+· 最后更改: 2025/10/28 03:25 由
+15084

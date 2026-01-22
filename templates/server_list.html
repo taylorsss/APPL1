@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>服务器列表管理系统</title>
+    <link href="/static/style.css" rel="stylesheet" >
+     <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='all.min.css') }}">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .navbar {
+            background: var(--primary-color);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1050;
+        }
+
+        .sidebar {
+            background: white;
+            position: fixed;
+            top: 56px;
+            bottom: 0;
+            left: 0;
+            width: 220px;
+            padding-top: 1rem;
+            overflow-y: auto;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.05);
+            z-index: 1040;
+        }
+
+        .main-content {
+            margin-left: 220px;
+            margin-top: 56px;
+            padding: 30px;
+            min-height: calc(100vh - 56px);
+        }
+
+        .sidebar .nav-link {
+            color: #495057;
+            padding: 12px 20px;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar .nav-link:hover {
+            background-color: #f8f9fa;
+            border-left-color: #dee2e6;
+        }
+
+        .sidebar .nav-link.active {
+            background-color: #e9f7fe;
+            border-left-color: var(--secondary-color);
+            color: var(--secondary-color);
+            font-weight: 500;
+        }
+
+        .sidebar .nav-link i {
+            width: 20px;
+            margin-right: 10px;
+            text-align: center;
+        }
+
+        .sidebar .collapse .nav-link {
+            padding: 8px 20px 8px 40px;
+            font-size: 0.9rem;
+        }
+
+        .sidebar .collapse .nav-link i {
+            width: 16px;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 顶部导航栏 -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/dashboard">
+            <i class="fas fa-server me-2"></i> 服务器列表管理系统
+        </a>
+        <div class="navbar-nav ms-auto">
+            <div class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" data-bs-toggle="dropdown">
+                    <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-2" style="width:32px;height:32px;">
+                        <i class="fas fa-user text-dark"></i>
+                    </div>
+                    {% if user %}{{ user.display_name }}{% else %}用户{% endif %}
+                    {% if user and user.role == 'admin' %}
+                        <span class="badge bg-danger ms-2">管理员</span>
+                    {% else %}
+                        <span class="badge bg-secondary ms-2">普通用户</span>
+                    {% endif %}
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="/dashboard"><i class="fas fa-home me-2"></i>返回仪表板</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="/logout"><i class="fas fa-sign-out-alt me-2"></i>退出登录</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- 侧边栏 -->
+{% include '_sidebar_unified.html' %}
+
+<!-- 主内容 -->
+<div class="main-content">
+    <div class="container">
+        <header>
+            <h1>服务器列表管理系统</h1>
+            <p class="subtitle">VM Inventory Management System</p>
+            <div class="user-info" id="userInfo">
+                <!-- 用户信息将在这里显示 -->
+            </div>
+        </header>
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-value" id="totalServers">0</div>
+                <div class="stat-label">总服务器数量</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="windowsServers">0</div>
+                <div class="stat-label">Windows 服务器</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="linuxServers">0</div>
+                <div class="stat-label">Linux 服务器</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="tier1Servers">0</div>
+                <div class="stat-label">Tier 1 服务器</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="搜索服务器名称、IP地址、所有者...">
+            </div>
+            <div class="buttons">
+                <button class="btn-primary" id="addServerBtn">添加服务器</button>
+                <button class="btn-secondary" id="exportBtn">导出数据</button>
+                <button class="btn-info" id="toggleFilterBtn">筛选</button>
+                <button class="btn-warning" id="importBtn">导入CSV</button>
+                <button class="btn-danger" id="logoutBtn">退出</button>
+            </div>
+        </div>
+
+        <!-- 筛选面板 -->
+        <div class="filter-panel" id="filterPanel" style="display: none;">
+            <div class="filter-header">
+                <div class="filter-title">筛选条件</div>
+                <button class="btn-secondary" id="clearFiltersBtn">清除筛选</button>
+            </div>
+
+            <div class="filter-options">
+                <div class="filter-group">
+                    <label for="filterOS">操作系统</label>
+                    <select id="filterOS">
+                        <option value="">全部</option>
+                        <option value="windows">Windows</option>
+                        <option value="linux">Linux</option>
+                        <option value="red hat">Red Hat</option>
+                        <option value="centos">CentOS</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterEnvironment">环境</label>
+                    <select id="filterEnvironment">
+                        <option value="">全部</option>
+                        <option value="p">(p)</option>
+                        <option value="d">(d)</option>
+                        <option value="q">(q)</option>
+                        <option value="t">(t)</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterTier">层级</label>
+                    <select id="filterTier">
+                        <option value="">全部</option>
+                        <option value="Tier 1">Tier 1</option>
+                        <option value="Tier 2">Tier 2</option>
+                        <option value="Tier 3">Tier 3</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterControlMethod">控制方式</label>
+                    <select id="filterControlMethod">
+                        <option value="">全部</option>
+                        <option value="Bastion">Bastion</option>
+                        <option value="Jump Host">Jump Host</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterCategory">类别</label>
+                    <input type="text" id="filterCategory" placeholder="输入类别">
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterOwner">所有者</label>
+                    <input type="text" id="filterOwner" placeholder="输入所有者">
+                </div>
+            </div>
+
+            <div class="filter-actions">
+                <button class="btn-primary" id="applyFiltersBtn">应用筛选</button>
+            </div>
+
+            <div class="active-filters" id="activeFilters">
+                <!-- 活动筛选标签将在这里动态生成 -->
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table id="serverTable">
+                <thead>
+                    <tr>
+                        <th>服务器名称</th>
+                        <th>操作系统</th>
+                        <th>IP地址</th>
+                        <th>环境</th>
+                        <th>类别</th>
+                        <th>用途</th>
+                        <th>Owner</th>
+                        <th>备份负责人</th>
+                        <th>连接方式</th>
+                        <th>Tier</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="serverTableBody">
+                    <!-- 数据将通过JavaScript动态填充 -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination" id="pagination">
+            <!-- 分页将通过JavaScript动态生成 -->
+        </div>
+    </div>
+
+    <!-- 添加/编辑服务器模态框 -->
+    <div class="modal" id="serverModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">添加服务器</h2>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <form id="serverForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="serverName">服务器名称</label>
+                        <input type="text" id="serverName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="serverOS">操作系统</label>
+                        <input type="text" id="serverOS" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="ipAddress">IP地址</label>
+                        <input type="text" id="ipAddress" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="environment">环境 (d/p/q/t)</label>
+                        <select id="environment">
+                            <option value="p">(p)</option>
+                            <option value="d">(d)</option>
+                            <option value="q">(q)</option>
+                            <option value="t">(t)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="category">类别</label>
+                        <input type="text" id="category">
+                    </div>
+                    <div class="form-group">
+                        <label for="appPurpose">应用用途</label>
+                        <input type="text" id="appPurpose" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="owner">Owner</label>
+                        <input type="text" id="owner" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="backupOwner">备份负责人</label>
+                        <input type="text" id="backupOwner">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="controlMethod">控制方式</label>
+                        <select id="controlMethod">
+                            <option value="Bastion">Bastion</option>
+                            <option value="Jump Host">Jump Host</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="tier">Tier</label>
+                        <select id="tier">
+                            <option value="Tier 1">Tier 1</option>
+                            <option value="Tier 2">Tier 2</option>
+                            <option value="Tier 3">Tier 3</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="alertGroup">告警组</label>
+                    <input type="text" id="alertGroup" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="checkMkAdjust">Check_MK 调整</label>
+                        <select id="checkMkAdjust">
+                            <option value="OK">OK</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Needs Review">Needs Review</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="requestDate">请求日期</label>
+                        <input type="date" id="requestDate">
+                    </div>
+                </div>
+
+                <div class="footer-buttons">
+                    <button type="button" class="btn-secondary" id="cancelBtn">取消</button>
+                    <button type="submit" class="btn-primary" id="saveBtn">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 导入CSV模态框 -->
+    <div class="modal" id="importModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">导入CSV文件</h2>
+                <button class="close-btn" id="closeImportModal">&times;</button>
+            </div>
+            <form id="importForm">
+                <div class="form-group">
+                    <label for="csvFile">选择CSV文件</label>
+                    <input type="file" id="csvFile" accept=".csv" required>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="replaceData"> 替换现有数据
+                    </label>
+                    <small style="color: #6c757d; display: block; margin-top: 5px;">
+                        如果勾选，将清空现有数据并导入新数据；如果不勾选，将在现有数据基础上追加导入。
+                    </small>
+                </div>
+                <div class="footer-buttons">
+                    <button type="button" class="btn-secondary" id="cancelImportBtn">取消</button>
+                    <button type="submit" class="btn-primary" id="importSubmitBtn">导入</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // API基础URL - 修改为相对路径
+        const API_BASE = '/api';
+
+        // 服务器数据
+        let serverData = [];
+        // 从模板获取用户信息，与DBSession一致
+        let currentUser = {
+            username: '{{ user.username }}',
+            display_name: '{{ user.display_name }}',
+            role: '{{ user.role }}'
+        };
+        let isAdmin = currentUser.role === 'admin';
+
+        // 当前编辑的服务器索引，-1表示添加新服务器
+        let currentEditIndex = -1;
+        let currentPage = 1;
+        const itemsPerPage = 10;
+        let filteredData = [...serverData];
+
+        // 筛选条件
+        let activeFilters = {
+            os: '',
+            environment: '',
+            tier: '',
+            controlMethod: '',
+            category: '',
+            owner: ''
+        };
+
+        // DOM元素
+        const serverTableBody = document.getElementById('serverTableBody');
+        const serverModal = document.getElementById('serverModal');
+        const serverForm = document.getElementById('serverForm');
+        const modalTitle = document.getElementById('modalTitle');
+        const addServerBtn = document.getElementById('addServerBtn');
+        const closeModal = document.getElementById('closeModal');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const searchInput = document.getElementById('searchInput');
+        const exportBtn = document.getElementById('exportBtn');
+        const importBtn = document.getElementById('importBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const pagination = document.getElementById('pagination');
+        const filterPanel = document.getElementById('filterPanel');
+        const toggleFilterBtn = document.getElementById('toggleFilterBtn');
+        const applyFiltersBtn = document.getElementById('applyFiltersBtn');
+        const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+        const activeFiltersContainer = document.getElementById('activeFilters');
+        const userInfo = document.getElementById('userInfo');
+
+        // 筛选器元素
+        const filterOS = document.getElementById('filterOS');
+        const filterEnvironment = document.getElementById('filterEnvironment');
+        const filterTier = document.getElementById('filterTier');
+        const filterControlMethod = document.getElementById('filterControlMethod');
+        const filterCategory = document.getElementById('filterCategory');
+        const filterOwner = document.getElementById('filterOwner');
+
+        // 导入模态框元素
+        const importModal = document.getElementById('importModal');
+        const importForm = document.getElementById('importForm');
+        const closeImportModal = document.getElementById('closeImportModal');
+        const cancelImportBtn = document.getElementById('cancelImportBtn');
+        const csvFileInput = document.getElementById('csvFile');
+
+        // 统计元素
+        const totalServers = document.getElementById('totalServers');
+        const windowsServers = document.getElementById('windowsServers');
+        const linuxServers = document.getElementById('linuxServers');
+        const tier1Servers = document.getElementById('tier1Servers');
+
+        // 工具函数
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // 简化API调用，移除认证检查 - 与DBSession一致
+        async function apiCall(url, options = {}) {
+            try {
+                const response = await fetch(`${API_BASE}${url.startsWith('/') ? url : '/' + url}`, {
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    },
+                    ...options
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(errorText || `请求失败: ${response.status}`);
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('API调用错误:', error);
+                showNotification(error.message || '网络错误', 'error');
+                return null;
+            }
+        }
+
+        // 初始化 - 简化，移除认证检查
+        async function init() {
+            try {
+                await loadServers();
+                setupEventListeners();
+                updateUserInfo(); // 直接从模板获取用户信息
+            } catch (error) {
+                console.error('初始化失败:', error);
+                showNotification('加载数据失败', 'error');
+            }
+        }
+
+        // 更新用户信息显示 - 直接从模板获取
+        function updateUserInfo() {
+            if (currentUser && currentUser.username) {
+                userInfo.innerHTML = `
+                    欢迎，${currentUser.display_name} (${currentUser.role})
+                    ${isAdmin ? '<span style="color: #ffc107; margin-left: 10px;">管理员</span>' : ''}
+                `;
+            }
+        }
+
+        // 加载服务器数据
+        async function loadServers() {
+            const data = await apiCall('/servers');
+            if (data) {
+                serverData = data;
+                filteredData = [...serverData];
+
+                // 调试：显示第一条记录的所有字段
+                if (serverData.length > 0) {
+                    console.log("第一条服务器记录:", serverData[0]);
+                    console.log("所有者字段:", serverData[0]['Owner']);
+                    console.log("备份所有者字段:", serverData[0]['Backup Owner']);
+                }
+
+                renderTable();
+                updateStats();
+            }
+        }
+
+        // 设置事件监听器
+        function setupEventListeners() {
+            addServerBtn.addEventListener('click', openAddModal);
+            closeModal.addEventListener('click', closeServerModal);
+            cancelBtn.addEventListener('click', closeServerModal);
+            serverForm.addEventListener('submit', saveServer);
+            searchInput.addEventListener('input', filterServers);
+            exportBtn.addEventListener('click', exportData);
+            importBtn.addEventListener('click', openImportModal);
+            logoutBtn.addEventListener('click', logout);
+
+            // 导入模态框事件
+            closeImportModal.addEventListener('click', closeImportModalFunc);
+            cancelImportBtn.addEventListener('click', closeImportModalFunc);
+            importForm.addEventListener('submit', handleImport);
+
+            // 筛选相关事件
+            toggleFilterBtn.addEventListener('click', toggleFilterPanel);
+            applyFiltersBtn.addEventListener('click', applyFilters);
+            clearFiltersBtn.addEventListener('click', clearFilters);
+
+            // 点击模态框外部关闭
+            serverModal.addEventListener('click', (e) => {
+                if (e.target === serverModal) {
+                    closeServerModal();
+                }
+            });
+
+            importModal.addEventListener('click', (e) => {
+                if (e.target === importModal) {
+                    closeImportModalFunc();
+                }
+            });
+        }
+
+        // 切换筛选面板显示/隐藏
+        function toggleFilterPanel() {
+            if (filterPanel.style.display === 'none') {
+                filterPanel.style.display = 'block';
+                toggleFilterBtn.textContent = '隐藏筛选';
+            } else {
+                filterPanel.style.display = 'none';
+                toggleFilterBtn.textContent = '筛选';
+            }
+        }
+
+        // 应用筛选
+        function applyFilters() {
+            activeFilters = {
+                os: filterOS.value,
+                environment: filterEnvironment.value,
+                tier: filterTier.value,
+                controlMethod: filterControlMethod.value,
+                category: filterCategory.value.toLowerCase(),
+                owner: filterOwner.value.toLowerCase()
+            };
+
+            filterServers();
+            updateActiveFiltersDisplay();
+        }
+
+        // 清除筛选
+        function clearFilters() {
+            filterOS.value = '';
+            filterEnvironment.value = '';
+            filterTier.value = '';
+            filterControlMethod.value = '';
+            filterCategory.value = '';
+            filterOwner.value = '';
+
+            activeFilters = {
+                os: '',
+                environment: '',
+                tier: '',
+                controlMethod: '',
+                category: '',
+                owner: ''
+            };
+
+            filterServers();
+            updateActiveFiltersDisplay();
+        }
+
+        // 更新活动筛选显示
+        function updateActiveFiltersDisplay() {
+            activeFiltersContainer.innerHTML = '';
+
+            for (const [key, value] of Object.entries(activeFilters)) {
+                if (value) {
+                    let displayText = '';
+                    let filterKey = '';
+
+                    switch (key) {
+                        case 'os':
+                            displayText = `操作系统: ${value}`;
+                            filterKey = 'os';
+                            break;
+                        case 'environment':
+                            displayText = `环境: ${value}`;
+                            filterKey = 'environment';
+                            break;
+                        case 'tier':
+                            displayText = `层级: ${value}`;
+                            filterKey = 'tier';
+                            break;
+                        case 'controlMethod':
+                            displayText = `控制方式: ${value}`;
+                            filterKey = 'controlMethod';
+                            break;
+                        case 'category':
+                            displayText = `类别: ${value}`;
+                            filterKey = 'category';
+                            break;
+                        case 'owner':
+                            displayText = `所有者: ${value}`;
+                            filterKey = 'owner';
+                            break;
+                    }
+
+                    const filterTag = document.createElement('div');
+                    filterTag.className = 'filter-tag';
+                    filterTag.innerHTML = `
+                        ${displayText}
+                        <span class="remove" data-filter="${filterKey}">&times;</span>
+                    `;
+                    activeFiltersContainer.appendChild(filterTag);
+                }
+            }
+
+            // 添加移除筛选的事件监听器
+            document.querySelectorAll('.filter-tag .remove').forEach(removeBtn => {
+                removeBtn.addEventListener('click', (e) => {
+                    const filterKey = e.target.getAttribute('data-filter');
+                    removeFilter(filterKey);
+                });
+            });
+        }
+
+        // 移除单个筛选条件
+        function removeFilter(filterKey) {
+            switch (filterKey) {
+                case 'os':
+                    filterOS.value = '';
+                    activeFilters.os = '';
+                    break;
+                case 'environment':
+                    filterEnvironment.value = '';
+                    activeFilters.environment = '';
+                    break;
+                case 'tier':
+                    filterTier.value = '';
+                    activeFilters.tier = '';
+                    break;
+                case 'controlMethod':
+                    filterControlMethod.value = '';
+                    activeFilters.controlMethod = '';
+                    break;
+                case 'category':
+                    filterCategory.value = '';
+                    activeFilters.category = '';
+                    break;
+                case 'owner':
+                    filterOwner.value = '';
+                    activeFilters.owner = '';
+                    break;
+            }
+
+            filterServers();
+            updateActiveFiltersDisplay();
+        }
+
+        // 渲染表格
+        function renderTable() {
+            serverTableBody.innerHTML = '';
+
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const pageData = filteredData.slice(startIndex, endIndex);
+
+            if (pageData.length === 0) {
+                serverTableBody.innerHTML = '<tr><td colspan="11" style="text-align: center;">没有找到匹配的服务器</td></tr>';
+                return;
+            }
+
+            pageData.forEach((server, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+    <td>${server['Server Name'] || 'N/A'}</td>
+    <td>${server['Server OS'] || 'N/A'}</td>
+    <td>${server['IP'] || 'N/A'}</td>
+    <td>${server['d/p/q(t)'] || 'N/A'}</td>
+    <td>${server['Category'] || 'N/A'}</td>
+    <td>${server['App purpose'] || 'N/A'}</td>
+    <td>${server['Owner'] || 'N/A'}</td>
+    <td>${server['Backup Owner'] || 'N/A'}</td>
+    <td>${server['Control method'] || 'N/A'}</td>
+    <td>${server['Tier'] || 'N/A'}</td>
+    <td class="actions">
+        <button class="action-btn edit-btn" data-index="${startIndex + index}">编辑</button>
+        <button class="action-btn delete-btn" data-index="${startIndex + index}">删除</button>
+    </td>
+`;
+                serverTableBody.appendChild(row);
+            });
+
+            // 添加编辑和删除按钮的事件监听器
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = parseInt(e.target.getAttribute('data-index'));
+                    openEditModal(index);
+                });
+            });
+
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = parseInt(e.target.getAttribute('data-index'));
+                    deleteServer(index);
+                });
+            });
+
+            renderPagination();
+        }
+
+        // 渲染分页
+        function renderPagination() {
+            const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+            pagination.innerHTML = '';
+
+            if (totalPages <= 1) return;
+
+            // 上一页按钮
+            const prevBtn = document.createElement('button');
+            prevBtn.textContent = '上一页';
+            prevBtn.disabled = currentPage === 1;
+            prevBtn.addEventListener('click', () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    renderTable();
+                }
+            });
+            pagination.appendChild(prevBtn);
+
+            // 页码按钮
+            for (let i = 1; i <= totalPages; i++) {
+                const pageBtn = document.createElement('button');
+                pageBtn.textContent = i;
+                pageBtn.classList.toggle('active', i === currentPage);
+
+                pageBtn.addEventListener('click', () => {
+                    currentPage = i;
+                    renderTable();
+                });
+                pagination.appendChild(pageBtn);
+            }
+
+            // 下一页按钮
+            const nextBtn = document.createElement('button');
+            nextBtn.textContent = '下一页';
+            nextBtn.disabled = currentPage === totalPages;
+            nextBtn.addEventListener('click', () => {
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    renderTable();
+                }
+            });
+            pagination.appendChild(nextBtn);
+        }
+
+        // 打开添加服务器模态框
+        function openAddModal() {
+            currentEditIndex = -1;
+            modalTitle.textContent = '添加服务器';
+            serverForm.reset();
+            serverModal.style.display = 'flex';
+        }
+
+        // 打开编辑服务器模态框
+        function openEditModal(index) {
+            currentEditIndex = index;
+            modalTitle.textContent = '编辑服务器';
+
+            const server = filteredData[index];
+            document.getElementById('serverName').value = server['Server Name'];
+            document.getElementById('serverOS').value = server['Server OS'];
+            document.getElementById('ipAddress').value = server['IP'];
+            document.getElementById('environment').value = server['d/p/q(t)'];
+            document.getElementById('category').value = server['Category'];
+            document.getElementById('appPurpose').value = server['App purpose'];
+            document.getElementById('owner').value = server['Owner'];
+            document.getElementById('backupOwner').value = server['Backup Owner'];
+            document.getElementById('controlMethod').value = server['Control method'];
+            document.getElementById('tier').value = server['Tier'];
+            document.getElementById('alertGroup').value = server['Alert Group'];
+            document.getElementById('checkMkAdjust').value = server['check_mk adjust'];
+            serverModal.style.display = 'flex';
+        }
+
+        // 关闭服务器模态框
+        function closeServerModal() {
+            serverModal.style.display = 'none';
+        }
+
+        // 保存服务器
+        async function saveServer(e) {
+            e.preventDefault();
+
+            const server = {
+                "Server Name": document.getElementById('serverName').value,
+                "Server OS": document.getElementById('serverOS').value,
+                "IP": document.getElementById('ipAddress').value,
+                "d/p/q(t)": document.getElementById('environment').value,
+                "Category": document.getElementById('category').value,
+                "App purpose": document.getElementById('appPurpose').value,
+                "Owner": document.getElementById('owner').value,
+                "Backup Owner": document.getElementById('backupOwner').value,
+                "Control method": document.getElementById('controlMethod').value,
+                "Tier": document.getElementById('tier').value,
+                "Alert Group": document.getElementById('alertGroup').value,
+                "check_mk adjust": document.getElementById('checkMkAdjust').value
+            };
+
+            try {
+                let result;
+                if (currentEditIndex === -1) {
+                    // 添加新服务器
+                    result = await apiCall('/servers', {
+                        method: 'POST',
+                        body: JSON.stringify(server)
+                    });
+                } else {
+                    // 更新现有服务器
+                    const serverName = filteredData[currentEditIndex]['Server Name'];
+                    result = await apiCall(`/servers/${encodeURIComponent(serverName)}`, {
+                        method: 'PUT',
+                        body: JSON.stringify(server)
+                    });
+                }
+
+                if (result && result.success) {
+                    showNotification(result.message);
+                    await loadServers();
+                    closeServerModal();
+                }
+            } catch (error) {
+                console.error('保存服务器失败:', error);
+            }
+        }
+
+        // 删除服务器
+        async function deleteServer(index) {
+            if (confirm('确定要删除此服务器吗？')) {
+                const serverName = filteredData[index]['Server Name'];
+                const result = await apiCall(`/servers/${encodeURIComponent(serverName)}`, {
+                    method: 'DELETE'
+                });
+
+                if (result && result.success) {
+                    showNotification(result.message);
+                    await loadServers();
+                }
+            }
+        }
+
+        // 筛选服务器
+        function filterServers() {
+            const searchTerm = searchInput.value.toLowerCase();
+
+            // 首先应用搜索筛选
+            let tempData = serverData;
+            if (searchTerm !== '') {
+                tempData = serverData.filter(server =>
+                    server['Server Name'].toLowerCase().includes(searchTerm) ||
+                    server['IP'].toLowerCase().includes(searchTerm) ||
+                    server['Owner'].toLowerCase().includes(searchTerm) ||
+                    server['App purpose'].toLowerCase().includes(searchTerm) ||
+                    server['Server OS'].toLowerCase().includes(searchTerm)
+                );
+            }
+
+            // 然后应用其他筛选条件
+            filteredData = tempData.filter(server => {
+                // 操作系统筛选
+                if (activeFilters.os) {
+                    if (activeFilters.os === 'windows' && !server['Server OS'].toLowerCase().includes('windows')) {
+                        return false;
+                    }
+                    if (activeFilters.os === 'linux' && !server['Server OS'].toLowerCase().includes('linux')) {
+                        return false;
+                    }
+                    if (activeFilters.os === 'red hat' && !server['Server OS'].toLowerCase().includes('red hat')) {
+                        return false;
+                    }
+                    if (activeFilters.os === 'centos' && !server['Server OS'].toLowerCase().includes('centos')) {
+                        return false;
+                    }
+                }
+
+                // 环境筛选
+                if (activeFilters.environment && server['d/p/q(t)'] !== activeFilters.environment) {
+                    return false;
+                }
+
+                // 层级筛选
+                if (activeFilters.tier && server['Tier'] !== activeFilters.tier) {
+                    return false;
+                }
+
+                // 控制方式筛选
+                if (activeFilters.controlMethod && server['Control method'] !== activeFilters.controlMethod) {
+                    return false;
+                }
+
+                // 类别筛选
+                if (activeFilters.category && !server['Category'].toLowerCase().includes(activeFilters.category)) {
+                    return false;
+                }
+
+                // 所有者筛选
+                if (activeFilters.owner && !server['Owner'].toLowerCase().includes(activeFilters.owner)) {
+                    return false;
+                }
+
+                return true;
+            });
+
+            currentPage = 1;
+            renderTable();
+        }
+
+        // 更新统计信息
+        function updateStats() {
+            totalServers.textContent = serverData.length;
+
+            const windowsCount = serverData.filter(server =>
+                server['Server OS'].toLowerCase().includes('windows')
+            ).length;
+            windowsServers.textContent = windowsCount;
+
+            const linuxCount = serverData.filter(server =>
+                server['Server OS'].toLowerCase().includes('linux') ||
+                server['Server OS'].toLowerCase().includes('red hat') ||
+                server['Server OS'].toLowerCase().includes('centos')
+            ).length;
+            linuxServers.textContent = linuxCount;
+
+            const tier1Count = serverData.filter(server =>
+                server['Tier'] === 'Tier 1'
+            ).length;
+            tier1Servers.textContent = tier1Count;
+        }
+
+        // 导出数据
+        function exportData() {
+            window.open(`${API_BASE}/servers/export`, '_blank');
+        }
+
+        // 打开导入模态框
+        function openImportModal() {
+            importModal.style.display = 'flex';
+            importForm.reset();
+        }
+
+        // 关闭导入模态框
+        function closeImportModalFunc() {
+            importModal.style.display = 'none';
+        }
+
+        // 处理CSV导入
+        async function handleImport(e) {
+            e.preventDefault();
+
+            const file = csvFileInput.files[0];
+            if (!file) {
+                showNotification('请选择CSV文件', 'error');
+                return;
+            }
+
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+
+                // 显示加载状态
+                const importSubmitBtn = document.getElementById('importSubmitBtn');
+                const originalText = importSubmitBtn.textContent;
+                importSubmitBtn.innerHTML = '<div class="loading"></div> 导入中...';
+                importSubmitBtn.disabled = true;
+
+                const response = await fetch('/api/servers/import', {
+                    method: 'POST',
+                    credentials: 'include',
+                    body: formData
+                });
+
+                importSubmitBtn.textContent = originalText;
+                importSubmitBtn.disabled = false;
+
+                if (response.ok) {
+                    const result = await response.json();
+                    showNotification(`成功导入 ${result.imported} 条记录，总计 ${result.total} 条记录`);
+                    closeImportModalFunc();
+                    await loadServers();
+                } else {
+                    const error = await response.json();
+                    showNotification(error.error || '导入失败', 'error');
+                }
+            } catch (error) {
+                console.error('导入失败:', error);
+                showNotification('导入失败: ' + error.message, 'error');
+            }
+        }
+
+        // 退出登录
+        function logout() {
+            if (confirm('确定要退出登录吗？')) {
+                window.location.href = '/logout';
+            }
+        }
+
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+    </div>
+</div>
+<script src="/static/bootstrap.bundle.min.js"></script>
+</body>
+</html>
